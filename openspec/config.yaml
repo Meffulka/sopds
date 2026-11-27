@@ -3,7 +3,7 @@ schema: spec-driven
 context: |
   Project: SOPDS ("Simple OPDS") — Django e-book catalog server for a personal home library.
   Fork Meffulka/sopds of ichbinkirgiz/sopds; this repo is a monorepo: app code + docker/ (image) +
-  deploy/helm/sopds (Helm chart) + .github/workflows (CI) + openspec/.
+  deploy/helm/sopds (Helm chart) + .github/workflows (CI) + openspec/ + .beads/.
 
   Components (each runs in its own Kubernetes pod in the target state):
     - web: Django views — OPDS feeds (opds_catalog/feeds.py), web UI (sopds_web_backend/), downloads/
@@ -24,7 +24,8 @@ context: |
   Users/UI language: Russian first (gettext, opds_catalog/locale/ru), English fallback.
   Conventions: conventional commits (feat/fix/refactor/docs/test/chore/perf/ci); one branch per change;
   TDD with pytest-django against a real PostgreSQL; >=80% coverage on changed code; ruff for lint.
-  Work tracking: OpenSpec only — tasks.md checkboxes are the source of truth for progress.
+  Work tracking: every OpenSpec change has a matching beads epic (bd, label = change name);
+  tasks.md sections mirror beads issues. Status lives in beads (bd ready), scope in OpenSpec.
 
 rules:
   proposal:
@@ -44,8 +45,8 @@ rules:
 operations:
   apply:
     guidance:
-      - Tick tasks.md checkboxes as each task is done; commit per task.
+      - Claim the matching beads issue (bd update <id> --claim) before a task section, close it when done, and tick tasks.md.
       - Never run cluster-changing commands (helm install/upgrade, kubectl apply/delete, DB restore) without explicit user approval in the moment.
   archive:
     guidance:
-      - Summarize what shipped after archiving.
+      - Close the matching beads epic after archiving and summarize what shipped.
