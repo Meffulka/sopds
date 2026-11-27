@@ -5,6 +5,7 @@ import codecs
 import base64
 import io
 import subprocess
+import tempfile
 
 from django.http import HttpResponse, Http404
 from django.views.decorators.cache import cache_page
@@ -221,6 +222,107 @@ def Download(request, book_id, zip_flag):
     if fz: fz.close()
 
     return response
+
+def get_book_content(book):                                                                                                            
+    full_path = os.path.join(config.SOPDS_ROOT_LIB, book.path)                                                                         
+                                                                                                                                       
+    if book.cat_type == opdsdb.CAT_INP:                                                                                                
+        inp_path, zip_name = os.path.split(full_path)                                                                                  
+        inpx_path, inp_name = os.path.split(inp_path)                                                                                  
+        path, inpx_name = os.path.split(inpx_path)                                                                                     
+        full_path = os.path.join(path, zip_name)                                                                                       
+                                                                                                                                       
+    if book.cat_type == opdsdb.CAT_NORMAL:                                                                                             
+        file_path = os.path.join(full_path, book.filename)                                                                             
+                                                                                                                                       
+        try:                                                                                                                           
+            with open(file_path, "rb") as fo:                                                                                          
+                return fo.read()                                                                                                       
+        except FileNotFoundError:                                                                                                      
+            raise Http404                                                                                                              
+                                                                                                                                       
+    elif book.cat_type in [opdsdb.CAT_ZIP, opdsdb.CAT_INP]:                                                                            
+        try:                                                                                                                           
+            with open(full_path, "rb") as fz:                                                                                          
+                with zipfile.ZipFile(fz, "r", allowZip64=True) as z:                                                                   
+                    return z.read(book.filename)                                                                                       
+        except FileNotFoundError:                                                                                                      
+            raise Http404
+
+def ViewHtml(request, book_id):                                                                                                        
+    book = Book.objects.get(id=book_id)                                                                                                
+                                                                                                                                       
+    if book.format.lower() != "fb2":                                                                                                   
+        raise Http404                                                                                                                  
+                                                                                                                                       
+    # FB2-Inhalt laden                                                                                                                 
+    fb2_data = get_book_content(book)                                                                                                  
+                                                                                                                                       
+    fb2_file = None                                                                                                                    
+    html_file = None                                                                                                                   
+                                                                                                                                       
+    try:                                                                                                                               
+        # tempor..re FB2-Datei                                                                                                         
+        fb2_file = tempfile.NamedTemporaryFile(                                                                                        
+            suffix=".fb2",                                                                                                             
+            delete=False                                                                                                               
+        )                                                                                                                              
+        fb2_file.write(fb2_data)                                                                                                       
+        fb2_file.close()                                                                                                               
+                                                                                                                                       
+        # tempor..re HTML-Datei                                                                                                        
+        html_file = tempfile.NamedTemporaryFile(                                                                                       
+            suffix=".html",                                                                                                            
+            delete=False                                                                                                               
+        )                                                                                                                              
+        html_file.close()
+        # Konverter aufrufen                                                                                                           
+        subprocess.run(                                                                                                                
+            [                                                                                                                          
+                "/sopds/convert/fb2_to_html.py",                                                                                       
+                fb2_file.name,                                                                                                         
+                "-o",                                                                                                                  
+                html_file.name                                                                                                         
+            ],                                                                                                                         
+            check=True                                                                                                                 
+        )                                                                                                                              
+                                                                                                                                       
+        with open(html_file.name, "r", encoding="utf-8") as f:                                                                         
+            html = f.read()
+        html = html.replace(
+            "</head>",
+            """
+            <style>
+            body {
+                max-width: 900px;
+                margin: auto;
+                padding: 20px;
+                font-size: 1.1rem;
+                line-height: 1.6;
+                color: #ddd;
+                background-color: #1b1b1b;
+            }
+
+            a {
+                color: #8ecfff;
+            }
+            </style>
+            </head>
+            """
+        )
+            
+                                                                                                                                       
+        return HttpResponse(                                                                                                           
+            html,                                                                                                                      
+            content_type="text/html; charset=utf-8"                                                                                    
+        )                                                                                                                              
+                                                                                                                                       
+    finally:                                                                                                                           
+        if fb2_file and os.path.exists(fb2_file.name):                                                                                 
+            os.unlink(fb2_file.name)                                                                                                   
+                                                                                                                                       
+        if html_file and os.path.exists(html_file.name):                                                                               
+            os.unlink(html_file.name)
 
 # Новая версия (0.42) процедуры извлечения обложек из файлов книг fb2, epub, mobi
 @cache_page(config.SOPDS_CACHE_TIME)
