@@ -29,5 +29,5 @@
 
 ## 6. Проверка
 
-- [ ] 6.1 `pytest`/`ruff` зелёные; замер времени скана тестовой библиотеки до/после
-- [ ] 6.2 `openspec validate refactor-optimize-core --strict`
+- [x] 6.1 `pytest`/`ruff` зелёные; замер времени скана тестовой библиотеки до/после
+- [x] 6.2 `openspec validate refactor-optimize-core --strict`
