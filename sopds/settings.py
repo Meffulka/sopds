@@ -11,7 +11,6 @@ https://docs.djangoproject.com/en/1.9/ref/settings/
 """
 
 import os
-import sys
 from collections import OrderedDict
 
 from django.utils.translation import gettext_lazy as _
@@ -27,7 +26,7 @@ try:
     # open file with random secret key
     with open("/sopds/secret.key","r") as f:
         SECRET_KEY = f.read()
-except FileNotFoundError as e:
+except FileNotFoundError:
     # use standard secret key
     SECRET_KEY = 'm4l1c#nq6*zs!c3ri4dg4(54_7bvrl5uintni6p20tijlaxv!x'
 

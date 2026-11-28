@@ -10,7 +10,6 @@ import json
 from book_tools.format import create_bookfile
 from book_tools.format.util import strip_symbols
 
-from django.db import transaction
 from django.utils.translation import gettext as _
 
 from opds_catalog import opdsdb
@@ -29,7 +28,7 @@ class opdsScanner:
             with open(config.SOPDS_ROOT_LIB+"/Languages.txt","r") as f:
                 data = f.read()
             self.fullang = json.loads(data)
-        except FileNotFoundError as e:
+        except FileNotFoundError:
             # standard set of languages, some may be missing.
             self.fullang = {"AZ":"Азербайджанский","SQ":"Албанский","EN-US":"Амер. английский","EN":"Английский","HYE":"Армянский","HY":"Армянский","BA":"Башкирский",
                             "BE":"Белорусский","BG":"Болгарский","HU":"Венгерский","VI":"Вьетнамский","EL":"Греческий","KA":"Грузинский","DA":"Датский","HE":"Иврит",

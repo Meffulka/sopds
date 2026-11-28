@@ -11,11 +11,8 @@ from django.contrib.auth.decorators import user_passes_test
 from django.views.decorators.vary import vary_on_headers
 from django.urls import reverse, reverse_lazy
 from django.utils.html import strip_tags
-from django.db.models import Q
-from django.http import HttpResponseForbidden
 
 from book_tools.format import create_bookfile
-import zipfile
 
 from opds_catalog.ziputil import open_zip
 from opds_catalog import models

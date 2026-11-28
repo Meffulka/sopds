@@ -20,6 +20,7 @@ dependencies = [
 
 [dependency-groups]
 dev = [
+    "ruff",
     "pytest",
     "pytest-django",
     "pytest-cov",
@@ -44,3 +45,15 @@ env = [
     "D:TIME_ZONE=UTC",
     "D:SECRET_KEY=test-secret-key-not-for-production",
 ]
+
+[tool.ruff]
+target-version = "py313"
+line-length = 120
+extend-exclude = ["opds_catalog/migrations", "static", "sopds_web_backend/static"]
+
+[tool.ruff.lint]
+# Error-level findings only (pyflakes + syntax/runtime errors); style cleanup is out of scope.
+select = ["E9", "F63", "F7", "F82", "F401", "F811", "F841", "W605"]
+
+[tool.ruff.lint.per-file-ignores]
+"*/__init__.py" = ["F401"]

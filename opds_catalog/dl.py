@@ -1,7 +1,6 @@
 # -*- coding: utf-8 -*-
 
 import os
-import base64
 import io
 import subprocess
 import tempfile
@@ -43,7 +42,6 @@ def getFileData(book):
 
     z = None
     fz = None
-    s = None
     fo = None
 
     if book.cat_type==opdsdb.CAT_NORMAL:
@@ -120,7 +118,7 @@ def getFileDataConv(book, convert_type):
     proc = subprocess.Popen(popen_args, shell=True, stdout=subprocess.PIPE)
     # У следующий строки 2 функции 1-получение информации по конвертации и 2- ожидание конца конвертации
     # В силу 2й функции ее удаление приведет к ошибке выдачи сконвертированного файла
-    out = proc.stdout.readlines()
+    proc.stdout.readlines()
 
     if os.path.isfile(tmp_conv_path):
         fo = open(tmp_conv_path, "rb")
@@ -437,7 +435,7 @@ def ConvertFB2(request, book_id, convert_type):
     popen_args = ("\"%s\" \"%s\" \"%s\""%(converter_path,file_path,tmp_conv_path))
     proc = subprocess.Popen(popen_args, shell=True, stdout=subprocess.PIPE)
     #proc = subprocess.Popen((converter_path.encode('utf8'),file_path.encode('utf8'),tmp_conv_path.encode('utf8')), shell=True, stdout=subprocess.PIPE)
-    out = proc.stdout.readlines()
+    proc.stdout.readlines()
 
     if os.path.isfile(tmp_conv_path):
         fo=open(tmp_conv_path, "rb")
