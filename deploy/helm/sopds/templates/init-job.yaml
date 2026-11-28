@@ -1,0 +1,36 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: {{ include "sopds.fullname" . }}-init
+  labels:
+    {{- include "sopds.labels" (dict "ctx" . "component" "init") | nindent 4 }}
+  annotations:
+    helm.sh/hook: pre-install,pre-upgrade
+    helm.sh/hook-weight: "0"
+    helm.sh/hook-delete-policy: before-hook-creation
+spec:
+  backoffLimit: {{ .Values.init.backoffLimit }}
+  activeDeadlineSeconds: {{ .Values.init.activeDeadlineSeconds }}
+  template:
+    metadata:
+      labels:
+        {{- include "sopds.labels" (dict "ctx" . "component" "init") | nindent 8 }}
+    spec:
+      restartPolicy: Never
+      containers:
+        - name: init
+          image: {{ include "sopds.image" . }}
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          command: [python, manage.py, sopds_init]
+          env:
+            {{- include "sopds.env" . | nindent 12 }}
+            - name: SOPDS_SU_NAME
+              value: {{ .Values.admin.username | quote }}
+            {{- include "sopds.secretEnv" (dict "ctx" . "name" "SOPDS_SU_PASS") | nindent 12 }}
+          resources:
+            {{- toYaml .Values.init.resources | nindent 12 }}
+          securityContext:
+            {{- toYaml .Values.containerSecurityContext | nindent 12 }}
+          volumeMounts:
+            {{- include "sopds.volumeMounts" . | nindent 12 }}
+      {{- include "sopds.podCommon" . | nindent 6 }}

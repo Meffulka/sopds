@@ -1,0 +1,7 @@
+apiVersion: v2
+name: sopds
+description: SOPDS (OPDS catalog and web library) split into web, scanner and Telegram bot workloads
+type: application
+version: 0.2.0
+# appVersion не используется: тег образа задаётся явно (image.tag), без latest.
+appVersion: "0"
