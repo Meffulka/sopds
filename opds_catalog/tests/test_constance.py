@@ -17,8 +17,7 @@ class constanceTestCase(TestCase):
         out = StringIO()
         call_command('constance', 'list', stdout=out)
         out.seek(0)
-        self.assertEqual(out.getvalue().count('
-'), 30)  # 6 log/pid keys removed (3.5); +SOPDS_CONVERT_TIMEOUT; telebot: -AUTH +FILES_PER_MIN +SITE_URL; -3 paths moved to env
+        self.assertEqual(out.getvalue().count('\n'), 30)  # 6 log/pid keys removed (3.5); +SOPDS_CONVERT_TIMEOUT; telebot: -AUTH +FILES_PER_MIN +SITE_URL; -3 paths moved to env
         out.close()
 
     def test_constance_set_get_attr(self):
