@@ -24,6 +24,6 @@
 
 ## 5. i18n и проверка
 
-- [ ] 5.1 Обновить `django.po` (ru) для строк бота, `compilemessages`
+- [x] 5.1 Обновить `django.po` (ru) для строк бота, `compilemessages`
 - [ ] 5.2 `pytest`/`ruff` зелёные; ручной прогон с тестовым ботом против compose-стенда
 - [ ] 5.3 `openspec validate rewrite-telegram-bot --strict`
