@@ -12,7 +12,9 @@ from django.views.decorators.cache import cache_page
 
 from opds_catalog.models import Book, bookshelf
 from opds_catalog import settings, utils, opdsdb
-import opds_catalog.zipf as zipfile
+import zipfile
+
+from opds_catalog.ziputil import open_zip
 
 from book_tools.format import create_bookfile, mime_detector
 from book_tools.format.mimetype import Mimetype
@@ -57,7 +59,7 @@ def getFileData(book):
     elif book.cat_type in [opdsdb.CAT_ZIP, opdsdb.CAT_INP]:
         try:
             fz=codecs.open(full_path, "rb")
-            z = zipfile.ZipFile(fz, 'r', allowZip64=True)
+            z = open_zip(fz)
             fo= z.open(book.filename)
             #s=fo.read()
         except FileNotFoundError:
@@ -200,7 +202,7 @@ def Download(request, book_id, zip_flag):
             fz=codecs.open(full_path, "rb")
         except FileNotFoundError:
             raise Http404
-        z = zipfile.ZipFile(fz, 'r', allowZip64=True)
+        z = open_zip(fz)
         book_size=z.getinfo(book.filename).file_size
         fo= z.open(book.filename)
         s=fo.read()
@@ -244,7 +246,7 @@ def get_book_content(book):
     elif book.cat_type in [opdsdb.CAT_ZIP, opdsdb.CAT_INP]:                                                                            
         try:                                                                                                                           
             with open(full_path, "rb") as fz:                                                                                          
-                with zipfile.ZipFile(fz, "r", allowZip64=True) as z:                                                                   
+                with open_zip(fz) as z:                                                                   
                     return z.read(book.filename)                                                                                       
         except FileNotFoundError:                                                                                                      
             raise Http404
@@ -348,7 +350,7 @@ def Cover(request, book_id, thumbnail=False):
             fo.close()
         elif book.cat_type in [opdsdb.CAT_ZIP, opdsdb.CAT_INP]:
             fz = codecs.open(full_path, "rb")
-            z = zipfile.ZipFile(fz, 'r', allowZip64=True)
+            z = open_zip(fz)
             fo = z.open(book.filename)
             book_data = create_bookfile(fo, book.filename)
             image = book_data.extract_cover_memory()
@@ -427,7 +429,7 @@ def ConvertFB2(request, book_id, convert_type):
             fz=codecs.open(full_path, "rb")
         except FileNotFoundError:
             raise Http404        
-        z = zipfile.ZipFile(fz, 'r', allowZip64=True)
+        z = open_zip(fz)
         z.extract(book.filename,config.SOPDS_TEMP_DIR)
         tmp_fb2_path=os.path.join(config.SOPDS_TEMP_DIR,book.filename)
         file_path=tmp_fb2_path        
