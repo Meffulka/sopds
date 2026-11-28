@@ -15,6 +15,7 @@ from django.utils import translation
 
 from django.contrib.postgres.aggregates import StringAgg
 
+from opds_catalog.search import normalize_search
 from opds_catalog.models import Book
 from opds_catalog import settings, dl
 from opds_catalog.opds_paginator import Paginator as OPDS_Paginator
@@ -101,8 +102,8 @@ class Command(BaseCommand):
             else:
                 self.logger.info("Query '%s' is too old in query cache."%query)
         q_objects = Q()
-        q_objects.add(Q(search_title__contains=query.upper()), Q.OR)
-        q_objects.add( Q(authors__search_full_name__contains=query.upper()), Q.OR)
+        q_objects.add(Q(search_title__contains=normalize_search(query)), Q.OR)
+        q_objects.add( Q(authors__search_full_name__contains=normalize_search(query)), Q.OR)
         books = Book.objects.filter(q_objects).annotate(authors_set=StringAgg("authors__full_name", delimiter=", "))
         if config.SOPDS_DOUBLES_HIDE:
             books = books.values("title", "search_title", "authors_set").annotate(doubles=Count("filename"), id=Max("id")).order_by("search_title").distinct()
