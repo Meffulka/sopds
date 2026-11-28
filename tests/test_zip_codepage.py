@@ -51,4 +51,4 @@ def test_scan_and_download_cp866_member(client, no_auth, tmp_path, data_dir):
     book = Book.objects.get(filename=CYR_NAME)
     response = client.get(reverse("opds:download", kwargs={"book_id": book.id, "zip_flag": 0}))
     assert response.status_code == 200
-    assert response.content == payload
+    assert response.getvalue() == payload

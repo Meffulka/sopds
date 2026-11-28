@@ -1,18 +1,21 @@
 # -*- coding: utf-8 -*-
+"""Book download / conversion / cover views.
 
-import os
+File handling lives in ``opds_catalog.services.book_files``; views only do
+auth/bookshelf bookkeeping and map service errors to HTTP responses.
+"""
+
 import io
-import subprocess
-import tempfile
+import logging
+import os
 
-from django.http import HttpResponse, Http404
+from django.http import FileResponse, Http404, HttpResponse, HttpResponseServerError
+from django.shortcuts import get_object_or_404
 from django.views.decorators.cache import cache_page
 
 from opds_catalog.models import Book, bookshelf
-from opds_catalog import settings, utils, opdsdb
-import zipfile
-
-from opds_catalog.ziputil import open_zip
+from opds_catalog import settings
+from opds_catalog.services import book_files
 
 from book_tools.format import create_bookfile, mime_detector
 from book_tools.format.mimetype import Mimetype
@@ -22,276 +25,9 @@ from PIL import Image
 
 from opds_catalog.middleware import BasicAuthMiddleware
 
-def getFileName(book):
-    if config.SOPDS_TITLE_AS_FILENAME:
-        transname = utils.translit(book.title + '.' + book.format)
-    else:
-        transname = utils.translit(book.filename)
+logger = logging.getLogger(__name__)
 
-    return utils.to_ascii(transname)
-
-
-def getFileData(book):
-    full_path = os.path.join(config.SOPDS_ROOT_LIB, book.path)
-    if book.cat_type==opdsdb.CAT_INP:
-        # Убираем из пути INPX и INP файл
-        inp_path, zip_name = os.path.split(full_path)
-        inpx_path, inp_name = os.path.split(inp_path)
-        path, inpx_name = os.path.split(inpx_path)
-        full_path = os.path.join(path,zip_name)
-
-    z = None
-    fz = None
-    fo = None
-
-    if book.cat_type==opdsdb.CAT_NORMAL:
-        file_path=os.path.join(full_path, book.filename)
-        try:
-            fo=open(file_path, "rb")
-            #s = fo.read()
-        except FileNotFoundError:
-            #s = None
-            fo = None
-
-    elif book.cat_type in [opdsdb.CAT_ZIP, opdsdb.CAT_INP]:
-        try:
-            fz=open(full_path, "rb")
-            z = open_zip(fz)
-            fo= z.open(book.filename)
-            #s=fo.read()
-        except FileNotFoundError:
-            #s = None
-            fo = None
-
-    dio = io.BytesIO()
-    dio.write(fo.read())
-    dio.seek(0)
-
-    if fo: fo.close()
-    if z: z.close()
-    if fz: fz.close()
-
-    return dio
-
-def getFileDataZip(book):
-    transname = getFileName(book)
-    fo = getFileData(book)
-    dio = io.BytesIO()
-    zo = zipfile.ZipFile(dio, 'w', zipfile.ZIP_DEFLATED)
-    zo.writestr(transname, fo.read())
-    zo.close()
-    dio.seek(0)
-
-    return dio
-
-def getFileDataConv(book, convert_type):
-
-    if book.format != 'fb2':
-       return None
-
-    fo = getFileData(book)
-
-    if not fo:
-        return None
-
-    transname = getFileName(book)
-
-    (n, e) = os.path.splitext(transname)
-    dlfilename = "%s.%s" % (n, convert_type)
-
-    if convert_type == 'epub':
-        converter_path = config.SOPDS_FB2TOEPUB
-    elif convert_type == 'mobi':
-        converter_path = config.SOPDS_FB2TOMOBI
-    else:
-        fo.close()
-        return None
-
-    os.makedirs(config.SOPDS_TEMP_DIR, exist_ok=True)
-    tmp_fb2_path = os.path.join(config.SOPDS_TEMP_DIR, book.filename)
-    tmp_conv_path = os.path.join(config.SOPDS_TEMP_DIR, dlfilename)
-    fw = open(tmp_fb2_path,'wb')
-    fw.write(fo.read())
-    fw.close()
-    fo.close()
-
-    popen_args = ("\"%s\" \"%s\" \"%s\"" % (converter_path, tmp_fb2_path, tmp_conv_path))
-    proc = subprocess.Popen(popen_args, shell=True, stdout=subprocess.PIPE)
-    # У следующий строки 2 функции 1-получение информации по конвертации и 2- ожидание конца конвертации
-    # В силу 2й функции ее удаление приведет к ошибке выдачи сконвертированного файла
-    proc.stdout.readlines()
-
-    if os.path.isfile(tmp_conv_path):
-        fo = open(tmp_conv_path, "rb")
-    else:
-        return None
-
-    dio = io.BytesIO()
-    dio.write(fo.read())
-    dio.seek(0)
-
-    fo.close()
-    os.remove(tmp_fb2_path)
-    os.remove(tmp_conv_path)
-
-    return dio
-
-def getFileDataEpub(book):
-    return getFileDataConv(book,'epub')
-
-def getFileDataMobi(book):
-    return getFileDataConv(book,'mobi')
-
-def Download(request, book_id, zip_flag):
-    """ Загрузка файла книги """
-    book = Book.objects.get(id=book_id)
-
-    if config.SOPDS_AUTH:
-        if not request.user.is_authenticated:
-            bau = BasicAuthMiddleware()
-            request = bau.process_request(request)
-            if not hasattr(request, 'user'):
-                return request
-        if request.user.is_authenticated:
-            bookshelf.objects.get_or_create(user=request.user, book=book)
-            
-    full_path=os.path.join(config.SOPDS_ROOT_LIB,book.path)
-    
-    if book.cat_type==opdsdb.CAT_INP:
-        # Убираем из пути INPX и INP файл
-        inp_path, zip_name = os.path.split(full_path)
-        inpx_path, inp_name = os.path.split(inp_path)
-        path, inpx_name = os.path.split(inpx_path)
-        full_path = os.path.join(path,zip_name)
-        
-    if config.SOPDS_TITLE_AS_FILENAME:
-        transname=utils.translit(book.title+'.'+book.format)
-    else:
-        transname=utils.translit(book.filename)
-        
-    transname = utils.to_ascii(transname)
-        
-    if zip_flag == '1':
-        dlfilename=transname+'.zip'   
-        content_type= Mimetype.FB2_ZIP if book.format=='fb2' else Mimetype.ZIP
-    else:    
-        dlfilename=transname
-        content_type = mime_detector.fmt(book.format)
-
-    response = HttpResponse()
-    response["Content-Type"]='%s; name="%s"'%(content_type,dlfilename)
-    response["Content-Disposition"] = 'attachment; filename="%s"'%(dlfilename)
-    response["Content-Transfer-Encoding"]='binary'
-
-    z = None
-    fz = None
-    s = None
-    book_size = book.filesize
-    if book.cat_type==opdsdb.CAT_NORMAL:
-        file_path=os.path.join(full_path, book.filename)
-        book_size=os.path.getsize(file_path)
-        try:
-            fo=open(file_path, "rb")
-        except FileNotFoundError:
-            raise Http404
-        s=fo.read()
-    elif book.cat_type in [opdsdb.CAT_ZIP, opdsdb.CAT_INP]:
-        try:
-            fz=open(full_path, "rb")
-        except FileNotFoundError:
-            raise Http404
-        z = open_zip(fz)
-        book_size=z.getinfo(book.filename).file_size
-        fo= z.open(book.filename)
-        s=fo.read()
-
-    if zip_flag=='1':
-        dio = io.BytesIO()
-        zo = zipfile.ZipFile(dio, 'w', zipfile.ZIP_DEFLATED)
-        zo.writestr(transname,s)
-        zo.close()
-        buf = dio.getvalue()
-        response["Content-Length"] = str(len(buf))
-        response.write(buf)        
-    else:
-        response["Content-Length"] = str(book_size)
-        response.write(s)
-
-    fo.close()
-    if z: z.close()
-    if fz: fz.close()
-
-    return response
-
-def get_book_content(book):                                                                                                            
-    full_path = os.path.join(config.SOPDS_ROOT_LIB, book.path)                                                                         
-                                                                                                                                       
-    if book.cat_type == opdsdb.CAT_INP:                                                                                                
-        inp_path, zip_name = os.path.split(full_path)                                                                                  
-        inpx_path, inp_name = os.path.split(inp_path)                                                                                  
-        path, inpx_name = os.path.split(inpx_path)                                                                                     
-        full_path = os.path.join(path, zip_name)                                                                                       
-                                                                                                                                       
-    if book.cat_type == opdsdb.CAT_NORMAL:                                                                                             
-        file_path = os.path.join(full_path, book.filename)                                                                             
-                                                                                                                                       
-        try:                                                                                                                           
-            with open(file_path, "rb") as fo:                                                                                          
-                return fo.read()                                                                                                       
-        except FileNotFoundError:                                                                                                      
-            raise Http404                                                                                                              
-                                                                                                                                       
-    elif book.cat_type in [opdsdb.CAT_ZIP, opdsdb.CAT_INP]:                                                                            
-        try:                                                                                                                           
-            with open(full_path, "rb") as fz:                                                                                          
-                with open_zip(fz) as z:                                                                   
-                    return z.read(book.filename)                                                                                       
-        except FileNotFoundError:                                                                                                      
-            raise Http404
-
-def ViewHtml(request, book_id):                                                                                                        
-    book = Book.objects.get(id=book_id)                                                                                                
-                                                                                                                                       
-    if book.format.lower() != "fb2":                                                                                                   
-        raise Http404                                                                                                                  
-                                                                                                                                       
-    # FB2-Inhalt laden                                                                                                                 
-    fb2_data = get_book_content(book)                                                                                                  
-                                                                                                                                       
-    fb2_file = None                                                                                                                    
-    html_file = None                                                                                                                   
-                                                                                                                                       
-    try:                                                                                                                               
-        # tempor..re FB2-Datei                                                                                                         
-        fb2_file = tempfile.NamedTemporaryFile(                                                                                        
-            suffix=".fb2",                                                                                                             
-            delete=False                                                                                                               
-        )                                                                                                                              
-        fb2_file.write(fb2_data)                                                                                                       
-        fb2_file.close()                                                                                                               
-                                                                                                                                       
-        # tempor..re HTML-Datei                                                                                                        
-        html_file = tempfile.NamedTemporaryFile(                                                                                       
-            suffix=".html",                                                                                                            
-            delete=False                                                                                                               
-        )                                                                                                                              
-        html_file.close()
-        # Konverter aufrufen                                                                                                           
-        subprocess.run(                                                                                                                
-            [                                                                                                                          
-                "/sopds/convert/fb2_to_html.py",                                                                                       
-                fb2_file.name,                                                                                                         
-                "-o",                                                                                                                  
-                html_file.name                                                                                                         
-            ],                                                                                                                         
-            check=True                                                                                                                 
-        )                                                                                                                              
-                                                                                                                                       
-        with open(html_file.name, "r", encoding="utf-8") as f:                                                                         
-            html = f.read()
-        html = html.replace(
-            "</head>",
-            """
+HTML_VIEW_STYLE = """
             <style>
             body {
                 max-width: 900px;
@@ -309,55 +45,77 @@ def ViewHtml(request, book_id):
             </style>
             </head>
             """
-        )
-            
-                                                                                                                                       
-        return HttpResponse(                                                                                                           
-            html,                                                                                                                      
-            content_type="text/html; charset=utf-8"                                                                                    
-        )                                                                                                                              
-                                                                                                                                       
-    finally:                                                                                                                           
-        if fb2_file and os.path.exists(fb2_file.name):                                                                                 
-            os.unlink(fb2_file.name)                                                                                                   
-                                                                                                                                       
-        if html_file and os.path.exists(html_file.name):                                                                               
-            os.unlink(html_file.name)
+
+
+def getFileName(book):
+    """Kept for callers (Telegram bot); see ``book_files.file_name``."""
+    return book_files.file_name(book)
+
+
+def _attachment(stream, filename, content_type, size):
+    response = FileResponse(stream)
+    response["Content-Type"] = '%s; name="%s"' % (content_type, filename)
+    response["Content-Disposition"] = 'attachment; filename="%s"' % filename
+    response["Content-Transfer-Encoding"] = 'binary'
+    response["Content-Length"] = str(size)
+    return response
+
+
+def Download(request, book_id, zip_flag):
+    """ Загрузка файла книги """
+    book = get_object_or_404(Book, id=book_id)
+
+    if config.SOPDS_AUTH:
+        if not request.user.is_authenticated:
+            bau = BasicAuthMiddleware()
+            request = bau.process_request(request)
+            if not hasattr(request, 'user'):
+                return request
+        if request.user.is_authenticated:
+            bookshelf.objects.get_or_create(user=request.user, book=book)
+
+    transname = book_files.file_name(book)
+    try:
+        if zip_flag == '1':
+            stream = book_files.zip_stream(book)
+            size = book_files.stream_size(stream)
+            content_type = Mimetype.FB2_ZIP if book.format == 'fb2' else Mimetype.ZIP
+            return _attachment(stream, transname + '.zip', content_type, size)
+        size = book_files.resolve(book).size
+        stream = book_files.open_stream(book)
+        return _attachment(stream, transname, mime_detector.fmt(book.format), size)
+    except book_files.BookFileNotFound:
+        raise Http404
+
+
+def ViewHtml(request, book_id):
+    book = get_object_or_404(Book, id=book_id)
+
+    if book.format.lower() != "fb2":
+        raise Http404
+
+    try:
+        html = book_files.render_html(book)
+    except book_files.BookFileNotFound:
+        raise Http404
+    except book_files.ConversionError:
+        logger.exception("fb2->html failed for book %s", book.id)
+        return HttpResponseServerError("Conversion failed")
+
+    return HttpResponse(html.replace("</head>", HTML_VIEW_STYLE), content_type="text/html; charset=utf-8")
+
 
 # Новая версия (0.42) процедуры извлечения обложек из файлов книг fb2, epub, mobi
 @cache_page(config.SOPDS_CACHE_TIME)
 def Cover(request, book_id, thumbnail=False):
     """ Загрузка обложки """
-    book = Book.objects.get(id=book_id)
+    book = get_object_or_404(Book, id=book_id)
     response = HttpResponse()
-    full_path = os.path.join(config.SOPDS_ROOT_LIB, book.path)
-    if book.cat_type == opdsdb.CAT_INP:
-        # Убираем из пути INPX и INP файл
-        inp_path, zip_name = os.path.split(full_path)
-        inpx_path, inp_name = os.path.split(inp_path)
-        path, inpx_name = os.path.split(inpx_path)
-        full_path = os.path.join(path,zip_name)
 
     try:
-        if book.cat_type == opdsdb.CAT_NORMAL:
-            file_path = os.path.join(full_path, book.filename)
-            fo = open(file_path, "rb")
-            book_data = create_bookfile(fo,book.filename)
-            image = book_data.extract_cover_memory()
-            #fb2.parse(fo, 0)
-            fo.close()
-        elif book.cat_type in [opdsdb.CAT_ZIP, opdsdb.CAT_INP]:
-            fz = open(full_path, "rb")
-            z = open_zip(fz)
-            fo = z.open(book.filename)
-            book_data = create_bookfile(fo, book.filename)
-            image = book_data.extract_cover_memory()
-            #fb2.parse(fo, 0)
-            fo.close()
-            z.close()
-            fz.close()
-    except:
-        book_data = None
+        with book_files.open_stream(book) as fo:
+            image = create_bookfile(fo, book.filename).extract_cover_memory()
+    except Exception:
         image = None
 
     if image:
@@ -373,13 +131,13 @@ def Cover(request, book_id, thumbnail=False):
     if not image:
         if os.path.exists(config.SOPDS_NOCOVER_PATH):
             response["Content-Type"] = 'image/jpeg'
-            f = open(config.SOPDS_NOCOVER_PATH, "rb")
-            response.write(f.read())
-            f.close()
+            with open(config.SOPDS_NOCOVER_PATH, "rb") as f:
+                response.write(f.read())
         else:
             raise Http404
 
     return response
+
 
 def Thumbnail(request, book_id):
     return Cover(request, book_id, True)
@@ -387,81 +145,23 @@ def Thumbnail(request, book_id):
 
 def ConvertFB2(request, book_id, convert_type):
     """ Выдача файла книги после конвертации в EPUB или mobi """
-    book = Book.objects.get(id=book_id)
-    
-    if book.format!='fb2':
+    book = get_object_or_404(Book, id=book_id)
+
+    if book.format != 'fb2' or convert_type not in book_files.CONVERT_FORMATS:
         raise Http404
 
     if config.SOPDS_AUTH and request.user.is_authenticated:
         bookshelf.objects.get_or_create(user=request.user, book=book)
 
-    full_path=os.path.join(config.SOPDS_ROOT_LIB,book.path)
-    if book.cat_type==opdsdb.CAT_INP:
-        # Убираем из пути INPX и INP файл
-        inp_path, zip_name = os.path.split(full_path)
-        inpx_path, inp_name = os.path.split(inp_path)
-        path, inpx_name = os.path.split(inpx_path)
-        full_path = os.path.join(path,zip_name)
-            
-    if config.SOPDS_TITLE_AS_FILENAME:
-        transname=utils.translit(book.title+'.'+book.format).replace("/","_")
-    else:
-        transname=utils.translit(book.filename)      
-        
-    transname = utils.to_ascii(transname)
-      
-    (n,e)=os.path.splitext(transname)
-    dlfilename="%s.%s"%(n,convert_type)
-    
-    if convert_type=='epub':
-        converter_path=config.SOPDS_FB2TOEPUB
-    elif convert_type=='mobi':
-        converter_path=config.SOPDS_FB2TOMOBI
-    content_type=mime_detector.fmt(convert_type)
+    name, _ = os.path.splitext(book_files.file_name(book))
+    dlfilename = "%s.%s" % (name, convert_type)
 
-    if book.cat_type==opdsdb.CAT_NORMAL:
-        tmp_fb2_path=None
-        file_path=os.path.join(full_path, book.filename)
-    elif book.cat_type in [opdsdb.CAT_ZIP, opdsdb.CAT_INP]:
-        try:
-            fz=open(full_path, "rb")
-        except FileNotFoundError:
-            raise Http404        
-        z = open_zip(fz)
-        os.makedirs(config.SOPDS_TEMP_DIR, exist_ok=True)
-        z.extract(book.filename,config.SOPDS_TEMP_DIR)
-        tmp_fb2_path=os.path.join(config.SOPDS_TEMP_DIR,book.filename)
-        file_path=tmp_fb2_path        
-        
-    os.makedirs(config.SOPDS_TEMP_DIR, exist_ok=True)
-    tmp_conv_path=os.path.join(config.SOPDS_TEMP_DIR,dlfilename)
-    popen_args = ("\"%s\" \"%s\" \"%s\""%(converter_path,file_path,tmp_conv_path))
-    proc = subprocess.Popen(popen_args, shell=True, stdout=subprocess.PIPE)
-    #proc = subprocess.Popen((converter_path.encode('utf8'),file_path.encode('utf8'),tmp_conv_path.encode('utf8')), shell=True, stdout=subprocess.PIPE)
-    proc.stdout.readlines()
-
-    if os.path.isfile(tmp_conv_path):
-        fo=open(tmp_conv_path, "rb")
-        s=fo.read()
-        # HTTP Header
-        response = HttpResponse()
-        response["Content-Type"]='%s; name="%s"'%(content_type,dlfilename)
-        response["Content-Disposition"] = 'attachment; filename="%s"'%(dlfilename)
-        response["Content-Transfer-Encoding"]='binary'    
-        response["Content-Length"] = str(len(s))
-        response.write(s)         
-        fo.close()
-    else:
+    try:
+        stream = book_files.convert(book, convert_type)
+    except (book_files.BookFileNotFound, book_files.ConverterUnavailable):
         raise Http404
+    except book_files.ConversionError:
+        logger.exception("fb2->%s failed for book %s", convert_type, book.id)
+        return HttpResponseServerError("Conversion failed")
 
-    try: 
-        if tmp_fb2_path:
-            os.remove(tmp_fb2_path)
-    except: 
-        pass
-    try: 
-        os.remove(tmp_conv_path)
-    except: 
-        pass
-
-    return response
+    return _attachment(stream, dlfilename, mime_detector.fmt(convert_type), book_files.stream_size(stream))

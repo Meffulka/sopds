@@ -3,7 +3,6 @@ import io
 import os
 import stat
 import zipfile
-from concurrent.futures import ThreadPoolExecutor
 
 import pytest
 from constance import config
