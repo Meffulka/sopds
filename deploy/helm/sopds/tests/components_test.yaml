@@ -1,0 +1,262 @@
+suite: components
+values:
+  - ../ci/test-values.yaml
+templates:
+  - web-deployment.yaml
+  - scanner-deployment.yaml
+  - telebot-deployment.yaml
+  - init-job.yaml
+  - cronjob-clearsessions.yaml
+tests:
+  - it: every component uses the same image and the configured pull secrets
+    set:
+      image.repository: ghcr.io/meffulka/sopds
+      image.tag: abc1234
+      imagePullSecrets: [{name: ghcr-pull}]
+    asserts:
+      - equal:
+          path: spec.template.spec.containers[0].image
+          value: ghcr.io/meffulka/sopds:abc1234
+        template: web-deployment.yaml
+      - equal:
+          path: spec.template.spec.containers[0].image
+          value: ghcr.io/meffulka/sopds:abc1234
+        template: scanner-deployment.yaml
+      - equal:
+          path: spec.template.spec.containers[0].image
+          value: ghcr.io/meffulka/sopds:abc1234
+        template: telebot-deployment.yaml
+      - equal:
+          path: spec.template.spec.containers[0].image
+          value: ghcr.io/meffulka/sopds:abc1234
+        template: init-job.yaml
+      - equal:
+          path: spec.jobTemplate.spec.template.spec.containers[0].image
+          value: ghcr.io/meffulka/sopds:abc1234
+        template: cronjob-clearsessions.yaml
+      - equal:
+          path: spec.template.spec.imagePullSecrets
+          value: [{name: ghcr-pull}]
+        template: web-deployment.yaml
+      - equal:
+          path: spec.template.spec.imagePullSecrets
+          value: [{name: ghcr-pull}]
+        template: init-job.yaml
+
+  - it: nodeSelector is propagated to every pod spec
+    set:
+      nodeSelector: {kubernetes.io/hostname: nuc}
+    asserts:
+      - equal:
+          path: spec.template.spec.nodeSelector
+          value: {kubernetes.io/hostname: nuc}
+        template: web-deployment.yaml
+      - equal:
+          path: spec.template.spec.nodeSelector
+          value: {kubernetes.io/hostname: nuc}
+        template: scanner-deployment.yaml
+      - equal:
+          path: spec.template.spec.nodeSelector
+          value: {kubernetes.io/hostname: nuc}
+        template: telebot-deployment.yaml
+      - equal:
+          path: spec.template.spec.nodeSelector
+          value: {kubernetes.io/hostname: nuc}
+        template: init-job.yaml
+      - equal:
+          path: spec.jobTemplate.spec.template.spec.nodeSelector
+          value: {kubernetes.io/hostname: nuc}
+        template: cronjob-clearsessions.yaml
+
+  - it: pods run non-root with read-only root filesystem
+    asserts:
+      - equal:
+          path: spec.template.spec.securityContext.runAsNonRoot
+          value: true
+        template: web-deployment.yaml
+      - equal:
+          path: spec.template.spec.securityContext.runAsUser
+          value: 1000
+        template: scanner-deployment.yaml
+      - equal:
+          path: spec.template.spec.containers[0].securityContext.readOnlyRootFilesystem
+          value: true
+        template: web-deployment.yaml
+      - equal:
+          path: spec.template.spec.containers[0].securityContext.allowPrivilegeEscalation
+          value: false
+        template: telebot-deployment.yaml
+      - equal:
+          path: spec.template.spec.containers[0].securityContext.readOnlyRootFilesystem
+          value: true
+        template: init-job.yaml
+
+  - it: scratch dirs are emptyDir
+    template: web-deployment.yaml
+    asserts:
+      - contains:
+          path: spec.template.spec.volumes
+          content:
+            name: tmp
+            emptyDir: {}
+      - contains:
+          path: spec.template.spec.volumes
+          content:
+            name: sopds-tmp
+            emptyDir: {}
+      - contains:
+          path: spec.template.spec.containers[0].volumeMounts
+          content:
+            name: sopds-tmp
+            mountPath: /sopds/tmp
+      - contains:
+          path: spec.template.spec.containers[0].volumeMounts
+          content:
+            name: tmp
+            mountPath: /tmp
+
+  - it: library is mounted read-only at the same path in every component
+    asserts:
+      - contains:
+          path: spec.template.spec.containers[0].volumeMounts
+          content:
+            name: library
+            mountPath: /library
+            readOnly: true
+        template: web-deployment.yaml
+      - contains:
+          path: spec.template.spec.containers[0].volumeMounts
+          content:
+            name: library
+            mountPath: /library
+            readOnly: true
+        template: scanner-deployment.yaml
+      - contains:
+          path: spec.template.spec.containers[0].volumeMounts
+          content:
+            name: library
+            mountPath: /library
+            readOnly: true
+        template: telebot-deployment.yaml
+      - contains:
+          path: spec.template.spec.containers[0].volumeMounts
+          content:
+            name: library
+            mountPath: /library
+            readOnly: true
+        template: init-job.yaml
+      - contains:
+          path: spec.jobTemplate.spec.template.spec.containers[0].volumeMounts
+          content:
+            name: library
+            mountPath: /library
+            readOnly: true
+        template: cronjob-clearsessions.yaml
+
+  - it: library defaults to hostPath /storage/books
+    template: web-deployment.yaml
+    asserts:
+      - contains:
+          path: spec.template.spec.volumes
+          content:
+            name: library
+            hostPath:
+              path: /storage/books
+              type: Directory
+
+  - it: library can come from an existing claim, read-only
+    template: scanner-deployment.yaml
+    set:
+      library.existingClaim: books-pvc
+      library.hostPath: ""
+    asserts:
+      - contains:
+          path: spec.template.spec.volumes
+          content:
+            name: library
+            persistentVolumeClaim:
+              claimName: books-pvc
+              readOnly: true
+
+  - it: library hostPath and existingClaim are mutually exclusive
+    template: web-deployment.yaml
+    set:
+      library.existingClaim: books-pvc
+    asserts:
+      - failedTemplate:
+          errorPattern: "mutually exclusive"
+
+  - it: library source is required
+    template: web-deployment.yaml
+    set:
+      library.hostPath: ""
+    asserts:
+      - failedTemplate:
+          errorPattern: "library"
+
+  - it: secrets come from the existing Secret, never as literal values
+    set:
+      existingSecret: my-secret
+    asserts:
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: DB_PASS
+            valueFrom:
+              secretKeyRef:
+                name: my-secret
+                key: DB_PASS
+        template: web-deployment.yaml
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: SECRET_KEY
+            valueFrom:
+              secretKeyRef:
+                name: my-secret
+                key: SECRET_KEY
+        template: scanner-deployment.yaml
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: SOPDS_SU_PASS
+            valueFrom:
+              secretKeyRef:
+                name: my-secret
+                key: SOPDS_SU_PASS
+        template: init-job.yaml
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: TELEGRAM_BOT_TOKEN
+            valueFrom:
+              secretKeyRef:
+                name: my-secret
+                key: TELEGRAM_BOT_TOKEN
+        template: telebot-deployment.yaml
+
+  - it: database settings are passed as plain env
+    template: web-deployment.yaml
+    set:
+      database.host: pg-home-rw.home-database.svc
+      database.port: 5432
+      database.name: sopds
+      database.user: sopds
+    asserts:
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content: {name: DB_HOST, value: pg-home-rw.home-database.svc}
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: DB_PORT
+            value: "5432"
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content: {name: DB_NAME, value: sopds}
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content: {name: DB_USER, value: sopds}
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content: {name: TMPDIR, value: /sopds/tmp}

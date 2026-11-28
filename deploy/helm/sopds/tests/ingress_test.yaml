@@ -1,0 +1,57 @@
+suite: ingress
+values:
+  - ../ci/test-values.yaml
+templates:
+  - ingress.yaml
+tests:
+  - it: exposes the host over TLS with cert-manager and https redirect
+    set:
+      ingress.className: traefik
+      ingress.certManagerIssuer: letsencrypt-prod
+      ingress.httpsRedirectMiddleware: default-https-redirect@kubernetescrd
+      ingress.tlsSecretName: sopds-tls
+    asserts:
+      - isKind:
+          of: Ingress
+      - equal:
+          path: spec.ingressClassName
+          value: traefik
+      - equal:
+          path: metadata.annotations["cert-manager.io/cluster-issuer"]
+          value: letsencrypt-prod
+      - equal:
+          path: metadata.annotations["traefik.ingress.kubernetes.io/router.middlewares"]
+          value: default-https-redirect@kubernetescrd
+      - equal:
+          path: spec.rules[0].host
+          value: sopds.example.org
+      - equal:
+          path: spec.tls
+          value:
+            - hosts: [sopds.example.org]
+              secretName: sopds-tls
+      - equal:
+          path: spec.rules[0].http.paths[0].backend.service.port.number
+          value: 8001
+
+  - it: extra annotations are merged
+    set:
+      ingress.annotations: {foo: bar}
+    asserts:
+      - equal:
+          path: metadata.annotations.foo
+          value: bar
+
+  - it: no ingress when disabled
+    set:
+      ingress.enabled: false
+    asserts:
+      - hasDocuments:
+          count: 0
+
+  - it: host is required when ingress is enabled
+    set:
+      ingress.host: ""
+    asserts:
+      - failedTemplate:
+          errorPattern: "ingress.host"
