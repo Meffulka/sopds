@@ -31,7 +31,7 @@ def make_books(n, catalog=None, prefix="Book", doubles_every=0):
         book = Book.objects.create(
             filename="%s_%04d.fb2" % (prefix.lower(), i), path=catalog.path, filesize=12345, format="fb2",
             catalog=catalog, cat_type=opdsdb.CAT_NORMAL, docdate="2020-01-%02d" % (i % 28 + 1), lang="en",
-            title=title, search_title=title.upper(), annotation="Annotation %d" % i, lang_code=2,
+            title=title, search_title=title.upper(), annotation="Annotation %d" % i, lang_code=2, avail=2,
         )
         for a in authors:
             bauthor.objects.create(book=book, author=a)

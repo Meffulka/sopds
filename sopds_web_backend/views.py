@@ -23,10 +23,10 @@ from sopds_web_backend.settings import HALF_PAGES_LINKS
 
 def random_book():
     """A random book in two indexed queries (no OFFSET scan); never reads archives or writes."""
-    max_id = Book.objects.order_by('-id').values_list('id', flat=True).first()
+    max_id = Book.objects.exclude(avail=0).order_by('-id').values_list('id', flat=True).first()
     if max_id is None:
         return None
-    book = Book.objects.filter(id__gte=randint(1, max_id)).order_by('id').first()
+    book = Book.objects.exclude(avail=0).filter(id__gte=randint(1, max_id)).order_by('id').first()
     if book is not None and book.annotation == ANNOTATION_NOT_YET:
         book.annotation = ''
     return book
@@ -295,7 +295,7 @@ def CatalogsView(request):
     
     catalogs_list = Catalog.objects.filter(parent=cat).order_by("cat_name")
     catalogs_count = catalogs_list.count()
-    books_list = Book.objects.filter(catalog=cat).order_by("search_title")
+    books_list = Book.objects.filter(catalog=cat).exclude(avail=0).order_by("search_title")
     books_count = books_list.count()
     
     # Получаем результирующий список

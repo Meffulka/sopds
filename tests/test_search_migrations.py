@@ -29,7 +29,7 @@ def test_pre_existing_yo_rows_found_after_migration(client, no_auth):
         for i, (title, search) in enumerate(legacy):
             OldBook.objects.create(filename="%d.fb2" % i, path="p", catalog=cat, format="fb2",
                                    docdate="", lang="ru", title=title, search_title=search,
-                                   annotation="", lang_code=1)
+                                   annotation="", lang_code=1, avail=2)  # as scanned
         old.get_model(APP, "Author").objects.create(full_name="Королёв Сергей", search_full_name="КОРОЛЁВ СЕРГЕЙ")
         old.get_model(APP, "Series").objects.create(ser="Ёжик в тумане", search_ser="ЁЖИК В ТУМАНЕ")
     finally:
