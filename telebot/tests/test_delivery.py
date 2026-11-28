@@ -6,6 +6,7 @@ import zipfile
 
 import pytest
 from constance import config
+from django.conf import settings as django_settings
 
 from telebot import handlers, services
 from telebot.rendering import FileRef
@@ -68,7 +69,7 @@ async def test_send_epub(library, tmp_path):
 
     @in_thread
     def set_converter(value):
-        config.SOPDS_FB2TOEPUB = value
+        django_settings.SOPDS_FB2TOEPUB = value
 
     await set_converter(str(converter))
     try:

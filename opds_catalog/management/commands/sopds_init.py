@@ -4,6 +4,7 @@
 2. ``loaddata genre`` only when there are no genres
 3. superuser from SOPDS_SU_NAME / SOPDS_SU_EMAIL / SOPDS_SU_PASS only when that user is absent
 4. base runtime settings only when the key was never stored
+   (converter/temp paths are env settings: SOPDS_FB2TOEPUB, SOPDS_FB2TOMOBI, SOPDS_TEMP_DIR)
 """
 import os
 
@@ -15,12 +16,6 @@ from django.core.management.base import BaseCommand
 
 from opds_catalog.models import Counter, Genre
 from sopds.env import env_bool
-
-CONVERTERS = {
-    "SOPDS_FB2TOEPUB": "convert/fb2c/fb2epub",
-    "SOPDS_FB2TOMOBI": "convert/fb2c/fb2mobi",
-}
-
 
 class Command(BaseCommand):
     help = "Prepare the database: migrations, genres, administrator, base settings (idempotent)."
@@ -55,7 +50,7 @@ class Command(BaseCommand):
         self._log(f"Superuser {name} created.")
 
     def _base_settings(self):
-        wanted = dict(CONVERTERS)
+        wanted = {}
         for key in ("SOPDS_ROOT_LIB", "SOPDS_LANGUAGE"):
             if os.environ.get(key):
                 wanted[key] = os.environ[key]

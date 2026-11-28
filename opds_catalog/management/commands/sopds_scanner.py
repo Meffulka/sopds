@@ -3,7 +3,7 @@ import logging
 from apscheduler.schedulers.blocking import BlockingScheduler
 from constance import config
 from django.core.management.base import BaseCommand
-from django.db import close_old_connections, transaction
+from django.db import close_old_connections
 
 from opds_catalog.models import Counter
 from opds_catalog.sopdscan import opdsScanner
@@ -42,8 +42,7 @@ class Command(BaseCommand):
         try:
             close_old_connections()
             scanner = opdsScanner(self.logger)
-            with transaction.atomic():
-                scanner.scan_all()
+            scanner.scan_all()  # transactions per file / archive / INPX inside
             Counter.objects.update_known_counters()
         except Exception:
             self.logger.exception('Book scan failed; next scan will run as scheduled.')

@@ -20,7 +20,8 @@ print(json.dumps({
     "CSRF_TRUSTED_ORIGINS": s.CSRF_TRUSTED_ORIGINS, "SECRET_KEY": s.SECRET_KEY,
     "DB": {k: s.DATABASES["default"][k] for k in ("ENGINE", "HOST", "PORT", "NAME", "USER", "PASSWORD")},
     "STATIC_ROOT": str(s.STATIC_ROOT),
-    "CONSTANCE": {k: s.CONSTANCE_CONFIG[k][0] for k in ("SOPDS_ROOT_LIB", "SOPDS_TEMP_DIR", "SOPDS_TELEBOT_API_TOKEN")},
+    "CONSTANCE": {k: s.CONSTANCE_CONFIG[k][0] for k in ("SOPDS_ROOT_LIB", "SOPDS_TELEBOT_API_TOKEN")},
+    "SOPDS_TEMP_DIR": s.SOPDS_TEMP_DIR,
     "MIDDLEWARE": s.MIDDLEWARE,
     "has_cache_backend": hasattr(s, "CACHE_BACKEND"),
     "root_streams": [getattr(h, "stream", None) is sys.stdout for h in root.handlers],
@@ -121,10 +122,10 @@ def test_static_served_without_debug(client):
 def test_runtime_setting_defaults_from_env(tmp_path):
     cfg = probe(SECRET_KEY="k4", SOPDS_ROOT_LIB="/books", SOPDS_TEMP_DIR=str(tmp_path),
                 TELEGRAM_BOT_TOKEN="1:t")
-    assert cfg["CONSTANCE"] == {"SOPDS_ROOT_LIB": "/books", "SOPDS_TEMP_DIR": str(tmp_path),
-                                "SOPDS_TELEBOT_API_TOKEN": "1:t"}
+    assert cfg["CONSTANCE"] == {"SOPDS_ROOT_LIB": "/books", "SOPDS_TELEBOT_API_TOKEN": "1:t"}
+    assert cfg["SOPDS_TEMP_DIR"] == str(tmp_path)
 
 
 def test_temp_dir_default_is_outside_repo():
     cfg = probe(SECRET_KEY="k5", TMPDIR="/tmp")
-    assert cfg["CONSTANCE"]["SOPDS_TEMP_DIR"] == "/tmp/sopds"
+    assert cfg["SOPDS_TEMP_DIR"] == "/tmp/sopds"

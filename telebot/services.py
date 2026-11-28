@@ -99,9 +99,11 @@ def variants_for(fmt):
     if fmt not in opds_settings.NOZIP_FORMATS:
         variants.append("zip")
     if fmt == "fb2":
-        if config.SOPDS_FB2TOEPUB:
+        from opds_catalog.services import book_files
+
+        if book_files.converter_available("epub"):
             variants.append("epub")
-        if config.SOPDS_FB2TOMOBI:
+        if book_files.converter_available("mobi"):
             variants.append("mobi")
     return variants
 
