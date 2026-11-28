@@ -6,6 +6,7 @@ from types import SimpleNamespace
 
 import pytest
 from constance import config
+from django.conf import settings as django_settings
 
 from opds_catalog.models import Book
 from opds_catalog.services import book_files
@@ -43,19 +44,19 @@ def _script(tmp_path, name, body):
 @pytest.fixture
 def temp_dir(tmp_path):
     d = tmp_path / "sopds-tmp"
-    old = config.SOPDS_TEMP_DIR
-    config.SOPDS_TEMP_DIR = str(d)
+    old = django_settings.SOPDS_TEMP_DIR
+    django_settings.SOPDS_TEMP_DIR = str(d)
     yield d
-    config.SOPDS_TEMP_DIR = old
+    django_settings.SOPDS_TEMP_DIR = old
 
 
 @pytest.fixture
 def converter(tmp_path, temp_dir):
     def _set(body, timeout=120):
-        config.SOPDS_FB2TOEPUB = _script(tmp_path, "conv", body)
+        django_settings.SOPDS_FB2TOEPUB = _script(tmp_path, "conv", body)
         config.SOPDS_CONVERT_TIMEOUT = timeout
     yield _set
-    config.SOPDS_FB2TOEPUB = ""
+    django_settings.SOPDS_FB2TOEPUB = ""
     config.SOPDS_CONVERT_TIMEOUT = 120
 
 
@@ -110,7 +111,7 @@ def test_convert_nonzero_exit(scanned_library, converter, temp_dir):
 
 
 def test_convert_not_configured(scanned_library, temp_dir):
-    config.SOPDS_FB2TOEPUB = ""
+    django_settings.SOPDS_FB2TOEPUB = ""
     book = Book.objects.get(filename="262001.fb2")
     with pytest.raises(book_files.ConverterUnavailable):
         book_files.convert(book, "epub")
@@ -129,7 +130,7 @@ def test_concurrent_conversions_isolated(scanned_library, data_dir, converter, t
     book = Book.objects.get(filename="262001.fb2")
     expected = b"EPUB:" + _read(os.path.join(data_dir, "262001.fb2"))
     # Worker threads must not touch the DB (constance) inside the test transaction.
-    keys = ("SOPDS_ROOT_LIB", "SOPDS_TEMP_DIR", "SOPDS_FB2TOEPUB", "SOPDS_CONVERT_TIMEOUT",
+    keys = ("SOPDS_ROOT_LIB", "SOPDS_CONVERT_TIMEOUT",
             "SOPDS_ZIPCODEPAGE", "SOPDS_TITLE_AS_FILENAME")
     snapshot = SimpleNamespace(**{k: getattr(config, k) for k in keys})
     monkeypatch.setattr(book_files, "config", snapshot)

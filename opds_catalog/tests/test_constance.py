@@ -17,15 +17,15 @@ class constanceTestCase(TestCase):
         out = StringIO()
         call_command('constance', 'list', stdout=out)
         out.seek(0)
-        self.assertEqual(out.getvalue().count('\n'), 32)  # 6 log/pid keys removed (3.5); +SOPDS_CONVERT_TIMEOUT
+        self.assertEqual(out.getvalue().count('\n'), 29)  # 6 log/pid keys removed (3.5); +SOPDS_CONVERT_TIMEOUT; -3 paths moved to env
         out.close()
 
     def test_constance_set_get_attr(self):
-        conf_value = 'test_temp_dir'
-        call_command('constance', 'set', 'SOPDS_TEMP_DIR', conf_value)
-        self.assertEqual(config.SOPDS_TEMP_DIR, conf_value)
+        conf_value = 'cp1251'
+        call_command('constance', 'set', 'SOPDS_ZIPCODEPAGE', conf_value)
+        self.assertEqual(config.SOPDS_ZIPCODEPAGE, conf_value)
         out = StringIO()
-        call_command('constance', 'get', 'SOPDS_TEMP_DIR', stdout=out)
+        call_command('constance', 'get', 'SOPDS_ZIPCODEPAGE', stdout=out)
         out.seek(0)
         self.assertEqual(out.getvalue().strip(), conf_value)
         out.close()

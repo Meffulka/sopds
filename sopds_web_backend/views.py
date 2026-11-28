@@ -14,6 +14,7 @@ from opds_catalog import models
 from opds_catalog.models import Book, Author, Series, bookshelf, Counter, Catalog, Genre, lang_menu
 from opds_catalog import settings
 from opds_catalog import search
+from opds_catalog.services import book_files
 from constance import config
 from opds_catalog.pagination import PageWindow
 from opds_catalog.annotations import ANNOTATION_NOT_YET
@@ -49,8 +50,8 @@ def sopds_processor(request):
     args['sopds_version']=settings.VERSION
     args['alphabet'] = config.SOPDS_ALPHABET_MENU
     args['splititems'] = config.SOPDS_SPLITITEMS
-    args['fb2tomobi'] = (config.SOPDS_FB2TOMOBI!="")
-    args['fb2toepub'] = (config.SOPDS_FB2TOEPUB!="")
+    args['fb2tomobi'] = book_files.converter_available('mobi')
+    args['fb2toepub'] = book_files.converter_available('epub')
     args['nozip'] = settings.NOZIP_FORMATS
     args['cache_t']=0
     # fragment cache key part: never share cached HTML between users or languages
