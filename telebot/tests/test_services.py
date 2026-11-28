@@ -1,6 +1,7 @@
 """2.1/2.2: bot search and book card services (sync, real DB)."""
 import pytest
 from constance import config
+from django.conf import settings as django_settings
 
 from opds_catalog import opdsdb
 from telebot import services
@@ -90,8 +91,8 @@ def test_book_card_unknown_id(db):
 
 
 def test_book_card_fields_and_variants(make_book):
-    config.SOPDS_FB2TOEPUB = "/bin/epub"
-    config.SOPDS_FB2TOMOBI = "/bin/mobi"
+    django_settings.SOPDS_FB2TOEPUB = "/bin/epub"
+    django_settings.SOPDS_FB2TOMOBI = "/bin/mobi"
     try:
         book = make_book("Ёлка", authors=("Б", "А"), annotation="Про <ёлку> & зиму")
         card = services.book_card(book.id)
@@ -100,18 +101,18 @@ def test_book_card_fields_and_variants(make_book):
         assert card.annotation == "Про <ёлку> & зиму"
         assert card.variants == ["orig", "zip", "epub", "mobi"]
     finally:
-        config.SOPDS_FB2TOEPUB = config.SOPDS_FB2TOMOBI = ""
+        django_settings.SOPDS_FB2TOEPUB = django_settings.SOPDS_FB2TOMOBI = ""
     assert services.book_card(book.id).variants == ["orig", "zip"]
 
 
 @pytest.mark.parametrize("fmt", ["epub", "mobi"])
 def test_book_card_no_zip_for_epub_mobi(make_book, fmt):
-    config.SOPDS_FB2TOEPUB = "/bin/epub"
+    django_settings.SOPDS_FB2TOEPUB = "/bin/epub"
     try:
         book = make_book("Книга", fmt=fmt)
         assert services.book_card(book.id).variants == ["orig"]
     finally:
-        config.SOPDS_FB2TOEPUB = ""
+        django_settings.SOPDS_FB2TOEPUB = ""
 
 
 def test_inpx_book_card_reads_real_annotation(make_book, tmp_path):

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom" xmlns:dcterms="http://purl.org/dc/terms">
+<id>http://testserver/opds/search/books/d/4/</id><icon>/static/images/favicon.ico</icon>
+<link href="http://testserver/opds/search/books/d/4/" rel="self" type="application/atom+xml;profile=opds-catalog;kind=navigation"/>
+<link href="/opds/" rel="start" type="application/atom+xml;profile=opds-catalog;kind=navigation"/>
+<title>HomeLib | Books found (doubles hide)</title>
+<subtitle>Домашняя библиотека Version 0.47-devel.</subtitle>
+<updated/>
+<link href="/opds/search/{searchTerms}/" rel="search" type="application/atom+xml"/>
+</feed>

@@ -5,7 +5,7 @@ import re
 
 from django.db.models import Q
 from django.utils.translation import gettext as _ , gettext_noop as _noop
-from django.db import transaction, connection
+from django.db import connection
 
 from opds_catalog.models import Book, Catalog, Author, Genre, Series, bseries, bauthor, bgenre, LangCodes
 from opds_catalog.models import SIZE_BOOK_FILENAME, SIZE_BOOK_PATH, SIZE_BOOK_FORMAT, SIZE_BOOK_DOCDATE, SIZE_BOOK_LANG, SIZE_BOOK_TITLE, SIZE_BOOK_ANNOTATION
@@ -20,16 +20,6 @@ CAT_NORMAL=0
 CAT_ZIP=1
 CAT_INPX=2
 CAT_INP=3
-
-##########################################################################
-# Как будем искать дубликаты
-#
-CMP_NONE=0
-CMP_NORMAL=1
-CMP_STRONG=2
-CMP_CLEAR=3
-CMP_TITLE_FTYPE_FSIZE=2
-CMP_TITLE_AUTHORS=1
 
 ##########################################################################
 # разные константы
@@ -104,11 +94,9 @@ def books_del_logical():
     return row_count
 
 def books_del_phisical():
-    row_count = Book.objects.filter(avail__lte=1).delete()
-    # TODO: Разобратся нужно ли удалять записи в таблицах связи ManyToMany или они сами удалятся?
-    # sql='delete from '+TBL_BAUTHORS+' where book_id in (select book_id from '+TBL_BOOKS+' where avail<=1)'
-    # sql='delete from '+TBL_BGENRES+' where book_id in (select book_id from '+TBL_BOOKS+' where avail<=1)'
-    return row_count
+    # bauthor/bgenre/bseries/bookshelf rows go with the books (on_delete=CASCADE)
+    _, per_model = Book.objects.filter(avail__lte=1).delete()
+    return per_model.get('opds_catalog.Book', 0)
 
 def arc_skip(arcpath,arcsize):
     """
@@ -235,14 +223,6 @@ def addbook(name, path, cat, exten, title, annotation, docdate, lang, size=0, ar
                 docdate=docdate[:SIZE_BOOK_DOCDATE],lang=lang[:SIZE_BOOK_LANG],cat_type=archive,avail=2, lang_code=getlangcode(title))
     return book
 
-def findauthor(full_name):
-    try:
-        author = Author.objects.filter(full_name=full_name[:SIZE_AUTHOR_NAME])[:1]
-    except Author.DoesNotExist:
-        author = None
-
-    return author
-
 def addauthor(full_name):
     author, created = Author.objects.get_or_create(full_name=full_name[:SIZE_AUTHOR_NAME], defaults={'search_full_name':normalize_search(full_name)[:SIZE_AUTHOR_NAME], 
                                                                                                      'lang_code':getlangcode(full_name)})
@@ -267,9 +247,3 @@ def addseries(ser):
 def addbseries(book, ser, ser_no):
     bs = bseries(book=book, ser=ser, ser_no=ser_no)
     bs.save()
-    
-def set_autocommit(autocommit):
-    transaction.set_autocommit(autocommit)
-    
-def commit():
-    transaction.commit()

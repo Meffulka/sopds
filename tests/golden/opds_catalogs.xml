@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom" xmlns:dcterms="http://purl.org/dc/terms">
+<id>http://testserver/opds/catalogs/1/1/</id><icon>/static/images/favicon.ico</icon>
+<link href="http://testserver/opds/catalogs/1/1/" rel="self" type="application/atom+xml;profile=opds-catalog;kind=navigation"/>
+<link href="/opds/" rel="start" type="application/atom+xml;profile=opds-catalog;kind=navigation"/>
+<title>HomeLib | By catalogs</title>
+<subtitle>Домашняя библиотека Version 0.47-devel.</subtitle>
+<updated/>
+<link href="/opds/search/{searchTerms}/" rel="search" type="application/atom+xml"/>
+<entry>
+<id>c:2</id>
+<title>books.zip</title>
+<link href="http://testserver/opds/catalogs/2/" rel="alternate"/>
+<link href="/opds/catalogs/2/" rel="subsection" type="application/atom+xml;profile=opds-catalog;kind=navigation"/>
+<content type="text/html">books.zip</content>
+</entry><entry>
+<id>c:3</id>
+<title>synthetic</title>
+<link href="http://testserver/opds/catalogs/3/" rel="alternate"/>
+<link href="/opds/catalogs/3/" rel="subsection" type="application/atom+xml;profile=opds-catalog;kind=navigation"/>
+<content type="text/html">synthetic</content>
+</entry><entry>
+<id>b:6</id>
+<title>The Sanctuary Sparrow</title>
+<link href="http://testserver/opds/download/6/0/" rel="alternate"/>
+<link href="/opds/download/6/0/" rel="http://opds-spec.org/acquisition/open-access" type="application/fb2+xml"/>
+<link href="/opds/download/6/1/" rel="http://opds-spec.org/acquisition/open-access" type="application/fb2+zip"/>
+<link href="/opds/cover/6/" rel="http://opds-spec.org/image" type="image/jpeg"/>
+<link href="/opds/thumb/6/" rel="http://opds-spec.org/thumbnail" type="image/jpeg"/>
+<content type="text/html">&lt;b&gt; Book name: &lt;/b&gt;The Sanctuary Sparrow&lt;br/&gt;&lt;b&gt;Authors: &lt;/b&gt;Peters Ellis&lt;br/&gt;&lt;b&gt;Genres: &lt;/b&gt;antique&lt;br/&gt;&lt;b&gt;File: &lt;/b&gt;262001.fb2&lt;br/&gt;&lt;b&gt;File size: &lt;/b&gt;495&lt;br/&gt;&lt;b&gt;Changes date: &lt;/b&gt;30.1.2011&lt;br/&gt;&lt;p class='book'&gt;&lt;/p&gt;</content>
+</entry><entry>
+<id>b:5</id>
+<title>Vector</title>
+<link href="http://testserver/opds/download/5/0/" rel="alternate"/>
+<link href="/opds/download/5/0/" rel="http://opds-spec.org/acquisition/open-access" type="application/x-mobipocket-ebook"/>
+<link href="/opds/cover/5/" rel="http://opds-spec.org/image" type="image/jpeg"/>
+<link href="/opds/thumb/5/" rel="http://opds-spec.org/thumbnail" type="image/jpeg"/>
+<content type="text/html">&lt;b&gt; Book name: &lt;/b&gt;Vector&lt;br/&gt;&lt;b&gt;Authors: &lt;/b&gt;Cook Robin&lt;br/&gt;&lt;b&gt;File: &lt;/b&gt;robin_cook.mobi&lt;br/&gt;&lt;b&gt;File size: &lt;/b&gt;542&lt;br/&gt;&lt;b&gt;Changes date: &lt;/b&gt;2011-11-20&lt;br/&gt;&lt;p class='book'&gt;&lt;/p&gt;</content>
+</entry><entry>
+<id>b:1</id>
+<title>У меня девять жизней (шф (продолжатели))</title>
+<link href="http://testserver/opds/download/1/0/" rel="alternate"/>
+<link href="/opds/download/1/0/" rel="http://opds-spec.org/acquisition/open-access" type="application/epub+zip"/>
+<link href="/opds/cover/1/" rel="http://opds-spec.org/image" type="image/jpeg"/>
+<link href="/opds/thumb/1/" rel="http://opds-spec.org/thumbnail" type="image/jpeg"/>
+<content type="text/html">&lt;b&gt; Book name: &lt;/b&gt;У меня девять жизней (шф (продолжатели))&lt;br/&gt;&lt;b&gt;Authors: &lt;/b&gt;Мирер Александр&lt;br/&gt;&lt;b&gt;Genres: &lt;/b&gt;sf&lt;br/&gt;&lt;b&gt;Series: &lt;/b&gt;ШФ (продолжатели)&lt;br/&gt;&lt;b&gt;No in Series: &lt;/b&gt;0&lt;br/&gt;&lt;b&gt;File: &lt;/b&gt;mirer.epub&lt;br/&gt;&lt;b&gt;File size: &lt;/b&gt;491&lt;br/&gt;&lt;b&gt;Changes date: &lt;/b&gt;2015&lt;br/&gt;&lt;p class='book'&gt;Собрание произведений. Том 2&lt;/p&gt;</content>
+</entry></feed>

@@ -2,7 +2,7 @@ from django.core.management.base import BaseCommand
 from django.core.management import call_command
 from django.db import transaction
 
-from opds_catalog import opdsdb
+from opds_catalog import annotations, opdsdb
 from opds_catalog import models
 from opds_catalog.models import Counter
 from opds_catalog.search import normalize_search
@@ -13,7 +13,7 @@ class Command(BaseCommand):
     verbose = False
         
     def add_arguments(self, parser):
-        parser.add_argument('command', action="store", nargs='*', help='Use [ clear | info | save_mygenres | load_mygenres | setconf | getconf | pg_optimize | renormalize ]')
+        parser.add_argument('command', action="store", nargs='*', help='Use [ clear | info | save_mygenres | load_mygenres | setconf | getconf | pg_optimize | renormalize | fill_annotations ]')
         parser.add_argument('--verbose',action='store_true', dest='verbose', default=False, help='Set verbosity level for books collection scan.')  
         parser.add_argument('--nogenres',action='store_true', dest='nogenres', default=False, help='Not install genres fom fixtures.')              
         parser.add_argument('--batch-size', action='store', type=int, dest='batch_size', default=5000, help='Rows per batch for renormalize.')
@@ -44,6 +44,9 @@ class Command(BaseCommand):
             self.pg_optimize()
         elif action == "renormalize":
             self.renormalize(options['batch_size'])
+        elif action == "fill_annotations":
+            filled, failed = annotations.fill_annotations(batch_size=options['batch_size'])
+            self.stdout.write('Annotations filled: %s, failed: %s' % (filled, failed))
 
     def clear(self):
         with transaction.atomic():

@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom" xmlns:dcterms="http://purl.org/dc/terms">
+<id>http://testserver/opds/search/books/m/%D0%B0/</id><icon>/static/images/favicon.ico</icon>
+<link href="http://testserver/opds/search/books/m/%D0%B0/" rel="self" type="application/atom+xml;profile=opds-catalog;kind=navigation"/>
+<link href="/opds/" rel="start" type="application/atom+xml;profile=opds-catalog;kind=navigation"/>
+<title>HomeLib | Books found (doubles hide)</title>
+<subtitle>Домашняя библиотека Version 0.47-devel.</subtitle>
+<updated/>
+<link href="/opds/search/{searchTerms}/" rel="search" type="application/atom+xml"/>
+<entry>
+<id>b:4</id>
+<title>Драконьи Услуги</title>
+<link href="http://testserver/opds/download/4/0/" rel="alternate"/>
+<link href="/opds/download/4/0/" rel="http://opds-spec.org/acquisition/open-access" type="application/fb2+xml"/>
+<link href="/opds/download/4/1/" rel="http://opds-spec.org/acquisition/open-access" type="application/fb2+zip"/>
+<link href="/opds/cover/4/" rel="http://opds-spec.org/image" type="image/jpeg"/>
+<link href="/opds/thumb/4/" rel="http://opds-spec.org/thumbnail" type="image/jpeg"/>
+<updated/>
+<content type="text/html">&lt;b&gt; Book name: &lt;/b&gt;Драконьи Услуги&lt;br/&gt;&lt;b&gt;Authors: &lt;/b&gt;Куприянов Денис&lt;br/&gt;&lt;b&gt;Genres: &lt;/b&gt;prose_contemporary&lt;br/&gt;&lt;b&gt;File: &lt;/b&gt;539273.fb2&lt;br/&gt;&lt;b&gt;File size: &lt;/b&gt;21&lt;br/&gt;&lt;b&gt;Changes date: &lt;/b&gt;2014-06-11&lt;br/&gt;&lt;p class='book'&gt;Очередная попытка изучить отношение драконов и принцесс. Ведь это настолько сложная тема, что можно представить всё что угодно. Например то, что драконы существуют для того, что бы принцессы поднимали свою самооценку&lt;/p&gt;</content>
+<author><name>Куприянов Денис</name></author><link href="/opds/search/books/a/4/" rel="related" title="All books by Куприянов Денис" type="application/atom+xml;profile=opds-catalog"/>
+<category label="prose_contemporary" term="prose_contemporary"/>
+</entry><entry>
+<id>b:3</id>
+<title>Китайски сладкиш с късметче</title>
+<link href="http://testserver/opds/download/3/0/" rel="alternate"/>
+<link href="/opds/download/3/0/" rel="http://opds-spec.org/acquisition/open-access" type="application/fb2+xml"/>
+<link href="/opds/download/3/1/" rel="http://opds-spec.org/acquisition/open-access" type="application/fb2+zip"/>
+<link href="/opds/cover/3/" rel="http://opds-spec.org/image" type="image/jpeg"/>
+<link href="/opds/thumb/3/" rel="http://opds-spec.org/thumbnail" type="image/jpeg"/>
+<updated/>
+<content type="text/html">&lt;b&gt; Book name: &lt;/b&gt;Китайски сладкиш с късметче&lt;br/&gt;&lt;b&gt;Authors: &lt;/b&gt;Фрич Чарлз&lt;br/&gt;&lt;b&gt;Genres: &lt;/b&gt;prose_classic&lt;br/&gt;&lt;b&gt;File: &lt;/b&gt;539485.fb2&lt;br/&gt;&lt;b&gt;File size: &lt;/b&gt;12&lt;br/&gt;&lt;b&gt;Changes date: &lt;/b&gt;2015-03-27&lt;br/&gt;&lt;p class='book'&gt;&lt;/p&gt;</content>
+<author><name>Фрич Чарлз</name></author><link href="/opds/search/books/a/3/" rel="related" title="All books by Фрич Чарлз" type="application/atom+xml;profile=opds-catalog"/>
+<category label="prose_classic" term="prose_classic"/>
+</entry><entry>
+<id>b:2</id>
+<title>Любовь в жизни Обломова</title>
+<link href="http://testserver/opds/download/2/0/" rel="alternate"/>
+<link href="/opds/download/2/0/" rel="http://opds-spec.org/acquisition/open-access" type="application/fb2+xml"/>
+<link href="/opds/download/2/1/" rel="http://opds-spec.org/acquisition/open-access" type="application/fb2+zip"/>
+<link href="/opds/cover/2/" rel="http://opds-spec.org/image" type="image/jpeg"/>
+<link href="/opds/thumb/2/" rel="http://opds-spec.org/thumbnail" type="image/jpeg"/>
+<updated/>
+<content type="text/html">&lt;b&gt; Book name: &lt;/b&gt;Любовь в жизни Обломова&lt;br/&gt;&lt;b&gt;Authors: &lt;/b&gt;Логинов Святослав&lt;br/&gt;&lt;b&gt;Genres: &lt;/b&gt;nonf_criticism&lt;br/&gt;&lt;b&gt;File: &lt;/b&gt;539603.fb2&lt;br/&gt;&lt;b&gt;File size: &lt;/b&gt;15&lt;br/&gt;&lt;b&gt;Changes date: &lt;/b&gt;2014-09-15&lt;br/&gt;&lt;p class='book'&gt;Лет тому восемь назад представитель какого-то сибирского университета обратился ко мне с просьбой написать сочинение, наподобие тех, что пишут школьники. Мне предложили взять любое произведение из школьной программы и разобрать «образ» любого из персонажей. Предложение показалось интересным, и я согласился. Написал сочинение по роману Ивана Гончарова «Обломов» и даже получил за него какую-то денежку. Экземпляра сборника мне так и не прислали.
+И вот теперь нашёл я среди замшелых файлов этот текст и предлагаю вашему благосклонному вниманию. Мне кажется, текст достаточно любопытен&lt;/p&gt;</content>
+<author><name>Логинов Святослав</name></author><link href="/opds/search/books/a/2/" rel="related" title="All books by Логинов Святослав" type="application/atom+xml;profile=opds-catalog"/>
+<category label="nonf_criticism" term="nonf_criticism"/>
+</entry><entry>
+<id>b:1</id>
+<title>У меня девять жизней (шф (продолжатели))</title>
+<link href="http://testserver/opds/download/1/0/" rel="alternate"/>
+<link href="/opds/download/1/0/" rel="http://opds-spec.org/acquisition/open-access" type="application/epub+zip"/>
+<link href="/opds/cover/1/" rel="http://opds-spec.org/image" type="image/jpeg"/>
+<link href="/opds/thumb/1/" rel="http://opds-spec.org/thumbnail" type="image/jpeg"/>
+<updated/>
+<content type="text/html">&lt;b&gt; Book name: &lt;/b&gt;У меня девять жизней (шф (продолжатели))&lt;br/&gt;&lt;b&gt;Authors: &lt;/b&gt;Мирер Александр&lt;br/&gt;&lt;b&gt;Genres: &lt;/b&gt;sf&lt;br/&gt;&lt;b&gt;Series: &lt;/b&gt;ШФ (продолжатели)&lt;br/&gt;&lt;b&gt;No in Series: &lt;/b&gt;0&lt;br/&gt;&lt;b&gt;File: &lt;/b&gt;mirer.epub&lt;br/&gt;&lt;b&gt;File size: &lt;/b&gt;491&lt;br/&gt;&lt;b&gt;Changes date: &lt;/b&gt;2015&lt;br/&gt;&lt;p class='book'&gt;Собрание произведений. Том 2&lt;/p&gt;</content>
+<author><name>Мирер Александр</name></author><link href="/opds/search/books/a/1/" rel="related" title="All books by Мирер Александр" type="application/atom+xml;profile=opds-catalog"/>
+<category label="sf" term="sf"/>
+</entry></feed>

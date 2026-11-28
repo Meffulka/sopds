@@ -1,5 +1,3 @@
-import os
-
 from random import randint
 
 from django.shortcuts import render, redirect
@@ -11,34 +9,28 @@ from django.contrib.auth.decorators import user_passes_test
 from django.views.decorators.vary import vary_on_headers
 from django.utils import translation
 from django.urls import reverse, reverse_lazy
-from django.utils.html import strip_tags
 
-from book_tools.format import create_bookfile
-
-from opds_catalog.ziputil import open_zip
 from opds_catalog import models
 from opds_catalog.models import Book, Author, Series, bookshelf, Counter, Catalog, Genre, lang_menu
 from opds_catalog import settings
 from opds_catalog import search
+from opds_catalog.services import book_files
 from constance import config
-from opds_catalog.opds_paginator import Paginator as OPDS_Paginator
+from opds_catalog.pagination import PageWindow
+from opds_catalog.annotations import ANNOTATION_NOT_YET
+from opds_catalog.book_rows import book_item, book_page, with_relations
 
 from sopds_web_backend.settings import HALF_PAGES_LINKS
 
-def get_annotation(mybook):
-    full_path = os.path.join(config.SOPDS_ROOT_LIB, mybook.path)
-    # Убираем из пути INPX и INP файл
-    inp_path, zip_name = os.path.split(full_path)
-    inpx_path, inp_name = os.path.split(inp_path)
-    path, inpx_name = os.path.split(inpx_path)
-    full_path = os.path.join(path,zip_name)
-    fz = open(full_path, "rb")
-    z = open_zip(fz)
-    fo = z.open(mybook.filename)
-    book_data = create_bookfile(fo, mybook.filename)
-    annotation = book_data.description if book_data.description else ''
-    annotation = annotation.strip(' \'\\&\n-.#\\`') if isinstance(annotation, str) else annotation.decode('utf8').strip(' \'\\&\n-.#\\`')
-    return annotation
+def random_book():
+    """A random book in two indexed queries (no OFFSET scan); never reads archives or writes."""
+    max_id = Book.objects.exclude(avail=0).order_by('-id').values_list('id', flat=True).first()
+    if max_id is None:
+        return None
+    book = Book.objects.exclude(avail=0).filter(id__gte=randint(1, max_id)).order_by('id').first()
+    if book is not None and book.annotation == ANNOTATION_NOT_YET:
+        book.annotation = ''
+    return book
 
 
 def sopds_login(function=None, redirect_field_name=REDIRECT_FIELD_NAME, url=None):
@@ -58,8 +50,8 @@ def sopds_processor(request):
     args['sopds_version']=settings.VERSION
     args['alphabet'] = config.SOPDS_ALPHABET_MENU
     args['splititems'] = config.SOPDS_SPLITITEMS
-    args['fb2tomobi'] = (config.SOPDS_FB2TOMOBI!="")
-    args['fb2toepub'] = (config.SOPDS_FB2TOEPUB!="")
+    args['fb2tomobi'] = book_files.converter_available('mobi')
+    args['fb2toepub'] = book_files.converter_available('epub')
     args['nozip'] = settings.NOZIP_FORMATS
     args['cache_t']=0
     # fragment cache key part: never share cached HTML between users or languages
@@ -72,29 +64,15 @@ def sopds_processor(request):
     if config.SOPDS_AUTH:
         user=request.user
         if user.is_authenticated:
-            result=[]
-            for row in bookshelf.objects.filter(user=user).order_by('-readtime')[:8]:
-                book = Book.objects.get(id=row.book_id)
-                p = {'id':row.id, 'readtime': row.readtime, 'book_id': row.book_id, 'title': book.title, 'authors':book.authors.values()}
-                result.append(p)
-            args['bookshelf']=result
-        
-    books_count = Counter.objects.get_counter(models.counter_allbooks)
-    if books_count:
-        random_id = randint(1,books_count)
-        try:
-            random_book = Book.objects.all()[random_id-1:random_id][0]
-        except Book.DoesNotExist:
-            random_book= None
-    else:
-        random_book= None
-    # Get annotation if note done yet
-    if random_book and random_book.annotation == 'NotYet':
-        random_book.annotation = get_annotation(random_book)
-        random_book.save()
-    args['random_book'] = random_book
-    stats = { d['name']:d['value'] for d in Counter.obj.all().values() }
-    stats['lastscan_date']=Counter.objects.get_lastscan()
+            # one query; 'authors' stays a lazy queryset (the footer only shows titles/covers)
+            shelf = bookshelf.objects.filter(user=user).select_related('book').order_by('-readtime')[:8]
+            args['bookshelf'] = [{'id': row.id, 'readtime': row.readtime, 'book_id': row.book_id,
+                                  'title': row.book.title, 'authors': row.book.authors.all()} for row in shelf]
+
+    counters = list(Counter.obj.values('name', 'value', 'update_time'))
+    stats = {c['name']: c['value'] for c in counters}
+    stats['lastscan_date'] = next((c['update_time'] for c in counters if c['name'] == models.counter_allbooks), None)
+    args['random_book'] = random_book() if stats.get(models.counter_allbooks) else None
     args['stats'] = stats
   
     return args
@@ -198,73 +176,18 @@ def SearchBooksView(request):
             #args['breadcrumbs'] = [_('Books'),mbook.title]
             args['searchobject'] = 'title'
         
-        # prefetch_related on sqlite on items >999 therow error "too many SQL variables"    
-        #if len(books)>0:
-        #    books = books.select_related('authors','genres','series')
-
-        # Добавляем Left Join с таблицей BookShelfб чтобы вытащить дату прочтения книги из книжной полки
-        #books = books.filter(Q(bookshelf__isnull=True)|Q(bookshelf__user=request.user))
-        #books = books.prefetch_related('bookshelf_set')
-        #print(books.query)
-
-        
         # Фильтруем дубликаты и формируем выдачу затребованной страницы
-        books_count = books.count()
-        op = OPDS_Paginator(books_count, 0, page_num, config.SOPDS_MAXITEMS, HALF_PAGES_LINKS)
-        items = []
-        
-        prev_title = ''
-        prev_authors_set = set()
-        
-        # Начаинам анализ с последнего элемента на предидущей странице, чторбы он "вытянул" с этой страницы
-        # свои дубликаты если они есть
-        summary_DOUBLES_HIDE =  config.SOPDS_DOUBLES_HIDE and (searchtype != 'd')
-        start = op.d1_first_pos if ((op.d1_first_pos==0) or (not summary_DOUBLES_HIDE)) else op.d1_first_pos-1
-        finish = op.d1_last_pos
-        
-        for row in books[start:finish+1]:
-            shortpath = row.path[row.path.rfind('/')+1:]
-            # Get annotation if note done yet
-            if row.annotation == 'NotYet':
-                row.annotation = get_annotation(row)
-                row.save()
-            p = {'doubles':0, 'lang_code': row.lang_code, 'filename': row.filename, 'path': row.path, 'shortpath': shortpath, \
-                  'registerdate': row.registerdate, 'id': row.id, 'annotation': strip_tags(row.annotation), \
-                  'docdate': row.docdate, 'lang': row.lang, 'format': row.format, 'title': row.title, 'filesize': row.filesize,\
-                  'authors': row.authors.values(), 'genres': row.genres.values(), 'series': row.series.values(),'ser_no': row.bseries_set.values('ser_no'),\
-                  'readtime':row.bookshelf_set.filter(user=request.user).values('readtime') if config.SOPDS_AUTH else None
-                 }
-            if summary_DOUBLES_HIDE:
-                title = p['title']
-                authors_set = {a['id'] for a in p['authors']}         
-                if title.upper()==prev_title.upper() and authors_set==prev_authors_set:
-                    items[-1]['doubles']+=1
-                else:
-                    items.append(p)                   
-                prev_title = title
-                prev_authors_set = authors_set
-            else:
-                items.append(p)
-                
-        # "вытягиваем" дубликаты книг со следующей страницы и удаляем первый элемент который с предыдущей страницы и "вытягивал" дубликаты с текущей
-        if summary_DOUBLES_HIDE:
-            double_flag = True
-            while ((finish+1)<books_count) and double_flag:
-                finish += 1  
-                if books[finish].title.upper()==prev_title.upper() and {a['id'] for a in books[finish].authors.values()}==prev_authors_set:
-                    items[-1]['doubles']+=1
-                else:
-                    double_flag = False   
-            
-            if op.d1_first_pos!=0:     
-                items.pop(0)                                   
+        summary_DOUBLES_HIDE = config.SOPDS_DOUBLES_HIDE and (searchtype != 'd')
+        items, op = book_page(books, page_num, config.SOPDS_MAXITEMS, summary_DOUBLES_HIDE,
+                              lambda a, b: a.upper() == b.upper(), HALF_PAGES_LINKS, web=True,
+                              user=request.user if config.SOPDS_AUTH else None)
               
         args['paginator'] = op.get_data_dict()
         args['searchterms']=searchterms;
         args['searchtype']=searchtype;
         args['books']=items   
         args['current'] = 'search'
-        args['cache_id']='%s:%s:%s'%(searchterms,searchtype,op.page_num)
+        args['cache_id']='%s:%s:%s'%(searchterms,searchtype,op.number)
         # changes on bookshelf should be refreshed immediatelly
         if searchtype == 'u':
             args['cache_t'] = 0
@@ -295,9 +218,9 @@ def SearchSeriesView(request):
             
         # Создаем результирующее множество
         series_count = series.count()
-        op = OPDS_Paginator(series_count, 0, page_num, config.SOPDS_MAXITEMS, HALF_PAGES_LINKS)        
+        op = PageWindow(series_count, page_num, config.SOPDS_MAXITEMS, HALF_PAGES_LINKS)        
         items = []
-        for row in series[op.d1_first_pos:op.d1_last_pos+1]:
+        for row in series[op.start:op.stop]:
             #p = {'id':row.id, 'ser':row.ser, 'lang_code': row.lang_code, 'book_count': Book.objects.filter(series=row).count()}
             p = {'id':row.id, 'ser':row.ser, 'lang_code': row.lang_code, 'book_count': row.count_book}
             items.append(p)                     
@@ -309,7 +232,7 @@ def SearchSeriesView(request):
         args['searchobject'] = 'series'
         args['current'] = 'search'        
         args['breadcrumbs'] = [_('Series'),_('Search'),searchterms]
-        args['cache_id']='%s:%s:%s'%(searchterms,searchtype,op.page_num)
+        args['cache_id']='%s:%s:%s'%(searchterms,searchtype,op.number)
         args['cache_t']=config.SOPDS_CACHE_TIME
 
     return render(request,'sopds_series.html', args)
@@ -328,15 +251,15 @@ def SearchAuthorsView(request):
         page_num = int(request.GET.get('page', '1'))
         page_num = page_num if page_num>0 else 1
         
-        authors = search.search_authors(searchtype, searchterms)
+        authors = search.search_authors(searchtype, searchterms).annotate(book_count=Count('book'))
                         
         # Создаем результирующее множество
         authors_count = authors.count()
-        op = OPDS_Paginator(authors_count, 0, page_num, config.SOPDS_MAXITEMS, HALF_PAGES_LINKS)        
+        op = PageWindow(authors_count, page_num, config.SOPDS_MAXITEMS, HALF_PAGES_LINKS)        
         items = []
         
-        for row in authors[op.d1_first_pos:op.d1_last_pos+1]:
-            p = {'id':row.id, 'full_name':row.full_name, 'lang_code': row.lang_code, 'book_count': Book.objects.filter(authors=row).count()}
+        for row in authors[op.start:op.stop]:
+            p = {'id':row.id, 'full_name':row.full_name, 'lang_code': row.lang_code, 'book_count': row.book_count}
             items.append(p)                     
             
         args['paginator'] = op.get_data_dict()              
@@ -346,7 +269,7 @@ def SearchAuthorsView(request):
         args['searchobject'] = 'author'
         args['current'] = 'search'       
         args['breadcrumbs'] = [_('Authors'),_('Search'),searchterms]
-        args['cache_id']='%s:%s:%s'%(searchterms,searchtype,op.page_num)
+        args['cache_id']='%s:%s:%s'%(searchterms,searchtype,op.number)
         args['cache_t']=config.SOPDS_CACHE_TIME
                                     
     return render(request,'sopds_authors.html', args)
@@ -373,27 +296,22 @@ def CatalogsView(request):
     
     catalogs_list = Catalog.objects.filter(parent=cat).order_by("cat_name")
     catalogs_count = catalogs_list.count()
-    # prefetch_related on sqlite on items >999 therow error "too many SQL variables"
-    #books_list = Book.objects.filter(catalog=cat).prefetch_related('authors','genres','series').order_by("title")
-    books_list = Book.objects.filter(catalog=cat).order_by("search_title")
+    books_list = Book.objects.filter(catalog=cat).exclude(avail=0).order_by("search_title")
     books_count = books_list.count()
     
     # Получаем результирующий список
-    op = OPDS_Paginator(catalogs_count, books_count, page_num, config.SOPDS_MAXITEMS, HALF_PAGES_LINKS)
+    op = PageWindow(catalogs_count + books_count, page_num, config.SOPDS_MAXITEMS, HALF_PAGES_LINKS)
+    (c0, c1), (b0, b1) = op.split(catalogs_count)
     items = []
     
-    for row in catalogs_list[op.d1_first_pos:op.d1_last_pos+1]:
+    for row in catalogs_list[c0:c1]:
         p = {'is_catalog':1, 'title': row.cat_name,'id': row.id, 'cat_type':row.cat_type, 'parent_id':row.parent_id}       
         items.append(p)
           
-    for row in books_list[op.d2_first_pos:op.d2_last_pos+1]:
-        shortpath = row.path[row.path.rfind('/')+1:]
-        p = {'is_catalog':0, 'lang_code': row.lang_code, 'filename': row.filename, 'path': row.path, 'shortpath': shortpath, \
-              'registerdate': row.registerdate, 'id': row.id, 'annotation': strip_tags(row.annotation), \
-              'docdate': row.docdate, 'lang': row.lang, 'format': row.format, 'title': row.title, 'filesize': row.filesize, \
-              'authors':row.authors.values(), 'genres':row.genres.values(), 'series':row.series.values(), 'ser_no':row.bseries_set.values('ser_no'),\
-              'readtime': row.bookshelf_set.filter(user=request.user).values('readtime') if config.SOPDS_AUTH else None
-             }
+    shelf_user = request.user if config.SOPDS_AUTH else None
+    for row in with_relations(books_list, shelf_user)[b0:b1]:
+        p = book_item(row, web=True, with_readtime=shelf_user is not None)
+        p['is_catalog'] = 0
         items.append(p)
                     
     args['paginator'] = op.get_data_dict()
@@ -410,7 +328,7 @@ def CatalogsView(request):
     #breadcrumbs_list.insert(0, (_('Catalogs'),-1))    
     args['breadcrumbs_cat'] =  breadcrumbs_list  
     args['breadcrumbs'] =  [_('Catalogs')]
-    args['cache_id'] = '%s:%s:%s' % (args['current'],cat_id, op.page_num)
+    args['cache_id'] = '%s:%s:%s' % (args['current'],cat_id, op.number)
     args['cache_t'] = config.SOPDS_CACHE_TIME
       
     return render(request,'sopds_catalogs.html', args)  

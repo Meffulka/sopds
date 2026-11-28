@@ -173,9 +173,21 @@ def stream_size(f):
     return size
 
 
+def converter_path(fmt):
+    """Configured converter for ``fmt`` ('' if none); relative paths are under BASE_DIR."""
+    path = getattr(settings, CONVERT_FORMATS[fmt], "") or ""
+    if path and not os.path.isabs(path):
+        path = os.path.join(settings.BASE_DIR, path)
+    return path
+
+
+def converter_available(fmt):
+    return bool(getattr(settings, CONVERT_FORMATS[fmt], ""))
+
+
 def _work_dir():
-    os.makedirs(config.SOPDS_TEMP_DIR, exist_ok=True)
-    return tempfile.TemporaryDirectory(prefix="conv-", dir=config.SOPDS_TEMP_DIR)
+    os.makedirs(settings.SOPDS_TEMP_DIR, exist_ok=True)
+    return tempfile.TemporaryDirectory(prefix="conv-", dir=settings.SOPDS_TEMP_DIR)
 
 
 def _run(args, timeout):
@@ -219,7 +231,7 @@ def convert(book, fmt):
         raise ValueError("unsupported format %r" % fmt)
     if book.format != "fb2":
         raise ValueError("only fb2 books can be converted")
-    converter = getattr(config, CONVERT_FORMATS[fmt])
+    converter = converter_path(fmt)
     if not converter:
         raise ConverterUnavailable(fmt)
     with _work_dir() as work:

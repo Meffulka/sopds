@@ -28,6 +28,9 @@ PostgreSQL внутри образа **нет** — нужна внешняя Б
 | `DEBUG` | нет | `true` только для отладки; по умолчанию выключен |
 | `SOPDS_SU_NAME`, `SOPDS_SU_EMAIL`, `SOPDS_SU_PASS` | для `sopds_init` | администратор создаётся, только если его ещё нет |
 | `SOPDS_ROOT_LIB`, `SOPDS_LANGUAGE`, `SOPDS_INPX_ENABLE` | для `sopds_init` | базовые настройки; применяются только если ключ ещё не задан |
+| `SOPDS_FB2TOEPUB`, `SOPDS_FB2TOMOBI` | `convert/fb2c/fb2epub`, `convert/fb2c/fb2mobi` | конвертеры (путь относительно корня приложения или абсолютный); только env |
+| `SOPDS_TEMP_DIR` | `$TMPDIR/sopds` | временный каталог конвертеров; только env |
+| `SOPDS_INPX_FILL_ANNOTATIONS` | `false` | извлекать аннотации INPX-книг при скане (иначе `sopds_util fill_annotations`) |
 
 Логи пишутся в stdout/stderr. Статика собирается при сборке образа и отдаётся через whitenoise.
 
