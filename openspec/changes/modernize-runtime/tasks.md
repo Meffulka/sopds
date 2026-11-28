@@ -33,7 +33,7 @@
 
 ## 5. Проверка
 
-- [ ] 5.1 `pytest` зелёный, покрытие изменённого кода ≥80%, `ruff check` чистый
+- [x] 5.1 `pytest` зелёный, покрытие изменённого кода ≥80%, `ruff check` чистый
 - [ ] 5.2 Локально в compose на копии прод-дампа: миграции проходят, constance-ключи читаются, web/OPDS открываются, поиск и скачивание работают, сканер по `SOPDS_SCAN_START_DIRECTLY`
 - [ ] 5.3 Конвертация fb2→epub в образе amd64 и arm64
-- [ ] 5.4 `openspec validate modernize-runtime --strict`
+- [x] 5.4 `openspec validate modernize-runtime --strict`
