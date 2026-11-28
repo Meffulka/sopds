@@ -11,10 +11,11 @@ All deployment configuration comes from environment variables (see sopds/env.py)
   TIME_ZONE             default UTC
   STATIC_ROOT           default <repo>/staticfiles
   LOG_LEVEL             default INFO
+  SOPDS_FB2TOEPUB/SOPDS_FB2TOMOBI  converter paths, default empty (format not offered)
+  SOPDS_TEMP_DIR        default $TMPDIR/sopds
 
 Defaults of runtime (constance) settings, used until changed in admin:
   SOPDS_ROOT_LIB        default "books/"
-  SOPDS_TEMP_DIR        default $TMPDIR/sopds
   SOPDS_CONVERT_TIMEOUT default 120 (seconds)
   TELEGRAM_BOT_TOKEN    telebot token; when set it overrides the constance value
   SOPDS_SITE_URL        public base URL used by the bot for links to files too large for Telegram

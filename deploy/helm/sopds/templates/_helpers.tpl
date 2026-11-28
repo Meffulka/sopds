@@ -59,9 +59,13 @@ app.kubernetes.io/component: {{ .component }}
   value: {{ .Values.ingress.host | quote }}
 - name: CSRF_TRUSTED_ORIGINS
   value: {{ printf "https://%s" .Values.ingress.host | quote }}
+- name: SOPDS_SITE_URL
+  value: {{ printf "https://%s" .Values.ingress.host | quote }}
 {{- end }}
 - name: TMPDIR
   value: /sopds/tmp
+- name: SOPDS_TEMP_DIR
+  value: /sopds/tmp/sopds
 - name: SOPDS_ROOT_LIB
   value: {{ .Values.library.mountPath | quote }}
 - name: PYTHONDONTWRITEBYTECODE

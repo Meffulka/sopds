@@ -45,3 +45,12 @@ tests:
     asserts:
       - hasDocuments:
           count: 0
+
+  - it: telebot gets the public site URL for large-file links
+    template: telebot-deployment.yaml
+    asserts:
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: SOPDS_SITE_URL
+            value: "https://sopds.example.org"
