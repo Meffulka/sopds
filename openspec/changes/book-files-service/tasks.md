@@ -15,5 +15,5 @@
 
 ## 4. Проверка
 
-- [ ] 4.1 `pytest`/`ruff` зелёные; характеризационные тесты из 1.1 не изменились
-- [ ] 4.2 `openspec validate book-files-service --strict`
+- [x] 4.1 `pytest`/`ruff` зелёные; характеризационные тесты из 1.1 не изменились
+- [x] 4.2 `openspec validate book-files-service --strict`
