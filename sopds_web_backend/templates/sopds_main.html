@@ -1,4 +1,4 @@
-{% load staticfiles %}
+{% load static %}
 {% load cache %}
 
 <!DOCTYPE html>
@@ -45,7 +45,7 @@
 {% block content %}
 <div class="row"><div class="large-12 column">
     {% block ext-body %} {% endblock %}  {# ext-body #}
-{% cache cache_t body cache_id %}
+{% cache cache_t body cache_id cache_vary %}
     {% block body %} {% endblock %}  {# body #}
 {% endcache %}
 </div></div>

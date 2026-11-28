@@ -1,12 +1,10 @@
 import os
 from io import StringIO
-from opds_catalog.management.commands import sopds_util
 from constance import config
 
 from django.core.management import call_command
 from django.test import TestCase
 
-from opds_catalog import zipf as zipfile
 
 class constanceTestCase(TestCase):
     test_module_path = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -19,16 +17,16 @@ class constanceTestCase(TestCase):
         out = StringIO()
         call_command('constance', 'list', stdout=out)
         out.seek(0)
-        self.assertEquals(out.getvalue().count('\n'), 37)
+        self.assertEqual(out.getvalue().count('\n'), 30)  # 6 log/pid keys removed (3.5); +SOPDS_CONVERT_TIMEOUT; telebot: -AUTH +FILES_PER_MIN +SITE_URL; -3 paths moved to env
         out.close()
 
     def test_constance_set_get_attr(self):
-        conf_value = 'test_temp_dir'
-        call_command('constance', 'set', 'SOPDS_TEMP_DIR', conf_value)
-        self.assertEquals(config.SOPDS_TEMP_DIR, conf_value)
+        conf_value = 'cp1251'
+        call_command('constance', 'set', 'SOPDS_ZIPCODEPAGE', conf_value)
+        self.assertEqual(config.SOPDS_ZIPCODEPAGE, conf_value)
         out = StringIO()
-        call_command('constance', 'get', 'SOPDS_TEMP_DIR', stdout=out)
+        call_command('constance', 'get', 'SOPDS_ZIPCODEPAGE', stdout=out)
         out.seek(0)
-        self.assertEquals(out.getvalue().strip(), conf_value)
+        self.assertEqual(out.getvalue().strip(), conf_value)
         out.close()
 

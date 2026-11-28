@@ -128,7 +128,6 @@ class FB2Base(BookFile):
     def __detect_language(self, tree):
         res = tree.xpath('/fb:FictionBook/fb:description/fb:title-info/fb:lang', namespaces=self.__namespaces)
         if len(res) == 0:
-            use_namespaces = False
             res = tree.xpath('/FictionBook/description/title-info/lang')
         if len(res) > 0:
             self.language_code = res[0].text
@@ -136,7 +135,6 @@ class FB2Base(BookFile):
     def __detect_tags(self, tree):
         res = tree.xpath('/fb:FictionBook/fb:description/fb:title-info/fb:genre', namespaces=self.__namespaces)
         if len(res) == 0:
-            use_namespaces = False
             res = tree.xpath('/FictionBook/description/title-info/genre')
         for node in res:
             self.__add_tag__(node.text)
@@ -144,7 +142,6 @@ class FB2Base(BookFile):
     def __detect_series_info(self, tree):
         res = tree.xpath('/fb:FictionBook/fb:description/fb:title-info/fb:sequence', namespaces=self.__namespaces)
         if len(res) == 0:
-            use_namespaces = False
             res = tree.xpath('/FictionBook/description/title-info/sequence')
         if len(res) > 0:
             title = BookFile.__normalise_string__(res[0].get('name'))

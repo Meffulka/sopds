@@ -1,11 +1,17 @@
 import os, shutil, urllib, zipfile
 from lxml import etree
-from tempfile import mktemp
+from tempfile import mkstemp
 
 from book_tools.format.aes import encrypt
 from book_tools.format.bookfile import BookFile
 from book_tools.format.mimetype import Mimetype
 from book_tools.format.util import list_zip_file_infos
+
+def _temp_path(working_dir):
+    fd, path = mkstemp(dir=working_dir)
+    os.close(fd)
+    return path
+
 
 class EPub(BookFile):
     class Issue(object):
@@ -181,43 +187,43 @@ class EPub(BookFile):
         try:
             node = xpath('/opf:package/opf:manifest/opf:item[@properties="cover-image"]')
             return image_infos(node)
-        except Exception as err:
+        except Exception:
             pass
 
         try:
             node = xpath('/opf:package/opf:metadata/opf:meta[@name="cover"]')
             return image_infos(xpath('/opf:package/opf:manifest/opf:item[@id="%s"]' % node.get('content')))
-        except Exception as err:
+        except Exception:
             pass
 
         try:
             node = xpath('/opf:package/opf:metadata/meta[@name="cover"]')
             return image_infos(xpath('/opf:package/opf:manifest/opf:item[@id="%s"]' % node.get('content')))
-        except Exception as err:
+        except Exception:
             pass
 
         try:
             node = xpath('/package/metadata/meta[@name="cover"]')
             return image_infos(xpath('/package/manifest/item[@id="%s"]' % node.get('content')))
-        except Exception as err:
+        except Exception:
             pass
 
         try:
             node = xpath('/opf:package/opf:guide/opf:reference[@type="other.ms-coverimage-standard"][@title="Cover"]')
             return image_infos(item_for_href(node.get('href')))
-        except Exception as err:
+        except Exception:
             pass
 
         try:
             node = xpath('/opf:package/opf:guide/opf:reference[@type="other.ms-coverimage-standard"]')
             return image_infos(item_for_href(node.get('href')))
-        except Exception as err:
+        except Exception:
             pass
 
         try:
             node = xpath('/opf:package/opf:manifest/opf:item[@id="cover"]')
             return image_infos(node)
-        except Exception as err:
+        except Exception:
             pass
 
         return []
@@ -371,7 +377,7 @@ class EPub(BookFile):
 
         self.__zip_file.extractall(path=working_dir)
 
-        new_epub = mktemp(dir=working_dir)
+        new_epub = _temp_path(working_dir)
         with zipfile.ZipFile(new_epub, 'w', zipfile.ZIP_DEFLATED) as zip_file:
             zip_file.writestr(EPub.Entry.MIMETYPE, Mimetype.EPUB, zipfile.ZIP_STORED)
             encrypted_files = []
@@ -392,7 +398,7 @@ class EPub(BookFile):
     def repair(self, working_dir):
         self.__zip_file.extractall(path=working_dir)
 
-        new_epub = mktemp(dir=working_dir)
+        new_epub = _temp_path(working_dir)
         with zipfile.ZipFile(new_epub, 'w', zipfile.ZIP_DEFLATED) as zip_file:
             zip_file.writestr(EPub.Entry.MIMETYPE, Mimetype.EPUB, zipfile.ZIP_STORED)
             for entry in [info.filename for info in list_zip_file_infos(self.__zip_file) if info.filename != EPub.Entry.MIMETYPE]:
