@@ -20,7 +20,7 @@
 - [x] 3.1 Тесты на `sopds/env.py` и settings (обязательный `SECRET_KEY`, дефолты, `DEBUG=False`)
 - [x] 3.2 `sopds/env.py` + перевод settings на env; `LOGGING` в stdout; `STATIC_ROOT` + whitenoise; удалить `CACHE_BACKEND`, `UpdateCacheMiddleware`
 - [x] 3.3 Тесты `/healthz` и `/readyz` (в т.ч. при `SOPDS_AUTH` и недоступной БД); реализация, исключение из `BasicAuthMiddleware`
-- [ ] 3.4 Тест: сканер после исключения выполняет следующий скан; `try/finally` + `close_old_connections()` в `sopds_scanner`
+- [x] 3.4 Тест: сканер после исключения выполняет следующий скан; `try/finally` + `close_old_connections()` в `sopds_scanner`
 - [ ] 3.5 Команды `sopds_scanner start` и `sopds_telebot start` — foreground без pid/daemon; удалить `sopds_server` (заменён gunicorn)
 - [ ] 3.6 Тесты `sopds_init` (пустая БД; повторный запуск на заполненной БД не меняет данные); реализация
 
