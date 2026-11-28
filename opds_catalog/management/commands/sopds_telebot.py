@@ -4,16 +4,14 @@ import sys
 import logging
 import re
 
-import json
 
 from collections import OrderedDict
 from datetime import datetime, timedelta
 
 from django.core.management.base import BaseCommand
 from django.conf import settings as main_settings
-from django.utils.html import strip_tags
 from django.db.models import Q, Count, Max
-from django.db import transaction, connection, connections
+from django.db import connection, connections
 from django.contrib.auth.models import User
 from django.utils.translation import gettext as _
 from django.utils import translation

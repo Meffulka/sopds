@@ -1,6 +1,5 @@
 import os
 from io import StringIO
-from opds_catalog.management.commands import sopds_util
 from constance import config
 
 from django.core.management import call_command
