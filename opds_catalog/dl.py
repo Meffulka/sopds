@@ -107,6 +107,7 @@ def getFileDataConv(book, convert_type):
         fo.close()
         return None
 
+    os.makedirs(config.SOPDS_TEMP_DIR, exist_ok=True)
     tmp_fb2_path = os.path.join(config.SOPDS_TEMP_DIR, book.filename)
     tmp_conv_path = os.path.join(config.SOPDS_TEMP_DIR, dlfilename)
     fw = open(tmp_fb2_path,'wb')
@@ -427,10 +428,12 @@ def ConvertFB2(request, book_id, convert_type):
         except FileNotFoundError:
             raise Http404        
         z = open_zip(fz)
+        os.makedirs(config.SOPDS_TEMP_DIR, exist_ok=True)
         z.extract(book.filename,config.SOPDS_TEMP_DIR)
         tmp_fb2_path=os.path.join(config.SOPDS_TEMP_DIR,book.filename)
         file_path=tmp_fb2_path        
         
+    os.makedirs(config.SOPDS_TEMP_DIR, exist_ok=True)
     tmp_conv_path=os.path.join(config.SOPDS_TEMP_DIR,dlfilename)
     popen_args = ("\"%s\" \"%s\" \"%s\""%(converter_path,file_path,tmp_conv_path))
     proc = subprocess.Popen(popen_args, shell=True, stdout=subprocess.PIPE)

@@ -20,6 +20,7 @@ print(json.dumps({
     "CSRF_TRUSTED_ORIGINS": s.CSRF_TRUSTED_ORIGINS, "SECRET_KEY": s.SECRET_KEY,
     "DB": {k: s.DATABASES["default"][k] for k in ("ENGINE", "HOST", "PORT", "NAME", "USER", "PASSWORD")},
     "STATIC_ROOT": str(s.STATIC_ROOT),
+    "CONSTANCE": {k: s.CONSTANCE_CONFIG[k][0] for k in ("SOPDS_ROOT_LIB", "SOPDS_TEMP_DIR", "SOPDS_TELEBOT_API_TOKEN")},
     "MIDDLEWARE": s.MIDDLEWARE,
     "has_cache_backend": hasattr(s, "CACHE_BACKEND"),
     "root_streams": [getattr(h, "stream", None) is sys.stdout for h in root.handlers],
@@ -27,7 +28,8 @@ print(json.dumps({
 """
 
 KEYS = ("SECRET_KEY", "DEBUG", "TIME_ZONE", "ALLOWED_HOSTS", "CSRF_TRUSTED_ORIGINS",
-        "DB_HOST", "DB_PORT", "DB_NAME", "DB_USER", "DB_PASS", "STATIC_ROOT")
+        "DB_HOST", "DB_PORT", "DB_NAME", "DB_USER", "DB_PASS", "STATIC_ROOT",
+        "SOPDS_ROOT_LIB", "SOPDS_TEMP_DIR", "TELEGRAM_BOT_TOKEN")
 
 
 def run_python(code, **env):
@@ -108,3 +110,15 @@ def test_server_error_page_has_no_traceback(client):
 def test_static_served_without_debug(client):
     response = client.get("/static/images/favicon.ico")
     assert response.status_code == 200
+
+
+def test_runtime_setting_defaults_from_env(tmp_path):
+    cfg = probe(SECRET_KEY="k4", SOPDS_ROOT_LIB="/books", SOPDS_TEMP_DIR=str(tmp_path),
+                TELEGRAM_BOT_TOKEN="1:t")
+    assert cfg["CONSTANCE"] == {"SOPDS_ROOT_LIB": "/books", "SOPDS_TEMP_DIR": str(tmp_path),
+                                "SOPDS_TELEBOT_API_TOKEN": "1:t"}
+
+
+def test_temp_dir_default_is_outside_repo():
+    cfg = probe(SECRET_KEY="k5", TMPDIR="/tmp")
+    assert cfg["CONSTANCE"]["SOPDS_TEMP_DIR"] == "/tmp/sopds"
