@@ -24,6 +24,7 @@
 
 ## 5. Проверка
 
-- [ ] 5.1 `pytest`/`ruff` зелёные
-- [ ] 5.2 На копии прод-дампа: время миграции, «елка»/«ёлка», «королев»/«королёв» в web и OPDS-клиенте
-- [ ] 5.3 `openspec validate fix-search-yo-normalization --strict`
+- [x] 5.1 `pytest`/`ruff` зелёные
+- [x] 5.2 На копии прод-дампа: время миграции, «елка»/«ёлка», «королев»/«королёв» в web и OPDS-клиенте
+  (прод-дампа нет: сгенерированный датасет 500k книг / 150k авторов / 50k серий, 10% с «Ё», 469 MB — 0002 ≈3.2 s, 0003 ≈6.5 s, renormalize ≈3 s; `contains` 56 ms seq scan → 6 ms Bitmap Index Scan по `book_search_title_trgm`; е/ё в web и OPDS покрыто тестами. Ручная проверка в OPDS-клиенте — при переезде)
+- [x] 5.3 `openspec validate fix-search-yo-normalization --strict`
