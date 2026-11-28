@@ -100,6 +100,7 @@ def test_download_from_inpx(client, db, no_auth, tmp_path, data_dir):
     fb2 = _read(os.path.join(data_dir, "262001.fb2"))
     make_inpx_library(str(tmp_path), fb2)
     config.SOPDS_ROOT_LIB = str(tmp_path)
+    config.SOPDS_INPX_ENABLE = True
     opdsScanner().scan_all()
     book = _book("1001.fb2")
     r = client.get(reverse("opds:download", kwargs={"book_id": book.id, "zip_flag": 0}))
