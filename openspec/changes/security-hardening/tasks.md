@@ -1,7 +1,7 @@
 ## 1. Авторизация контента
 
-- [ ] 1.1 Тесты: анонимный запрос к convert/view_html/cover/thumbnail при `SOPDS_AUTH=True` → 401/редирект; с Basic/сессией → 200; при `SOPDS_AUTH=False` → 200
-- [ ] 1.2 Общий декоратор авторизации (web-сессия или OPDS Basic) и применение к `ConvertFB2`, `ViewHtml`, `Cover`, `Thumbnail`
+- [x] 1.1 Тесты: анонимный запрос к convert/view_html/cover/thumbnail при `SOPDS_AUTH=True` → 401/редирект; с Basic/сессией → 200; при `SOPDS_AUTH=False` → 200
+- [x] 1.2 Общий декоратор авторизации (web-сессия или OPDS Basic) и применение к `ConvertFB2`, `ViewHtml`, `Cover`, `Thumbnail`
 
 ## 2. Изоляция кэша
 

@@ -21,6 +21,7 @@ from constance import config
 from PIL import Image
 
 from opds_catalog.middleware import BasicAuthMiddleware
+from opds_catalog.auth import content_auth_required
 
 def getFileName(book):
     if config.SOPDS_TITLE_AS_FILENAME:
@@ -249,6 +250,7 @@ def get_book_content(book):
         except FileNotFoundError:                                                                                                      
             raise Http404
 
+@content_auth_required
 def ViewHtml(request, book_id):                                                                                                        
     book = Book.objects.get(id=book_id)                                                                                                
                                                                                                                                        
@@ -325,6 +327,7 @@ def ViewHtml(request, book_id):
             os.unlink(html_file.name)
 
 # Новая версия (0.42) процедуры извлечения обложек из файлов книг fb2, epub, mobi
+@content_auth_required
 @cache_page(config.SOPDS_CACHE_TIME)
 def Cover(request, book_id, thumbnail=False):
     """ Загрузка обложки """
@@ -381,10 +384,12 @@ def Cover(request, book_id, thumbnail=False):
 
     return response
 
+@content_auth_required
 def Thumbnail(request, book_id):
     return Cover(request, book_id, True)
 
 
+@content_auth_required
 def ConvertFB2(request, book_id, convert_type):
     """ Выдача файла книги после конвертации в EPUB или mobi """
     book = Book.objects.get(id=book_id)
