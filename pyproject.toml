@@ -4,11 +4,11 @@ version = "0.48.0"
 description = "Simple OPDS catalog"
 requires-python = ">=3.10"
 dependencies = [
-    "Django>=3.2,<3.3",
+    "Django>=4.2,<4.3",
     "psycopg2-binary>=2.9,<2.10",
     "Pillow",
     "apscheduler>=3.3,<4",
-    "django-constance>=3.1,<4",
+    "django-constance>=4.1,<5",
     "lxml",
     "python-telegram-bot==13.5",
     "tzlocal==2.1",

@@ -1,4 +1,5 @@
-"""2.3: pip django-constance reads/writes keys and migrates the vendored `constance_config` table."""
+"""2.3: pip django-constance reads/writes keys and migrates the vendored `constance_config` table
+(incl. 4.x pickle -> JSON conversion)."""
 import base64
 import pickle
 
@@ -19,8 +20,10 @@ def test_read_write_keys():
 
 @pytest.mark.django_db(transaction=True)
 def test_migrates_values_from_vendored_table():
-    call_command("migrate", "constance", "zero", verbosity=0)
+    # Roll the DB back to "vendored constance" state (package migrations are irreversible).
     with connection.cursor() as cursor:
+        cursor.execute("DROP TABLE constance_constance")
+        cursor.execute("DELETE FROM django_migrations WHERE app = 'constance'")
         cursor.execute("DROP TABLE IF EXISTS constance_config")
         cursor.execute(
             "CREATE TABLE constance_config (id serial PRIMARY KEY, key varchar(255) UNIQUE, value text)"
