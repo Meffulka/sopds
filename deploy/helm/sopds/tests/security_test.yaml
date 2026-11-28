@@ -1,0 +1,31 @@
+suite: no secrets in render, schema guards
+values:
+  - ../ci/test-values.yaml
+tests:
+  - it: chart renders no Secret objects
+    asserts:
+      - hasDocuments:
+          count: 7
+      - isNotKind:
+          of: Secret
+
+  - it: image tag is mandatory (no floating latest)
+    template: web-deployment.yaml
+    set:
+      image.tag: ""
+    asserts:
+      - failedTemplate: {}
+
+  - it: existingSecret is mandatory (chart never generates secrets)
+    template: web-deployment.yaml
+    set:
+      existingSecret: ""
+    asserts:
+      - failedTemplate: {}
+
+  - it: schema rejects unknown top-level keys
+    template: web-deployment.yaml
+    set:
+      imagee: {tag: x}
+    asserts:
+      - failedTemplate: {}

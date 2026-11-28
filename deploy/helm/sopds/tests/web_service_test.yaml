@@ -1,0 +1,19 @@
+suite: web service
+values:
+  - ../ci/test-values.yaml
+templates:
+  - web-service.yaml
+tests:
+  - it: service selects only web pods
+    asserts:
+      - isKind:
+          of: Service
+      - equal:
+          path: spec.type
+          value: ClusterIP
+      - equal:
+          path: spec.selector["app.kubernetes.io/component"]
+          value: web
+      - equal:
+          path: spec.ports[0].port
+          value: 8001
