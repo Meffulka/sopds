@@ -1,0 +1,47 @@
+suite: workers (single-instance)
+values:
+  - ../ci/test-values.yaml
+templates:
+  - scanner-deployment.yaml
+  - telebot-deployment.yaml
+tests:
+  - it: scanner is a single instance and old pod dies before the new one starts
+    template: scanner-deployment.yaml
+    asserts:
+      - equal:
+          path: spec.replicas
+          value: 1
+      - equal:
+          path: spec.strategy.type
+          value: Recreate
+      - equal:
+          path: spec.template.spec.containers[0].command
+          value: [python, manage.py, sopds_scanner, start]
+
+  - it: scanner replicas is not user-configurable
+    template: scanner-deployment.yaml
+    set:
+      scanner.replicas: 3
+    asserts:
+      - failedTemplate: {}
+
+  - it: telebot is a single instance with Recreate
+    template: telebot-deployment.yaml
+    asserts:
+      - equal:
+          path: spec.replicas
+          value: 1
+      - equal:
+          path: spec.strategy.type
+          value: Recreate
+      - equal:
+          path: spec.template.spec.containers[0].command
+          value: [python, manage.py, sopds_telebot, start]
+
+  - it: no bot workload when disabled
+    template: telebot-deployment.yaml
+    set:
+      telebot.enabled: false
+    asserts:
+      - hasDocuments:
+          count: 0

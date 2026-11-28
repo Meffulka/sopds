@@ -1,0 +1,36 @@
+{{- if .Values.telebot.enabled }}
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "sopds.fullname" . }}-telebot
+  labels:
+    {{- include "sopds.labels" (dict "ctx" . "component" "telebot") | nindent 4 }}
+spec:
+  # Exactly one bot (two pollers give 409 Conflict); Recreate avoids overlap on upgrade.
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      {{- include "sopds.componentSelector" (dict "ctx" . "component" "telebot") | nindent 6 }}
+  template:
+    metadata:
+      labels:
+        {{- include "sopds.labels" (dict "ctx" . "component" "telebot") | nindent 8 }}
+    spec:
+      containers:
+        - name: telebot
+          image: {{ include "sopds.image" . }}
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          command: [python, manage.py, sopds_telebot, start]
+          env:
+            {{- include "sopds.env" . | nindent 12 }}
+            {{- include "sopds.secretEnv" (dict "ctx" . "name" "TELEGRAM_BOT_TOKEN") | nindent 12 }}
+          resources:
+            {{- toYaml .Values.telebot.resources | nindent 12 }}
+          securityContext:
+            {{- toYaml .Values.containerSecurityContext | nindent 12 }}
+          volumeMounts:
+            {{- include "sopds.volumeMounts" . | nindent 12 }}
+      {{- include "sopds.podCommon" . | nindent 6 }}
+{{- end }}

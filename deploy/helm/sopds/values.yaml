@@ -1,0 +1,109 @@
+# Образ: один на все компоненты, команда задаётся в каждом workload.
+image:
+  repository: ghcr.io/meffulka/sopds
+  tag: ""            # обязателен (например --set image.tag=<sha>); latest не используется
+  pullPolicy: IfNotPresent
+
+imagePullSecrets: []
+
+# Имя существующего Secret с ключами:
+#   SECRET_KEY, DB_PASS, SOPDS_SU_PASS, TELEGRAM_BOT_TOKEN.
+# Чарт секреты не создаёт и не рендерит.
+existingSecret: ""
+
+database:
+  host: ""
+  port: 5432
+  name: sopds
+  user: sopds
+
+timezone: Etc/UTC
+
+admin:
+  username: admin
+
+# Библиотека книг: hostPath ИЛИ existingClaim (взаимоисключающие); монтируется read-only.
+library:
+  mountPath: /library
+  hostPath: /storage/books
+  existingClaim: ""
+
+nodeSelector: {}
+tolerations: []
+affinity: {}
+
+podSecurityContext:
+  runAsNonRoot: true
+  runAsUser: 1000
+  runAsGroup: 1000
+  seccompProfile:
+    type: RuntimeDefault
+
+containerSecurityContext:
+  allowPrivilegeEscalation: false
+  readOnlyRootFilesystem: true
+  capabilities:
+    drop: [ALL]
+
+extraEnv: []
+
+web:
+  replicas: 1
+  port: 8001
+  command:
+    - gunicorn
+    - sopds.wsgi
+    - --bind=0.0.0.0:8001
+    - --worker-class=gthread
+    - --workers=2
+    - --threads=4
+    - --timeout=120
+    - --access-logfile=-
+  resources:
+    requests: {cpu: 100m, memory: 256Mi}
+    limits: {memory: 1Gi}
+  startupProbe:
+    periodSeconds: 5
+    failureThreshold: 36
+  livenessProbe:
+    periodSeconds: 20
+    timeoutSeconds: 5
+    failureThreshold: 3
+  readinessProbe:
+    periodSeconds: 10
+    timeoutSeconds: 5
+    failureThreshold: 3
+
+# Количество реплик scanner и telebot намеренно не настраивается: всегда 1 + Recreate.
+scanner:
+  resources:
+    requests: {cpu: 100m, memory: 256Mi}
+    limits: {memory: 1Gi}
+
+telebot:
+  enabled: true
+  resources:
+    requests: {cpu: 50m, memory: 128Mi}
+    limits: {memory: 256Mi}
+
+init:
+  backoffLimit: 2
+  activeDeadlineSeconds: 1800
+  resources:
+    requests: {cpu: 100m, memory: 256Mi}
+    limits: {memory: 1Gi}
+
+clearsessions:
+  schedule: "17 3 * * *"
+  resources:
+    requests: {cpu: 50m, memory: 128Mi}
+    limits: {memory: 256Mi}
+
+ingress:
+  enabled: true
+  className: traefik
+  host: ""
+  tlsSecretName: sopds-tls
+  certManagerIssuer: ""            # напр. letsencrypt-prod
+  httpsRedirectMiddleware: ""      # напр. default-https-redirect@kubernetescrd
+  annotations: {}
