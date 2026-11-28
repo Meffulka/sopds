@@ -11,6 +11,8 @@ import os
 
 from django.http import FileResponse, Http404, HttpResponse, HttpResponseServerError
 from django.shortcuts import get_object_or_404
+from functools import wraps
+
 from django.views.decorators.cache import cache_page
 
 from opds_catalog.models import Book, bookshelf
@@ -107,9 +109,22 @@ def ViewHtml(request, book_id):
     return HttpResponse(html.replace("</head>", HTML_VIEW_STYLE), content_type="text/html; charset=utf-8")
 
 
+def lazy_cache_page(view):
+    """cache_page whose timeout is read from constance per request, not at import time.
+
+    Reading constance at import hits the database while the URLconf is imported
+    (system checks, migrate on an empty database).
+    """
+    @wraps(view)
+    def wrapper(request, *args, **kwargs):
+        return cache_page(config.SOPDS_CACHE_TIME)(view)(request, *args, **kwargs)
+
+    return wrapper
+
+
 # Новая версия (0.42) процедуры извлечения обложек из файлов книг fb2, epub, mobi
 @content_auth_required
-@cache_page(config.SOPDS_CACHE_TIME)
+@lazy_cache_page
 def Cover(request, book_id, thumbnail=False):
     """ Загрузка обложки """
     book = get_object_or_404(Book, id=book_id)

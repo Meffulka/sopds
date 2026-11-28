@@ -24,10 +24,6 @@ CONVERTERS = {
 
 class Command(BaseCommand):
     help = "Prepare the database: migrations, genres, administrator, base settings (idempotent)."
-    # On an empty database the URLconf cannot be imported yet (opds_catalog.dl reads
-    # constance at import time for @cache_page), so the implicit URL check would fail
-    # before `migrate` has created the constance table.
-    requires_system_checks = []
 
     def handle(self, *args, **options):
         verbosity = options.get("verbosity", 1)

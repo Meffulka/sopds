@@ -83,8 +83,37 @@ def test_existing_genres_not_reloaded(su_env):
     assert list(Genre.objects.values_list("genre", flat=True)) == ["custom"]
 
 
-def test_skips_system_checks_so_empty_database_can_bootstrap():
-    """URL checks import opds_catalog.dl which reads constance (DB) at import time."""
-    from opds_catalog.management.commands.sopds_init import Command
 
-    assert Command.requires_system_checks == []
+def test_migrate_and_init_on_empty_database_with_system_checks():
+    """Regression: URLconf import must not read constance (DB) before `migrate` ran.
+
+    Runs in a subprocess against a brand-new empty database, with system checks enabled.
+    """
+    import os
+    import subprocess
+    import sys
+    import uuid
+    from pathlib import Path
+
+    import psycopg
+    from django.conf import settings
+
+    db = settings.DATABASES["default"]
+    name = f"sopds_empty_{uuid.uuid4().hex[:8]}"
+    conn = psycopg.connect(
+        host=db["HOST"], port=db["PORT"], user=db["USER"], password=db["PASSWORD"],
+        dbname="postgres", autocommit=True,
+    )
+    conn.execute(f'CREATE DATABASE "{name}"')
+    env = {**os.environ, "DB_NAME": name, "SOPDS_SU_NAME": "admin", "SOPDS_SU_PASS": "s3cret-pass"}
+    root = Path(__file__).resolve().parent.parent
+    try:
+        for cmd in (["migrate", "--noinput"], ["sopds_init"], ["sopds_init"], ["check"]):
+            proc = subprocess.run(
+                [sys.executable, "manage.py", *cmd], cwd=root, env=env,
+                capture_output=True, text=True, timeout=300,
+            )
+            assert proc.returncode == 0, f"{cmd} failed:\n{proc.stdout}\n{proc.stderr[-3000:]}"
+    finally:
+        conn.execute(f'DROP DATABASE IF EXISTS "{name}" WITH (FORCE)')
+        conn.close()
