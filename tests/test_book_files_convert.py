@@ -14,6 +14,14 @@ FAKE_CONVERTER = """#!/bin/sh
 printf 'EPUB:' > "$2"
 cat "$1" >> "$2"
 """
+# fb2conv contract: converts to <dirname($2)>/<stem($1)>.epub, then mv -f onto $2 (fails if same file)
+FB2CONV_STYLE_CONVERTER = """#!/bin/sh
+out="$(dirname "$2")/$(basename "$1" .fb2).epub"
+printf 'EPUB:' > "$out"
+cat "$1" >> "$out"
+[ "$out" = "$2" ] && exit 1  # GNU mv refuses to move a file onto itself
+mv -f "$out" "$2" || exit 1
+"""
 SLOW_CONVERTER = """#!/bin/sh
 sleep 30
 """
@@ -69,6 +77,14 @@ def _leftovers(temp_dir):
 
 def test_convert_success(scanned_library, data_dir, converter, temp_dir):
     converter(FAKE_CONVERTER)
+    book = Book.objects.get(filename="262001.fb2")
+    with book_files.convert(book, "epub") as f:
+        assert f.read() == b"EPUB:" + _read(os.path.join(data_dir, "262001.fb2"))
+    assert _leftovers(temp_dir) == []
+
+
+def test_convert_with_fb2conv_style_wrapper(scanned_library, data_dir, converter, temp_dir):
+    converter(FB2CONV_STYLE_CONVERTER)
     book = Book.objects.get(filename="262001.fb2")
     with book_files.convert(book, "epub") as f:
         assert f.read() == b"EPUB:" + _read(os.path.join(data_dir, "262001.fb2"))

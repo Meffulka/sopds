@@ -1,6 +1,6 @@
 #!/bin/bash
-LANG=ru_RU.UTF-8
-LC_ALL=ru_RU.UTF-8
+LANG=C.UTF-8
+LC_ALL=C.UTF-8
 export LANG
 export LC_ALL
 

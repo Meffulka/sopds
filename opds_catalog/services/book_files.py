@@ -224,7 +224,9 @@ def convert(book, fmt):
         raise ConverterUnavailable(fmt)
     with _work_dir() as work:
         src = _materialize(book, work)
-        dst = os.path.join(work, "book." + fmt)
+        # Stem differs from the source on purpose: fb2conv-style wrappers write <stem>.<fmt>
+        # next to the destination and then `mv` it onto it, which fails for the same file.
+        dst = os.path.join(work, "converted." + fmt)
         _run([converter, src, dst], timeout=config.SOPDS_CONVERT_TIMEOUT)
         if not os.path.isfile(dst):
             raise ConversionError("converter produced no output")

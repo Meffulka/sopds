@@ -1,0 +1,69 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "sopds.fullname" . }}-web
+  labels:
+    {{- include "sopds.labels" (dict "ctx" . "component" "web") | nindent 4 }}
+spec:
+  replicas: {{ .Values.web.replicas }}
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxUnavailable: 0
+      maxSurge: 1
+  selector:
+    matchLabels:
+      {{- include "sopds.componentSelector" (dict "ctx" . "component" "web") | nindent 6 }}
+  template:
+    metadata:
+      labels:
+        {{- include "sopds.labels" (dict "ctx" . "component" "web") | nindent 8 }}
+    spec:
+      containers:
+        - name: web
+          image: {{ include "sopds.image" . }}
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          command:
+            {{- toYaml .Values.web.command | nindent 12 }}
+          ports:
+            - name: http
+              containerPort: {{ .Values.web.port }}
+          env:
+            {{- include "sopds.env" . | nindent 12 }}
+          startupProbe:
+            httpGet:
+              path: /healthz
+              port: http
+              {{- if .Values.ingress.host }}
+              httpHeaders:
+                - name: Host
+                  value: {{ .Values.ingress.host | quote }}
+              {{- end }}
+            {{- toYaml .Values.web.startupProbe | nindent 12 }}
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: http
+              {{- if .Values.ingress.host }}
+              httpHeaders:
+                - name: Host
+                  value: {{ .Values.ingress.host | quote }}
+              {{- end }}
+            {{- toYaml .Values.web.livenessProbe | nindent 12 }}
+          readinessProbe:
+            httpGet:
+              path: /readyz
+              port: http
+              {{- if .Values.ingress.host }}
+              httpHeaders:
+                - name: Host
+                  value: {{ .Values.ingress.host | quote }}
+              {{- end }}
+            {{- toYaml .Values.web.readinessProbe | nindent 12 }}
+          resources:
+            {{- toYaml .Values.web.resources | nindent 12 }}
+          securityContext:
+            {{- toYaml .Values.containerSecurityContext | nindent 12 }}
+          volumeMounts:
+            {{- include "sopds.volumeMounts" . | nindent 12 }}
+      {{- include "sopds.podCommon" . | nindent 6 }}

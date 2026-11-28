@@ -1,0 +1,53 @@
+suite: init and housekeeping
+values:
+  - ../ci/test-values.yaml
+templates:
+  - init-job.yaml
+  - cronjob-clearsessions.yaml
+tests:
+  - it: init is a pre-install/pre-upgrade hook that is recreated each time
+    template: init-job.yaml
+    asserts:
+      - isKind:
+          of: Job
+      - equal:
+          path: metadata.annotations["helm.sh/hook"]
+          value: pre-install,pre-upgrade
+      - equal:
+          path: metadata.annotations["helm.sh/hook-delete-policy"]
+          value: before-hook-creation
+      - equal:
+          path: spec.template.spec.restartPolicy
+          value: Never
+      - equal:
+          path: spec.template.spec.containers[0].command
+          value: [python, manage.py, sopds_init]
+      - isNotNull:
+          path: spec.backoffLimit
+
+  - it: init receives admin name from values and library path
+    template: init-job.yaml
+    set:
+      admin.username: root
+    asserts:
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content: {name: SOPDS_SU_NAME, value: root}
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content: {name: SOPDS_ROOT_LIB, value: /library}
+
+  - it: clearsessions CronJob does not overlap
+    template: cronjob-clearsessions.yaml
+    asserts:
+      - isKind:
+          of: CronJob
+      - equal:
+          path: spec.concurrencyPolicy
+          value: Forbid
+      - equal:
+          path: spec.jobTemplate.spec.template.spec.containers[0].command
+          value: [python, manage.py, clearsessions]
+      - equal:
+          path: spec.jobTemplate.spec.template.spec.restartPolicy
+          value: Never

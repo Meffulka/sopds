@@ -1,0 +1,5 @@
+image:
+  repository: sopds-stub
+  pullPolicy: Never
+imagePullSecrets: []
+nodeSelector: null

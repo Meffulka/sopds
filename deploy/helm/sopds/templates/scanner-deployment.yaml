@@ -1,0 +1,33 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "sopds.fullname" . }}-scanner
+  labels:
+    {{- include "sopds.labels" (dict "ctx" . "component" "scanner") | nindent 4 }}
+spec:
+  # Always exactly one scanner; Recreate: the old pod terminates before the new one starts.
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      {{- include "sopds.componentSelector" (dict "ctx" . "component" "scanner") | nindent 6 }}
+  template:
+    metadata:
+      labels:
+        {{- include "sopds.labels" (dict "ctx" . "component" "scanner") | nindent 8 }}
+    spec:
+      containers:
+        - name: scanner
+          image: {{ include "sopds.image" . }}
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          command: [python, manage.py, sopds_scanner, start]
+          env:
+            {{- include "sopds.env" . | nindent 12 }}
+          resources:
+            {{- toYaml .Values.scanner.resources | nindent 12 }}
+          securityContext:
+            {{- toYaml .Values.containerSecurityContext | nindent 12 }}
+          volumeMounts:
+            {{- include "sopds.volumeMounts" . | nindent 12 }}
+      {{- include "sopds.podCommon" . | nindent 6 }}
