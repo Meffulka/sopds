@@ -11,9 +11,15 @@ All deployment configuration comes from environment variables (see sopds/env.py)
   TIME_ZONE             default UTC
   STATIC_ROOT           default <repo>/staticfiles
   LOG_LEVEL             default INFO
+
+Defaults of runtime (constance) settings, used until changed in admin:
+  SOPDS_ROOT_LIB        default "books/"
+  SOPDS_TEMP_DIR        default $TMPDIR/sopds
+  TELEGRAM_BOT_TOKEN    telebot token; when set it overrides the constance value
 """
 
 import os
+import tempfile
 from collections import OrderedDict
 
 from django.utils.translation import gettext_lazy as _
@@ -138,12 +144,12 @@ CONSTANCE_ADDITIONAL_FIELDS = {
 
 CONSTANCE_CONFIG = OrderedDict([
     ('SOPDS_LANGUAGE', ('en-US',_('Select language'),'language_select')),
-    ('SOPDS_ROOT_LIB', ('books/',_('Absolute path to books collection directory'))),
+    ('SOPDS_ROOT_LIB', (env_str('SOPDS_ROOT_LIB', 'books/'),_('Absolute path to books collection directory'))),
     ('SOPDS_BOOK_EXTENSIONS', ('.pdf .djvu .fb2 .epub .mobi', _('List of managed book files extensions'))),
     ('SOPDS_SCAN_START_DIRECTLY', (False,_('Turn once scanning directly'))),
     ('SOPDS_CACHE_TIME', (1200, _('Pages cache time'))),
 
-    ('SOPDS_TELEBOT_API_TOKEN', ('', _('Telegramm API Token'))),
+    ('SOPDS_TELEBOT_API_TOKEN', (env_str('TELEGRAM_BOT_TOKEN', ''), _('Telegramm API Token'))),
     ('SOPDS_TELEBOT_AUTH', (True,_('Enable telebot authentication. Test presense telegram username in local users database (case insensetive).'))),
     ('SOPDS_TELEBOT_MAXITEMS', (10, _('Max items on page'))),
 
@@ -173,14 +179,8 @@ CONSTANCE_CONFIG = OrderedDict([
 
     ('SOPDS_FB2TOEPUB', ('',_('Path to FB2-EPUB converter program'))),
     ('SOPDS_FB2TOMOBI', ('',_('Path to FB2-MOBI converter program'))),
-    ('SOPDS_TEMP_DIR', (os.path.join(BASE_DIR,'tmp'),_('Path to temporary files directory'))),
+    ('SOPDS_TEMP_DIR', (env_str('SOPDS_TEMP_DIR', os.path.join(tempfile.gettempdir(), 'sopds')),_('Path to temporary files directory'))),
 
-    ('SOPDS_SERVER_LOG', (os.path.join(BASE_DIR,'opds_catalog/log/sopds_server.log'),_('Path to logfile for sopds_server process'))),
-    ('SOPDS_SCANNER_LOG', (os.path.join(BASE_DIR,'opds_catalog/log/sopds_scanner.log'),_('Path to logfile for sopds_scanner process'))),
-    ('SOPDS_TELEBOT_LOG', (os.path.join(BASE_DIR, 'opds_catalog/log/sopds_telebot.log'), _('Path to logfile for sopds_telebot process'))),
-    ('SOPDS_SERVER_PID', (os.path.join(BASE_DIR,'opds_catalog/tmp/sopds_server.pid'),_('Path to pidfile for sopds_server process'))),
-    ('SOPDS_SCANNER_PID', (os.path.join(BASE_DIR,'opds_catalog/tmp/sopds_scanner.pid'),_('Path to pidfile for sopds_scanner process'))),
-    ('SOPDS_TELEBOT_PID', (os.path.join(BASE_DIR, 'opds_catalog/tmp/sopds_telebot.pid'), _('Path to pidfile for sopds_telebot process'))),
 
 ])
 
@@ -191,5 +191,4 @@ CONSTANCE_CONFIG_FIELDSETS = {
     '4. Scanner Shedule': ('SOPDS_SCAN_SHED_MIN', 'SOPDS_SCAN_SHED_HOUR', 'SOPDS_SCAN_SHED_DAY','SOPDS_SCAN_SHED_DOW'),
     '5. Telegramm Bot Options': ('SOPDS_TELEBOT_API_TOKEN','SOPDS_TELEBOT_AUTH','SOPDS_TELEBOT_MAXITEMS'),
     '6. Converters Options': ('SOPDS_FB2TOEPUB', 'SOPDS_FB2TOMOBI', 'SOPDS_TEMP_DIR'),
-    '7. Log & PID Files': ('SOPDS_SERVER_LOG', 'SOPDS_SCANNER_LOG', 'SOPDS_TELEBOT_LOG','SOPDS_SERVER_PID','SOPDS_SCANNER_PID','SOPDS_TELEBOT_PID'),
 }
