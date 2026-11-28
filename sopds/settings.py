@@ -135,6 +135,10 @@ LOGGING = {
     'root': {'handlers': ['console'], 'level': env_str("LOG_LEVEL", "INFO")},
 }
 
+# Extract INPX book annotations during the scan (slow: opens every archive member);
+# otherwise run `manage.py sopds_util fill_annotations` in the background.
+SOPDS_INPX_FILL_ANNOTATIONS = env_bool("SOPDS_INPX_FILL_ANNOTATIONS", False)
+
 CONSTANCE_BACKEND = 'sopds.constance_cache.RequestCachedDatabaseBackend'  # DB backend + per-request memo
 
 CONSTANCE_ADDITIONAL_FIELDS = {

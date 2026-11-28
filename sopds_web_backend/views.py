@@ -1,5 +1,3 @@
-import os
-
 from random import randint
 
 from django.shortcuts import render, redirect
@@ -12,34 +10,16 @@ from django.views.decorators.vary import vary_on_headers
 from django.utils import translation
 from django.urls import reverse, reverse_lazy
 
-from book_tools.format import create_bookfile
-
-from opds_catalog.ziputil import open_zip
 from opds_catalog import models
 from opds_catalog.models import Book, Author, Series, bookshelf, Counter, Catalog, Genre, lang_menu
 from opds_catalog import settings
 from opds_catalog import search
 from constance import config
 from opds_catalog.pagination import PageWindow
-from opds_catalog.book_rows import ANNOTATION_NOT_YET, book_item, book_page, with_relations
+from opds_catalog.annotations import ANNOTATION_NOT_YET
+from opds_catalog.book_rows import book_item, book_page, with_relations
 
 from sopds_web_backend.settings import HALF_PAGES_LINKS
-
-def get_annotation(mybook):
-    full_path = os.path.join(config.SOPDS_ROOT_LIB, mybook.path)
-    # Убираем из пути INPX и INP файл
-    inp_path, zip_name = os.path.split(full_path)
-    inpx_path, inp_name = os.path.split(inp_path)
-    path, inpx_name = os.path.split(inpx_path)
-    full_path = os.path.join(path,zip_name)
-    fz = open(full_path, "rb")
-    z = open_zip(fz)
-    fo = z.open(mybook.filename)
-    book_data = create_bookfile(fo, mybook.filename)
-    annotation = book_data.description if book_data.description else ''
-    annotation = annotation.strip(' \'\\&\n-.#\\`') if isinstance(annotation, str) else annotation.decode('utf8').strip(' \'\\&\n-.#\\`')
-    return annotation
-
 
 def random_book():
     """A random book in two indexed queries (no OFFSET scan); never reads archives or writes."""
