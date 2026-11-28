@@ -9,6 +9,7 @@ from django.utils.translation import gettext as _
 from django.contrib.auth import authenticate, login, logout, REDIRECT_FIELD_NAME
 from django.contrib.auth.decorators import user_passes_test
 from django.views.decorators.vary import vary_on_headers
+from django.utils import translation
 from django.urls import reverse, reverse_lazy
 from django.utils.html import strip_tags
 
@@ -18,6 +19,7 @@ from opds_catalog.ziputil import open_zip
 from opds_catalog import models
 from opds_catalog.models import Book, Author, Series, bookshelf, Counter, Catalog, Genre, lang_menu
 from opds_catalog import settings
+from opds_catalog import search
 from constance import config
 from opds_catalog.opds_paginator import Paginator as OPDS_Paginator
 
@@ -60,6 +62,9 @@ def sopds_processor(request):
     args['fb2toepub'] = (config.SOPDS_FB2TOEPUB!="")
     args['nozip'] = settings.NOZIP_FORMATS
     args['cache_t']=0
+    # fragment cache key part: never share cached HTML between users or languages
+    user_pk = getattr(getattr(request, 'user', None), 'pk', None)
+    args['cache_vary'] = '%s:%s' % (user_pk or 'anon', translation.get_language())
 
     if config.SOPDS_ALPHABET_MENU:
         args['lang_menu'] = lang_menu
@@ -95,7 +100,7 @@ def sopds_processor(request):
     return args
 
 # Create your views here.
-@vary_on_headers("HTTP_ACCEPT_LANGUAGE")
+@vary_on_headers("Accept-Language")
 @sopds_login(url='web:login')
 def SearchBooksView(request):
     #Read searchtype, searchterms, searchterms0, page from form
@@ -113,18 +118,11 @@ def SearchBooksView(request):
         #    args['errormsg'] = 'Too few symbols in search string !';
         #    return render_to_response('sopds_error.html', args)
         
-        if searchtype == 'm':
-            #books = Book.objects.extra(where=["upper(title) like %s"], params=["%%%s%%"%searchterms.upper()]).order_by('title','-docdate')
-            books = Book.objects.filter(search_title__contains=searchterms.upper()).order_by('search_title','-docdate')
+        if searchtype in search.SEARCH_LOOKUPS:
+            books = search.search_books(searchtype, searchterms)
             args['breadcrumbs'] = [_('Books'),_('Поиск по названию'),searchterms]
             args['searchobject'] = 'title'
-            
-        if searchtype == 'b':
-            #books = Book.objects.extra(where=["upper(title) like %s"], params=["%s%%"%searchterms.upper()]).order_by('title','-docdate')
-            books = Book.objects.filter(search_title__startswith=searchterms.upper()).order_by('search_title','-docdate')
-            args['breadcrumbs'] = [_('Books'),_('Поиск по названию'),searchterms]   
-            args['searchobject'] = 'title'         
-            
+
         elif searchtype == 'a':
             try:
                 author_id = int(searchterms)
@@ -182,7 +180,7 @@ def SearchBooksView(request):
             #try:
             book_id = int(searchterms)
             mbook = Book.objects.get(id=book_id)
-            books = Book.objects.filter(title=mbook.title, authors__in=mbook.authors.all()).exclude(id=book_id).distinct().order_by('-docdate')
+            books = search.book_doubles(mbook)
             args['breadcrumbs'] = [_('Books'),_('Doubles for book'),mbook.title]
             args['searchobject'] = 'title'
             
@@ -275,7 +273,7 @@ def SearchBooksView(request):
         
     return render(request,'sopds_books.html', args)
 
-@vary_on_headers("HTTP_ACCEPT_LANGUAGE")
+@vary_on_headers("Accept-Language")
 @sopds_login(url='web:login')
 def SearchSeriesView(request):
     #Read searchtype, searchterms, searchterms0, page from form
@@ -289,12 +287,7 @@ def SearchSeriesView(request):
         page_num = int(request.GET.get('page', '1'))
         page_num = page_num if page_num>0 else 1
         
-        if searchtype == 'm':
-            series = Series.objects.filter(search_ser__contains=searchterms.upper())
-        elif searchtype == 'b': 
-            series = Series.objects.filter(search_ser__startswith=searchterms.upper())
-        elif searchtype == 'e':
-            series = Series.objects.filter(search_ser=searchterms.upper())      
+        series = search.search_series(searchtype, searchterms)
 
         #if len(series)>0:
         #    series = series.order_by('ser')   
@@ -321,7 +314,7 @@ def SearchSeriesView(request):
 
     return render(request,'sopds_series.html', args)
 
-@vary_on_headers("HTTP_ACCEPT_LANGUAGE")
+@vary_on_headers("Accept-Language")
 @sopds_login(url='web:login')
 def SearchAuthorsView(request):
     #Read searchtype, searchterms, searchterms0, page from form    
@@ -335,12 +328,7 @@ def SearchAuthorsView(request):
         page_num = int(request.GET.get('page', '1'))
         page_num = page_num if page_num>0 else 1
         
-        if searchtype == 'm':
-            authors = Author.objects.filter(search_full_name__contains=searchterms.upper()).order_by('search_full_name')   
-        elif searchtype == 'b':
-            authors = Author.objects.filter(search_full_name__startswith=searchterms.upper()).order_by('search_full_name')    
-        elif searchtype == 'e': 
-            authors = Author.objects.filter(search_full_name=searchterms.upper()).order_by('search_full_name')    
+        authors = search.search_authors(searchtype, searchterms)
                         
         # Создаем результирующее множество
         authors_count = authors.count()
@@ -363,7 +351,7 @@ def SearchAuthorsView(request):
                                     
     return render(request,'sopds_authors.html', args)
 
-@vary_on_headers("HTTP_ACCEPT_LANGUAGE")
+@vary_on_headers("Accept-Language")
 @sopds_login(url='web:login')
 def CatalogsView(request):   
     args = {}
@@ -427,33 +415,19 @@ def CatalogsView(request):
       
     return render(request,'sopds_catalogs.html', args)  
 
-@vary_on_headers("HTTP_ACCEPT_LANGUAGE")
+@vary_on_headers("Accept-Language")
 @sopds_login(url='web:login')
 def BooksView(request):   
     args = {}
 
     if request.GET:
-        lang_code = int(request.GET.get('lang', '0'))  
+        lang_code = search.parse_lang_code(request.GET.get('lang', '0'))
         chars = request.GET.get('chars', '')
     else:
         lang_code = 0
         chars = ''
-        
-    length = len(chars)+1
-    if lang_code:
-        sql="""select %(length)s as l, substring(search_title,1,%(length)s) as id, count(*) as cnt 
-               from opds_catalog_book 
-               where lang_code=%(lang_code)s and search_title like '%(chars)s%%%%'
-               group by substring(search_title,1,%(length)s) 
-               order by id"""%{'length':length, 'lang_code':lang_code, 'chars':chars}
-    else:
-        sql="""select %(length)s as l, substring(search_title,1,%(length)s) as id, count(*) as cnt 
-               from opds_catalog_book 
-               where search_title like '%(chars)s%%%%'
-               group by substring(search_title,1,%(length)s) 
-               order by id"""%{'length':length,'chars':chars}
-      
-    items = Book.objects.raw(sql)
+
+    items = search.alphabet(Book, 'search_title', chars, lang_code)
           
     args['items']=items
     args['current'] = 'book'      
@@ -464,33 +438,19 @@ def BooksView(request):
       
     return render(request,'sopds_selectbook.html', args)      
 
-@vary_on_headers("HTTP_ACCEPT_LANGUAGE")
+@vary_on_headers("Accept-Language")
 @sopds_login(url='web:login')
 def AuthorsView(request):   
     args = {}
 
     if request.GET:
-        lang_code = int(request.GET.get('lang', '0'))  
+        lang_code = search.parse_lang_code(request.GET.get('lang', '0'))
         chars = request.GET.get('chars', '')
     else:
         lang_code = 0
         chars = ''
-        
-    length = len(chars)+1
-    if lang_code:
-        sql="""select %(length)s as l, substring(search_full_name,1,%(length)s) as id, count(*) as cnt 
-               from opds_catalog_author 
-               where lang_code=%(lang_code)s and search_full_name like '%(chars)s%%%%'
-               group by substring(search_full_name,1,%(length)s) 
-               order by id"""%{'length':length, 'lang_code':lang_code, 'chars':chars}
-    else:
-        sql="""select %(length)s as l, substring(search_full_name,1,%(length)s) as id, count(*) as cnt 
-               from opds_catalog_author 
-               where search_full_name like '%(chars)s%%%%'
-               group by substring(search_full_name,1,%(length)s) 
-               order by id"""%{'length':length,'chars':chars}
-      
-    items = Author.objects.raw(sql)
+
+    items = search.alphabet(Author, 'search_full_name', chars, lang_code)
           
     args['items']=items
     args['current'] = 'author'      
@@ -501,33 +461,19 @@ def AuthorsView(request):
       
     return render(request,'sopds_selectauthor.html', args)
 
-@vary_on_headers("HTTP_ACCEPT_LANGUAGE")
+@vary_on_headers("Accept-Language")
 @sopds_login(url='web:login')
 def SeriesView(request):   
     args = {}
 
     if request.GET:
-        lang_code = int(request.GET.get('lang', '0'))  
+        lang_code = search.parse_lang_code(request.GET.get('lang', '0'))
         chars = request.GET.get('chars', '')
     else:
         lang_code = 0
         chars = ''
-        
-    length = len(chars)+1
-    if lang_code:
-        sql="""select %(length)s as l, substring(search_ser,1,%(length)s) as id, count(*) as cnt 
-               from opds_catalog_series 
-               where lang_code=%(lang_code)s and search_ser like '%(chars)s%%%%'
-               group by substring(search_ser,1,%(length)s)
-               order by id"""%{'length':length, 'lang_code':lang_code, 'chars':chars}
-    else:
-        sql="""select %(length)s as l, substring(search_ser,1,%(length)s) as id, count(*) as cnt 
-               from opds_catalog_series 
-               where search_ser like '%(chars)s%%%%'
-               group by substring(search_ser,1,%(length)s) 
-               order by id"""%{'length':length,'chars':chars}
-      
-    items = Series.objects.raw(sql)
+
+    items = search.alphabet(Series, 'search_ser', chars, lang_code)
           
     args['items']=items
     args['current'] = 'series'      
@@ -538,7 +484,7 @@ def SeriesView(request):
       
     return render(request,'sopds_selectseries.html', args)
 
-@vary_on_headers("HTTP_ACCEPT_LANGUAGE")
+@vary_on_headers("Accept-Language")
 @sopds_login(url='web:login')
 def GenresView(request):   
     args = {}
@@ -564,7 +510,7 @@ def GenresView(request):
        
     return render(request,'sopds_selectgenres.html', args)
 
-@vary_on_headers("HTTP_ACCEPT_LANGUAGE")
+@vary_on_headers("Accept-Language")
 @sopds_login(url='web:login')
 def BSDelView(request):
     if request.GET:
@@ -578,7 +524,7 @@ def BSDelView(request):
     
     return redirect("%s?searchtype=u"%reverse("web:searchbooks"))
 
-@vary_on_headers("HTTP_ACCEPT_LANGUAGE")
+@vary_on_headers("Accept-Language")
 @sopds_login(url='web:login')
 def BSClearView(request):
     bookshelf.objects.filter(user=request.user).delete()
@@ -618,7 +564,7 @@ def LoginView(request):
     return handler403(request,args)
     #return render(request, 'sopds_login.html', args)
 
-@vary_on_headers("HTTP_ACCEPT_LANGUAGE")
+@vary_on_headers("Accept-Language")
 @sopds_login(url='web:login')
 def LogoutView(request):
     logout(request)
