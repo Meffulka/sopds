@@ -1,0 +1,42 @@
+[project]
+name = "sopds"
+version = "0.48.0"
+description = "Simple OPDS catalog"
+requires-python = ">=3.9"
+dependencies = [
+    "Django>=2.2,<2.3",
+    "psycopg2-binary>=2.8,<2.9",
+    "Pillow",
+    "apscheduler>=3.3,<4",
+    "django-picklefield",
+    "lxml",
+    "python-telegram-bot==13.5",
+    "tzlocal==2.1",
+]
+
+[dependency-groups]
+dev = [
+    "pytest",
+    "pytest-django",
+    "pytest-cov",
+    "pytest-env",
+]
+
+[tool.uv]
+package = false
+
+[tool.pytest.ini_options]
+DJANGO_SETTINGS_MODULE = "sopds.settings"
+python_files = ["test_*.py", "tests.py"]
+testpaths = ["opds_catalog", "sopds_web_backend", "sopds", "tests"]
+addopts = "-p no:cacheprovider"
+# Defaults match docker-compose.test.yml; real env vars win (D: prefix = default only).
+env = [
+    "D:DB_HOST=127.0.0.1",
+    "D:DB_PORT=55432",
+    "D:DB_NAME=sopds",
+    "D:DB_USER=sopds",
+    "D:DB_PASS=sopds",
+    "D:TIME_ZONE=UTC",
+    "D:SECRET_KEY=test-secret-key-not-for-production",
+]
