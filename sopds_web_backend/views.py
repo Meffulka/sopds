@@ -19,6 +19,7 @@ from opds_catalog.ziputil import open_zip
 from opds_catalog import models
 from opds_catalog.models import Book, Author, Series, bookshelf, Counter, Catalog, Genre, lang_menu
 from opds_catalog import settings
+from opds_catalog import search
 from constance import config
 from opds_catalog.opds_paginator import Paginator as OPDS_Paginator
 
@@ -117,18 +118,11 @@ def SearchBooksView(request):
         #    args['errormsg'] = 'Too few symbols in search string !';
         #    return render_to_response('sopds_error.html', args)
         
-        if searchtype == 'm':
-            #books = Book.objects.extra(where=["upper(title) like %s"], params=["%%%s%%"%searchterms.upper()]).order_by('title','-docdate')
-            books = Book.objects.filter(search_title__contains=searchterms.upper()).order_by('search_title','-docdate')
+        if searchtype in search.SEARCH_LOOKUPS:
+            books = search.search_books(searchtype, searchterms)
             args['breadcrumbs'] = [_('Books'),_('Поиск по названию'),searchterms]
             args['searchobject'] = 'title'
-            
-        if searchtype == 'b':
-            #books = Book.objects.extra(where=["upper(title) like %s"], params=["%s%%"%searchterms.upper()]).order_by('title','-docdate')
-            books = Book.objects.filter(search_title__startswith=searchterms.upper()).order_by('search_title','-docdate')
-            args['breadcrumbs'] = [_('Books'),_('Поиск по названию'),searchterms]   
-            args['searchobject'] = 'title'         
-            
+
         elif searchtype == 'a':
             try:
                 author_id = int(searchterms)
@@ -186,7 +180,7 @@ def SearchBooksView(request):
             #try:
             book_id = int(searchterms)
             mbook = Book.objects.get(id=book_id)
-            books = Book.objects.filter(title=mbook.title, authors__in=mbook.authors.all()).exclude(id=book_id).distinct().order_by('-docdate')
+            books = search.book_doubles(mbook)
             args['breadcrumbs'] = [_('Books'),_('Doubles for book'),mbook.title]
             args['searchobject'] = 'title'
             
@@ -293,12 +287,7 @@ def SearchSeriesView(request):
         page_num = int(request.GET.get('page', '1'))
         page_num = page_num if page_num>0 else 1
         
-        if searchtype == 'm':
-            series = Series.objects.filter(search_ser__contains=searchterms.upper())
-        elif searchtype == 'b': 
-            series = Series.objects.filter(search_ser__startswith=searchterms.upper())
-        elif searchtype == 'e':
-            series = Series.objects.filter(search_ser=searchterms.upper())      
+        series = search.search_series(searchtype, searchterms)
 
         #if len(series)>0:
         #    series = series.order_by('ser')   
@@ -339,12 +328,7 @@ def SearchAuthorsView(request):
         page_num = int(request.GET.get('page', '1'))
         page_num = page_num if page_num>0 else 1
         
-        if searchtype == 'm':
-            authors = Author.objects.filter(search_full_name__contains=searchterms.upper()).order_by('search_full_name')   
-        elif searchtype == 'b':
-            authors = Author.objects.filter(search_full_name__startswith=searchterms.upper()).order_by('search_full_name')    
-        elif searchtype == 'e': 
-            authors = Author.objects.filter(search_full_name=searchterms.upper()).order_by('search_full_name')    
+        authors = search.search_authors(searchtype, searchterms)
                         
         # Создаем результирующее множество
         authors_count = authors.count()
@@ -437,27 +421,13 @@ def BooksView(request):
     args = {}
 
     if request.GET:
-        lang_code = int(request.GET.get('lang', '0'))  
+        lang_code = search.parse_lang_code(request.GET.get('lang', '0'))
         chars = request.GET.get('chars', '')
     else:
         lang_code = 0
         chars = ''
-        
-    length = len(chars)+1
-    if lang_code:
-        sql="""select %(length)s as l, substring(search_title,1,%(length)s) as id, count(*) as cnt 
-               from opds_catalog_book 
-               where lang_code=%(lang_code)s and search_title like '%(chars)s%%%%'
-               group by substring(search_title,1,%(length)s) 
-               order by id"""%{'length':length, 'lang_code':lang_code, 'chars':chars}
-    else:
-        sql="""select %(length)s as l, substring(search_title,1,%(length)s) as id, count(*) as cnt 
-               from opds_catalog_book 
-               where search_title like '%(chars)s%%%%'
-               group by substring(search_title,1,%(length)s) 
-               order by id"""%{'length':length,'chars':chars}
-      
-    items = Book.objects.raw(sql)
+
+    items = search.alphabet(Book, 'search_title', chars, lang_code)
           
     args['items']=items
     args['current'] = 'book'      
@@ -474,27 +444,13 @@ def AuthorsView(request):
     args = {}
 
     if request.GET:
-        lang_code = int(request.GET.get('lang', '0'))  
+        lang_code = search.parse_lang_code(request.GET.get('lang', '0'))
         chars = request.GET.get('chars', '')
     else:
         lang_code = 0
         chars = ''
-        
-    length = len(chars)+1
-    if lang_code:
-        sql="""select %(length)s as l, substring(search_full_name,1,%(length)s) as id, count(*) as cnt 
-               from opds_catalog_author 
-               where lang_code=%(lang_code)s and search_full_name like '%(chars)s%%%%'
-               group by substring(search_full_name,1,%(length)s) 
-               order by id"""%{'length':length, 'lang_code':lang_code, 'chars':chars}
-    else:
-        sql="""select %(length)s as l, substring(search_full_name,1,%(length)s) as id, count(*) as cnt 
-               from opds_catalog_author 
-               where search_full_name like '%(chars)s%%%%'
-               group by substring(search_full_name,1,%(length)s) 
-               order by id"""%{'length':length,'chars':chars}
-      
-    items = Author.objects.raw(sql)
+
+    items = search.alphabet(Author, 'search_full_name', chars, lang_code)
           
     args['items']=items
     args['current'] = 'author'      
@@ -511,27 +467,13 @@ def SeriesView(request):
     args = {}
 
     if request.GET:
-        lang_code = int(request.GET.get('lang', '0'))  
+        lang_code = search.parse_lang_code(request.GET.get('lang', '0'))
         chars = request.GET.get('chars', '')
     else:
         lang_code = 0
         chars = ''
-        
-    length = len(chars)+1
-    if lang_code:
-        sql="""select %(length)s as l, substring(search_ser,1,%(length)s) as id, count(*) as cnt 
-               from opds_catalog_series 
-               where lang_code=%(lang_code)s and search_ser like '%(chars)s%%%%'
-               group by substring(search_ser,1,%(length)s)
-               order by id"""%{'length':length, 'lang_code':lang_code, 'chars':chars}
-    else:
-        sql="""select %(length)s as l, substring(search_ser,1,%(length)s) as id, count(*) as cnt 
-               from opds_catalog_series 
-               where search_ser like '%(chars)s%%%%'
-               group by substring(search_ser,1,%(length)s) 
-               order by id"""%{'length':length,'chars':chars}
-      
-    items = Series.objects.raw(sql)
+
+    items = search.alphabet(Series, 'search_ser', chars, lang_code)
           
     args['items']=items
     args['current'] = 'series'      

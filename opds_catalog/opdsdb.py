@@ -10,6 +10,7 @@ from django.db import transaction, connection
 from opds_catalog.models import Book, Catalog, Author, Genre, Series, bseries, bauthor, bgenre, LangCodes
 from opds_catalog.models import SIZE_BOOK_FILENAME, SIZE_BOOK_PATH, SIZE_BOOK_FORMAT, SIZE_BOOK_DOCDATE, SIZE_BOOK_LANG, SIZE_BOOK_TITLE, SIZE_BOOK_ANNOTATION
 from opds_catalog.models import SIZE_CAT_CATNAME, SIZE_CAT_PATH, SIZE_AUTHOR_NAME, SIZE_GENRE, SIZE_GENRE_SUBSECTION, SIZE_SERIES
+from opds_catalog.search import normalize_search
 
 
 ##########################################################################
@@ -230,7 +231,7 @@ def findbook(name, path, setavail=0):
 
 def addbook(name, path, cat, exten, title, annotation, docdate, lang, size=0, archive=0):
     book = Book.objects.create(filename=name[:SIZE_BOOK_FILENAME],path=path[:SIZE_BOOK_PATH],catalog=cat,filesize=size,format=exten.lower()[:SIZE_BOOK_FORMAT],
-                title=title[:SIZE_BOOK_TITLE],search_title=title.upper()[:SIZE_BOOK_TITLE],annotation=p(annotation,SIZE_BOOK_ANNOTATION),
+                title=title[:SIZE_BOOK_TITLE],search_title=normalize_search(title)[:SIZE_BOOK_TITLE],annotation=p(annotation,SIZE_BOOK_ANNOTATION),
                 docdate=docdate[:SIZE_BOOK_DOCDATE],lang=lang[:SIZE_BOOK_LANG],cat_type=archive,avail=2, lang_code=getlangcode(title))
     return book
 
@@ -243,7 +244,7 @@ def findauthor(full_name):
     return author
 
 def addauthor(full_name):
-    author, created = Author.objects.get_or_create(full_name=full_name[:SIZE_AUTHOR_NAME], defaults={'search_full_name':full_name.upper()[:SIZE_AUTHOR_NAME], 
+    author, created = Author.objects.get_or_create(full_name=full_name[:SIZE_AUTHOR_NAME], defaults={'search_full_name':normalize_search(full_name)[:SIZE_AUTHOR_NAME], 
                                                                                                      'lang_code':getlangcode(full_name)})
     return author
 
@@ -260,7 +261,7 @@ def addbgenre(book, genre):
     bg.save()
 
 def addseries(ser):
-    series, created = Series.objects.get_or_create(ser=ser[:SIZE_SERIES], defaults={'search_ser':ser.upper()[:SIZE_SERIES], 'lang_code':getlangcode(ser)})
+    series, created = Series.objects.get_or_create(ser=ser[:SIZE_SERIES], defaults={'search_ser':normalize_search(ser)[:SIZE_SERIES], 'lang_code':getlangcode(ser)})
     return series
 
 def addbseries(book, ser, ser_no):
