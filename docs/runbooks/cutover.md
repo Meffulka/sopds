@@ -1,0 +1,182 @@
+# Cutover: SOPDS с монолитного StatefulSet на Helm-чарт
+
+Change: `openspec/changes/helm-deploy-split-components`, секция 4. Выполняется только по явному «го» владельца.
+Каждая команда против кластера требует подтверждения владельца в момент выполнения; контекст ВСЕГДА `k3s`
+(`kubectl --context k3s`, `helm --kube-context k3s`), контекст по умолчанию - рабочий кластер.
+
+Текущее состояние: Helm-релиз `sopds` (chart 0.1.0) в namespace `sopds`, StatefulSet `sopds-0` с
+образом `ichbinkirgiz/sopds:latest`, embedded PostgreSQL 14 (данные на hostPath `/storage/books/sopds`),
+NodePort Service и Ingress `sopds.puzihome.duckdns.org`.
+
+Целевое состояние: релиз `sopds` из `deploy/helm/sopds`, образ `ghcr.io/meffulka/sopds:<sha>`,
+БД `sopds` в CNPG-кластере `pg-home` (namespace `home-database`, PG 18).
+
+Переменные для примеров:
+
+```bash
+export CTX=k3s NS=sopds
+export BK=~/sopds-cutover/$(date +%Y%m%d)   # вне git: здесь будут дампы и бэкапы
+mkdir -p "$BK" && chmod 700 "$BK"
+```
+
+## 0. Предусловия (go/no-go, ничего не меняют)
+
+| Проверка | Команда | Ожидание |
+|---|---|---|
+| Образ собран и проверен (modernize-runtime, CI зелёный) | `docker manifest inspect ghcr.io/meffulka/sopds:<sha>` | есть amd64 (и arm64) |
+| Миграции отрепетированы на копии дампа (задача 4.1) | запись времени в этом файле, раздел «Тайминги» | есть |
+| `pg-home` готов, БД `sopds` пустая, роль `sopds` есть | `kubectl --context $CTX -n home-database get cluster pg-home` | `Cluster in healthy state` |
+| Pull-secret для GHCR | `kubectl --context $CTX -n $NS get secret ghcr-pull` | существует (если нет, скопировать из `tgbot`) |
+| Чарт зелёный | `deploy/helm/check.sh` | exit 0 |
+| Smoke-скрипт кластера | `runbooks/smoke.sh` в homelab-k3s | OK до начала |
+| Окно согласовано | - | да |
+
+## 1. Подготовка (до окна, сервис работает)
+
+1. Бэкап манифеста старого релиза и истории (для отката):
+
+   ```bash
+   helm --kube-context $CTX get manifest sopds -n $NS > "$BK/sopds-old.yaml"
+   helm --kube-context $CTX get values sopds -n $NS -o yaml > "$BK/sopds-old-values.yaml"   # содержит пароль БД, не коммитить
+   ```
+
+2. Бэкап TLS-секрета (чтобы не ждать перевыпуск сертификата):
+
+   ```bash
+   kubectl --context $CTX -n $NS get secret sopds-tls -o yaml > "$BK/sopds-tls.yaml"
+   ```
+
+3. Secret `sopds-secrets` (ключи `SECRET_KEY`, `DB_PASS`, `SOPDS_SU_PASS`, `TELEGRAM_BOT_TOKEN`). Значения берутся из
+   менеджера секретов/Vault, не из shell-истории и не из git. `DB_PASS` - пароль роли `sopds` в `pg-home`.
+   Токен бота - действующий токен (старый под можно оставить как источник).
+
+   ```bash
+   kubectl --context $CTX -n $NS create secret generic sopds-secrets \
+     --from-literal=SECRET_KEY="$(openssl rand -base64 48)" \
+     --from-file=DB_PASS=/dev/stdin   # вставить пароль, Ctrl-D; аналогично SOPDS_SU_PASS и TELEGRAM_BOT_TOKEN
+   ```
+
+   Допустимо создать через `kubectl create secret ... --from-env-file=<файл вне git>` и сразу удалить файл.
+   Откат шага: `kubectl delete secret sopds-secrets`.
+
+4. Сухой прогон чарта (клиентский, без изменений в кластере):
+
+   ```bash
+   helm template sopds deploy/helm/sopds -n $NS -f deploy/helm/values-k3s.yaml --set image.tag=<sha> | kubeconform -strict -
+   ```
+
+Время: 10-15 мин.
+
+## 2. Окно: счётчики, дамп, остановка
+
+Начало окна фиксируется временем в чате. Embedded PG живёт внутри `sopds-0`, поэтому дамп снимается ДО остановки пода,
+а запись в приложение прекращается сразу после дампа (иначе новые данные потеряются).
+
+1. Контрольные счётчики (записать, понадобятся для сверки после restore):
+
+   ```bash
+   kubectl --context $CTX -n $NS exec sopds-0 -- psql -U sopds -d sopds -Atc \
+     "select 'books', count(*) from opds_catalog_book union all select 'authors', count(*) from opds_catalog_author" | tee "$BK/counts-old.txt"
+   ```
+
+2. Дамп (~1-5 мин, оценка, замерить в 4.1):
+
+   ```bash
+   kubectl --context $CTX -n $NS exec sopds-0 -- pg_dump -Fc -U sopds sopds > "$BK/sopds.dump"
+   pg_restore --list "$BK/sopds.dump" | head      # дамп читается, размер файла > 0
+   ```
+
+3. Остановка старого сервиса (начало простоя):
+
+   ```bash
+   kubectl --context $CTX -n $NS scale sts sopds --replicas=0
+   ```
+
+   Откат шага: `kubectl --context $CTX -n $NS scale sts sopds --replicas=1` (дамп при этом считать устаревшим).
+
+## 3. Восстановление в pg-home
+
+Клиент `pg_restore` должен быть версии не ниже 18: запускать в одноразовом поде `postgres:18` в `home-database`,
+пароль брать из секрета CNPG (имя секрета уточнить: `kubectl -n home-database get secret | grep sopds`).
+
+```bash
+kubectl --context $CTX -n home-database run pg-restore --rm -i --restart=Never --image=postgres:18 \
+  --env=PGPASSWORD="$(kubectl --context $CTX -n home-database get secret <cnpg-secret> -o jsonpath='{.data.password}' | base64 -d)" \
+  -- pg_restore --no-owner --role=sopds -h pg-home-rw -U sopds -d sopds < "$BK/sopds.dump"
+```
+
+Если `pg_restore` из stdin не работает на вашей версии, скопировать дамп в под (`kubectl cp`) и указать путь к файлу.
+Проверка: счётчики в `pg-home` (`select count(*) from opds_catalog_book;`) совпадают с `$BK/counts-old.txt` (шаг 2.1);
+старая БД после `scale 0` недоступна, поэтому сверка идёт по сохранённому файлу.
+
+Время: 2-10 мин. Откат: пересоздать пустую БД (`drop database sopds; create database sopds owner sopds;`), повторить.
+
+## 4. Замена релиза
+
+```bash
+helm --kube-context $CTX uninstall sopds -n $NS
+helm --kube-context $CTX install sopds deploy/helm/sopds -n $NS \
+  -f deploy/helm/values-k3s.yaml --set image.tag=<sha> --wait --timeout 10m
+```
+
+Что происходит: pre-install Job `sopds-init` выполняет `sopds_init` (Django-миграции 2.1 до 5.2, constance, справочники) на
+восстановленных данных, затем стартуют web, scanner, telebot. `--wait` ждёт готовности. Если init упал, install
+завершается ошибкой и подов нет: смотреть `kubectl -n $NS logs job/sopds-init`.
+
+Замечания:
+- `helm uninstall` не удаляет Job-хуки: при повторной установке `sopds-init` пересоздаётся (`before-hook-creation`).
+- TLS-секрет `sopds-tls` управляется cert-manager и переживает uninstall; если исчез, восстановить из `$BK/sopds-tls.yaml`.
+- Бот: после переезда старый под не должен быть запущен (два бота дают 409 Conflict). Он остановлен шагом 2.3.
+
+Время: 3-10 мин (определяется временем миграций, замерить в 4.1).
+
+## 5. Smoke
+
+1. `kubectl --context $CTX -n $NS get pods` - web/scanner/telebot `Running`, init `Completed`.
+2. `curl -sI http://sopds.puzihome.duckdns.org/opds/` - редирект 301/308 на https; `curl -sIL` по нему - 200/401 (Basic Auth по настройкам).
+3. Веб: логин, главная, поиск «елка» и «ёлка» дают один результат.
+4. OPDS-клиент: открыть каталог, листание.
+5. Скачивание: fb2, zip, epub (конвертация fb2c пишет в `TMPDIR=/sopds/tmp`).
+6. Ручной скан из админки; в логе `kubectl logs deploy/sopds-scanner`.
+7. Бот: ответ на команду.
+8. `runbooks/smoke.sh` homelab-k3s.
+
+Время: 10-15 мин. Конец окна - после успешного smoke. Общий простой: ~30-60 мин.
+
+## 6. Откат
+
+Условие: smoke не прошёл и быстро не чинится. Данные embedded PG на hostPath не тронуты.
+
+```bash
+helm --kube-context $CTX uninstall sopds -n $NS
+kubectl --context $CTX -n $NS apply -f "$BK/sopds-old.yaml"
+kubectl --context $CTX -n $NS scale sts sopds --replicas=1
+kubectl --context $CTX -n $NS rollout status sts/sopds --timeout=10m
+```
+
+Если `sopds-tls` пропал: `kubectl apply -f "$BK/sopds-tls.yaml"`. После отката старый сервис работает на прежних данных (изменения
+между дампом и откатом отсутствуют, запись была остановлена). Время: 5-10 мин. Отчёт об инциденте - в beads.
+
+## 7. Через 2 недели
+
+После подтверждения, что всё работает: удалить данные embedded PG `/storage/books/sopds` на `nuc`
+(`ssh nuc`, проверить путь и размер перед `rm -rf`), удалить `$BK` вместе с дампами и `sopds-old-values.yaml`
+(там пароль БД). Удалить Job `sopds-init` и секрет `sopds-secrets` не нужно (используются).
+
+## Тайминги (заполняется в репетиции 4.1 и при переезде)
+
+| Шаг | Оценка | Репетиция | Факт |
+|---|---|---|---|
+| 1 Подготовка | 10-15 мин (вне окна) | | |
+| 2 pg_dump | 1-5 мин | | |
+| 3 pg_restore | 2-10 мин | | |
+| 4 init + rollout | 3-10 мин | | |
+| 5 smoke | 10-15 мин | | |
+| Всего простой | 30-60 мин | | |
+
+## Известные допущения
+
+- Контракт приложения (имена env, команды) взят из `openspec/changes/modernize-runtime/design.md`; при расхождении поправить
+  `deploy/helm/sopds/templates/_helpers.tpl` и тесты.
+- `TIME_ZONE` по умолчанию `Etc/UTC`; если старый под использовал другую зону (расписание скана), задать `timezone` в `values-k3s.yaml`.
+- Владелец файлов в `/storage/books` должен позволять чтение uid 1000 (hostPath не поддерживает `fsGroup`).
