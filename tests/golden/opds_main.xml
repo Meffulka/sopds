@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom" xmlns:dcterms="http://purl.org/dc/terms">
+<id>http://testserver/opds/</id><icon>/static/images/favicon.ico</icon>
+<link href="http://testserver/opds/" rel="self" type="application/atom+xml;profile=opds-catalog;kind=navigation"/>
+<link href="/opds/" rel="start" type="application/atom+xml;profile=opds-catalog;kind=navigation"/>
+<title>HomeLib</title>
+<subtitle>Домашняя библиотека Version 0.47-devel.</subtitle>
+<updated/>
+<link href="/opds/search/{searchTerms}/" rel="search" type="application/atom+xml"/>
+<entry>
+<id>m:1</id>
+<title>By catalogs</title>
+<link href="http://testserver/opds/catalogs/" rel="alternate"/>
+<link href="/opds/catalogs/" rel="subsection" type="application/atom+xml;profile=opds-catalog;kind=navigation"/>
+<updated/>
+<content type="text">Catalogs: 3, books: 76.</content>
+</entry><entry>
+<id>m:2</id>
+<title>By authors</title>
+<link href="http://testserver/opds/authors/" rel="alternate"/>
+<link href="/opds/authors/" rel="subsection" type="application/atom+xml;profile=opds-catalog;kind=navigation"/>
+<updated/>
+<content type="text">Authors: 128.</content>
+</entry><entry>
+<id>m:3</id>
+<title>By titles</title>
+<link href="http://testserver/opds/books/" rel="alternate"/>
+<link href="/opds/books/" rel="subsection" type="application/atom+xml;profile=opds-catalog;kind=navigation"/>
+<updated/>
+<content type="text">Books: 76.</content>
+</entry><entry>
+<id>m:4</id>
+<title>By genres</title>
+<link href="http://testserver/opds/genres/" rel="alternate"/>
+<link href="/opds/genres/" rel="subsection" type="application/atom+xml;profile=opds-catalog;kind=navigation"/>
+<updated/>
+<content type="text">Genres: 6.</content>
+</entry><entry>
+<id>m:5</id>
+<title>By series</title>
+<link href="http://testserver/opds/series/" rel="alternate"/>
+<link href="/opds/series/" rel="subsection" type="application/atom+xml;profile=opds-catalog;kind=navigation"/>
+<updated/>
+<content type="text">Series: 2.</content>
+</entry></feed>

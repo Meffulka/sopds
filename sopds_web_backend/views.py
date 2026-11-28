@@ -21,7 +21,7 @@ from opds_catalog.models import Book, Author, Series, bookshelf, Counter, Catalo
 from opds_catalog import settings
 from opds_catalog import search
 from constance import config
-from opds_catalog.opds_paginator import Paginator as OPDS_Paginator
+from opds_catalog.pagination import PageWindow
 
 from sopds_web_backend.settings import HALF_PAGES_LINKS
 
@@ -210,7 +210,7 @@ def SearchBooksView(request):
         
         # Фильтруем дубликаты и формируем выдачу затребованной страницы
         books_count = books.count()
-        op = OPDS_Paginator(books_count, 0, page_num, config.SOPDS_MAXITEMS, HALF_PAGES_LINKS)
+        op = PageWindow(books_count, page_num, config.SOPDS_MAXITEMS, HALF_PAGES_LINKS)
         items = []
         
         prev_title = ''
@@ -219,8 +219,8 @@ def SearchBooksView(request):
         # Начаинам анализ с последнего элемента на предидущей странице, чторбы он "вытянул" с этой страницы
         # свои дубликаты если они есть
         summary_DOUBLES_HIDE =  config.SOPDS_DOUBLES_HIDE and (searchtype != 'd')
-        start = op.d1_first_pos if ((op.d1_first_pos==0) or (not summary_DOUBLES_HIDE)) else op.d1_first_pos-1
-        finish = op.d1_last_pos
+        start = op.start if ((op.start==0) or (not summary_DOUBLES_HIDE)) else op.start-1
+        finish = op.stop-1
         
         for row in books[start:finish+1]:
             shortpath = row.path[row.path.rfind('/')+1:]
@@ -256,7 +256,7 @@ def SearchBooksView(request):
                 else:
                     double_flag = False   
             
-            if op.d1_first_pos!=0:     
+            if op.start!=0:     
                 items.pop(0)                                   
               
         args['paginator'] = op.get_data_dict()
@@ -264,7 +264,7 @@ def SearchBooksView(request):
         args['searchtype']=searchtype;
         args['books']=items   
         args['current'] = 'search'
-        args['cache_id']='%s:%s:%s'%(searchterms,searchtype,op.page_num)
+        args['cache_id']='%s:%s:%s'%(searchterms,searchtype,op.number)
         # changes on bookshelf should be refreshed immediatelly
         if searchtype == 'u':
             args['cache_t'] = 0
@@ -295,9 +295,9 @@ def SearchSeriesView(request):
             
         # Создаем результирующее множество
         series_count = series.count()
-        op = OPDS_Paginator(series_count, 0, page_num, config.SOPDS_MAXITEMS, HALF_PAGES_LINKS)        
+        op = PageWindow(series_count, page_num, config.SOPDS_MAXITEMS, HALF_PAGES_LINKS)        
         items = []
-        for row in series[op.d1_first_pos:op.d1_last_pos+1]:
+        for row in series[op.start:op.stop]:
             #p = {'id':row.id, 'ser':row.ser, 'lang_code': row.lang_code, 'book_count': Book.objects.filter(series=row).count()}
             p = {'id':row.id, 'ser':row.ser, 'lang_code': row.lang_code, 'book_count': row.count_book}
             items.append(p)                     
@@ -309,7 +309,7 @@ def SearchSeriesView(request):
         args['searchobject'] = 'series'
         args['current'] = 'search'        
         args['breadcrumbs'] = [_('Series'),_('Search'),searchterms]
-        args['cache_id']='%s:%s:%s'%(searchterms,searchtype,op.page_num)
+        args['cache_id']='%s:%s:%s'%(searchterms,searchtype,op.number)
         args['cache_t']=config.SOPDS_CACHE_TIME
 
     return render(request,'sopds_series.html', args)
@@ -332,10 +332,10 @@ def SearchAuthorsView(request):
                         
         # Создаем результирующее множество
         authors_count = authors.count()
-        op = OPDS_Paginator(authors_count, 0, page_num, config.SOPDS_MAXITEMS, HALF_PAGES_LINKS)        
+        op = PageWindow(authors_count, page_num, config.SOPDS_MAXITEMS, HALF_PAGES_LINKS)        
         items = []
         
-        for row in authors[op.d1_first_pos:op.d1_last_pos+1]:
+        for row in authors[op.start:op.stop]:
             p = {'id':row.id, 'full_name':row.full_name, 'lang_code': row.lang_code, 'book_count': Book.objects.filter(authors=row).count()}
             items.append(p)                     
             
@@ -346,7 +346,7 @@ def SearchAuthorsView(request):
         args['searchobject'] = 'author'
         args['current'] = 'search'       
         args['breadcrumbs'] = [_('Authors'),_('Search'),searchterms]
-        args['cache_id']='%s:%s:%s'%(searchterms,searchtype,op.page_num)
+        args['cache_id']='%s:%s:%s'%(searchterms,searchtype,op.number)
         args['cache_t']=config.SOPDS_CACHE_TIME
                                     
     return render(request,'sopds_authors.html', args)
@@ -379,14 +379,15 @@ def CatalogsView(request):
     books_count = books_list.count()
     
     # Получаем результирующий список
-    op = OPDS_Paginator(catalogs_count, books_count, page_num, config.SOPDS_MAXITEMS, HALF_PAGES_LINKS)
+    op = PageWindow(catalogs_count + books_count, page_num, config.SOPDS_MAXITEMS, HALF_PAGES_LINKS)
+    (c0, c1), (b0, b1) = op.split(catalogs_count)
     items = []
     
-    for row in catalogs_list[op.d1_first_pos:op.d1_last_pos+1]:
+    for row in catalogs_list[c0:c1]:
         p = {'is_catalog':1, 'title': row.cat_name,'id': row.id, 'cat_type':row.cat_type, 'parent_id':row.parent_id}       
         items.append(p)
           
-    for row in books_list[op.d2_first_pos:op.d2_last_pos+1]:
+    for row in books_list[b0:b1]:
         shortpath = row.path[row.path.rfind('/')+1:]
         p = {'is_catalog':0, 'lang_code': row.lang_code, 'filename': row.filename, 'path': row.path, 'shortpath': shortpath, \
               'registerdate': row.registerdate, 'id': row.id, 'annotation': strip_tags(row.annotation), \
@@ -410,7 +411,7 @@ def CatalogsView(request):
     #breadcrumbs_list.insert(0, (_('Catalogs'),-1))    
     args['breadcrumbs_cat'] =  breadcrumbs_list  
     args['breadcrumbs'] =  [_('Catalogs')]
-    args['cache_id'] = '%s:%s:%s' % (args['current'],cat_id, op.page_num)
+    args['cache_id'] = '%s:%s:%s' % (args['current'],cat_id, op.number)
     args['cache_t'] = config.SOPDS_CACHE_TIME
       
     return render(request,'sopds_catalogs.html', args)  

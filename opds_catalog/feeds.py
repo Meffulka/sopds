@@ -13,7 +13,7 @@ from opds_catalog import settings
 from opds_catalog import search
 from opds_catalog.search import normalize_search
 from opds_catalog.middleware import BasicAuthMiddleware
-from opds_catalog.opds_paginator import Paginator as OPDS_Paginator
+from opds_catalog.pagination import PageWindow
 
 from book_tools.format import mime_detector
 from book_tools.format.mimetype import Mimetype
@@ -230,14 +230,15 @@ class CatalogsFeed(AuthFeed):
         books_count = books_list.count()
         
         # Получаем результирующий список
-        op = OPDS_Paginator(catalogs_count, books_count, page_num, config.SOPDS_MAXITEMS)
+        op = PageWindow(catalogs_count + books_count, page_num, config.SOPDS_MAXITEMS)
+        (c0, c1), (b0, b1) = op.split(catalogs_count)
         items = []
         
-        for row in catalogs_list[op.d1_first_pos:op.d1_last_pos+1]:
+        for row in catalogs_list[c0:c1]:
             p = {'is_catalog':1, 'title': row.cat_name,'id': row.id, 'cat_type':row.cat_type, 'parent_id':row.parent_id}       
             items.append(p)
               
-        for row in books_list[op.d2_first_pos:op.d2_last_pos+1]:
+        for row in books_list[b0:b1]:
             p = {'is_catalog':0, 'lang_code': row.lang_code, 'filename': row.filename, 'path': row.path, \
                   'registerdate': row.registerdate, 'id': row.id, 'annotation': strip_tags(row.annotation), \
                   'docdate': row.docdate, 'format': row.format, 'title': row.title, 'filesize': row.filesize//1000,
@@ -454,7 +455,7 @@ class SearchBooksFeed(AuthFeed):
                  
         # Фильтруем дубликаты
         books_count = books.count()
-        op = OPDS_Paginator(books_count, 0, page_num,config.SOPDS_MAXITEMS)
+        op = PageWindow(books_count, page_num, config.SOPDS_MAXITEMS)
         items = []
         
         prev_title = ''
@@ -463,8 +464,8 @@ class SearchBooksFeed(AuthFeed):
         # Начаинам анализ с последнего элемента на предидущей странице, чторбы он "вытянул" с этой страницы
         # свои дубликаты если они есть
         summary_DOUBLES_HIDE =  config.SOPDS_DOUBLES_HIDE and (searchtype != 'd')
-        start = op.d1_first_pos if ((op.d1_first_pos==0) or (not summary_DOUBLES_HIDE)) else op.d1_first_pos-1
-        finish = op.d1_last_pos
+        start = op.start if ((op.start==0) or (not summary_DOUBLES_HIDE)) else op.start-1
+        finish = op.stop-1
         
         for row in books[start:finish+1]:
             p = {'doubles':0, 'lang_code': row.lang_code, 'filename': row.filename, 'path': row.path, \
@@ -493,7 +494,7 @@ class SearchBooksFeed(AuthFeed):
                 else:
                     double_flag = False   
             
-            if op.d1_first_pos!=0:     
+            if op.start!=0:     
                 items.pop(0)          
                   
         return {"books":items, "searchterms":searchterms, "searchterms0":searchterms0, "searchtype":searchtype, "paginator":op.get_data_dict()}
@@ -652,10 +653,10 @@ class SearchAuthorsFeed(AuthFeed):
             
         # Создаем результирующее множество
         authors_count = authors.count()
-        op = OPDS_Paginator(authors_count, 0, page_num, config.SOPDS_MAXITEMS)        
+        op = PageWindow(authors_count, page_num, config.SOPDS_MAXITEMS)        
         items = []
         
-        for row in authors[op.d1_first_pos:op.d1_last_pos+1]:
+        for row in authors[op.start:op.stop]:
             p = {'id':row.id, 'full_name':row.full_name, 'lang_code': row.lang_code, 'book_count': Book.objects.filter(authors=row).count()}
             items.append(p)    
                                 
@@ -726,10 +727,10 @@ class SearchSeriesFeed(AuthFeed):
         
         # Создаем результирующее множество
         series_count = series.count()
-        op = OPDS_Paginator(series_count, 0, page_num, config.SOPDS_MAXITEMS)        
+        op = PageWindow(series_count, page_num, config.SOPDS_MAXITEMS)        
         items = []
         
-        for row in series[op.d1_first_pos:op.d1_last_pos+1]:
+        for row in series[op.start:op.stop]:
             p = {'id':row.id, 'ser':row.ser, 'lang_code': row.lang_code, 'book_count': row.count_book}
             items.append(p)   
         

@@ -1,0 +1,551 @@
+<?xml version="1.0" encoding="utf-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom" xmlns:dcterms="http://purl.org/dc/terms">
+<id>http://testserver/opds/catalogs/3/1/</id><icon>/static/images/favicon.ico</icon>
+<link href="http://testserver/opds/catalogs/3/1/" rel="self" type="application/atom+xml;profile=opds-catalog;kind=navigation"/>
+<link href="/opds/" rel="start" type="application/atom+xml;profile=opds-catalog;kind=navigation"/>
+<title>HomeLib | By catalogs | synthetic</title>
+<subtitle>Домашняя библиотека Version 0.47-devel.</subtitle>
+<updated/>
+<link href="/opds/catalogs/3/2/" rel="next" title="Next Page" type="application/atom+xml;profile=opds-catalog"/>
+<link href="/opds/search/{searchTerms}/" rel="search" type="application/atom+xml"/>
+<entry>
+<id>b:7</id>
+<title>Golden 0000</title>
+<link href="http://testserver/opds/download/7/0/" rel="alternate"/>
+<link href="/opds/download/7/0/" rel="http://opds-spec.org/acquisition/open-access" type="application/fb2+xml"/>
+<link href="/opds/download/7/1/" rel="http://opds-spec.org/acquisition/open-access" type="application/fb2+zip"/>
+<link href="/opds/cover/7/" rel="http://opds-spec.org/image" type="image/jpeg"/>
+<link href="/opds/thumb/7/" rel="http://opds-spec.org/thumbnail" type="image/jpeg"/>
+<content type="text/html">&lt;b&gt; Book name: &lt;/b&gt;Golden 0000&lt;br/&gt;&lt;b&gt;Authors: &lt;/b&gt;Author A0000, Author B0000&lt;br/&gt;&lt;b&gt;Genres: &lt;/b&gt;Science fiction&lt;br/&gt;&lt;b&gt;Series: &lt;/b&gt;Saga&lt;br/&gt;&lt;b&gt;No in Series: &lt;/b&gt;0&lt;br/&gt;&lt;b&gt;File: &lt;/b&gt;golden_0000.fb2&lt;br/&gt;&lt;b&gt;File size: &lt;/b&gt;12&lt;br/&gt;&lt;b&gt;Changes date: &lt;/b&gt;2020-01-01&lt;br/&gt;&lt;p class='book'&gt;Annotation 0&lt;/p&gt;</content>
+</entry><entry>
+<id>b:8</id>
+<title>Golden 0001</title>
+<link href="http://testserver/opds/download/8/0/" rel="alternate"/>
+<link href="/opds/download/8/0/" rel="http://opds-spec.org/acquisition/open-access" type="application/fb2+xml"/>
+<link href="/opds/download/8/1/" rel="http://opds-spec.org/acquisition/open-access" type="application/fb2+zip"/>
+<link href="/opds/cover/8/" rel="http://opds-spec.org/image" type="image/jpeg"/>
+<link href="/opds/thumb/8/" rel="http://opds-spec.org/thumbnail" type="image/jpeg"/>
+<content type="text/html">&lt;b&gt; Book name: &lt;/b&gt;Golden 0001&lt;br/&gt;&lt;b&gt;Authors: &lt;/b&gt;Author A0001, Author B0001&lt;br/&gt;&lt;b&gt;Genres: &lt;/b&gt;Science fiction&lt;br/&gt;&lt;b&gt;Series: &lt;/b&gt;Saga&lt;br/&gt;&lt;b&gt;No in Series: &lt;/b&gt;1&lt;br/&gt;&lt;b&gt;File: &lt;/b&gt;golden_0001.fb2&lt;br/&gt;&lt;b&gt;File size: &lt;/b&gt;12&lt;br/&gt;&lt;b&gt;Changes date: &lt;/b&gt;2020-01-02&lt;br/&gt;&lt;p class='book'&gt;Annotation 1&lt;/p&gt;</content>
+</entry><entry>
+<id>b:9</id>
+<title>Golden 0002</title>
+<link href="http://testserver/opds/download/9/0/" rel="alternate"/>
+<link href="/opds/download/9/0/" rel="http://opds-spec.org/acquisition/open-access" type="application/fb2+xml"/>
+<link href="/opds/download/9/1/" rel="http://opds-spec.org/acquisition/open-access" type="application/fb2+zip"/>
+<link href="/opds/cover/9/" rel="http://opds-spec.org/image" type="image/jpeg"/>
+<link href="/opds/thumb/9/" rel="http://opds-spec.org/thumbnail" type="image/jpeg"/>
+<content type="text/html">&lt;b&gt; Book name: &lt;/b&gt;Golden 0002&lt;br/&gt;&lt;b&gt;Authors: &lt;/b&gt;Author A0002, Author B0002&lt;br/&gt;&lt;b&gt;Genres: &lt;/b&gt;Science fiction&lt;br/&gt;&lt;b&gt;Series: &lt;/b&gt;Saga&lt;br/&gt;&lt;b&gt;No in Series: &lt;/b&gt;2&lt;br/&gt;&lt;b&gt;File: &lt;/b&gt;golden_0002.fb2&lt;br/&gt;&lt;b&gt;File size: &lt;/b&gt;12&lt;br/&gt;&lt;b&gt;Changes date: &lt;/b&gt;2020-01-03&lt;br/&gt;&lt;p class='book'&gt;Annotation 2&lt;/p&gt;</content>
+</entry><entry>
+<id>b:10</id>
+<title>Golden 0003</title>
+<link href="http://testserver/opds/download/10/0/" rel="alternate"/>
+<link href="/opds/download/10/0/" rel="http://opds-spec.org/acquisition/open-access" type="application/fb2+xml"/>
+<link href="/opds/download/10/1/" rel="http://opds-spec.org/acquisition/open-access" type="application/fb2+zip"/>
+<link href="/opds/cover/10/" rel="http://opds-spec.org/image" type="image/jpeg"/>
+<link href="/opds/thumb/10/" rel="http://opds-spec.org/thumbnail" type="image/jpeg"/>
+<content type="text/html">&lt;b&gt; Book name: &lt;/b&gt;Golden 0003&lt;br/&gt;&lt;b&gt;Authors: &lt;/b&gt;Author A0003, Author B0003&lt;br/&gt;&lt;b&gt;Genres: &lt;/b&gt;Science fiction&lt;br/&gt;&lt;b&gt;Series: &lt;/b&gt;Saga&lt;br/&gt;&lt;b&gt;No in Series: &lt;/b&gt;3&lt;br/&gt;&lt;b&gt;File: &lt;/b&gt;golden_0003.fb2&lt;br/&gt;&lt;b&gt;File size: &lt;/b&gt;12&lt;br/&gt;&lt;b&gt;Changes date: &lt;/b&gt;2020-01-04&lt;br/&gt;&lt;p class='book'&gt;Annotation 3&lt;/p&gt;</content>
+</entry><entry>
+<id>b:11</id>
+<title>Golden 0004</title>
+<link href="http://testserver/opds/download/11/0/" rel="alternate"/>
+<link href="/opds/download/11/0/" rel="http://opds-spec.org/acquisition/open-access" type="application/fb2+xml"/>
+<link href="/opds/download/11/1/" rel="http://opds-spec.org/acquisition/open-access" type="application/fb2+zip"/>
+<link href="/opds/cover/11/" rel="http://opds-spec.org/image" type="image/jpeg"/>
+<link href="/opds/thumb/11/" rel="http://opds-spec.org/thumbnail" type="image/jpeg"/>
+<content type="text/html">&lt;b&gt; Book name: &lt;/b&gt;Golden 0004&lt;br/&gt;&lt;b&gt;Authors: &lt;/b&gt;Author A0004, Author B0004&lt;br/&gt;&lt;b&gt;Genres: &lt;/b&gt;Science fiction&lt;br/&gt;&lt;b&gt;Series: &lt;/b&gt;Saga&lt;br/&gt;&lt;b&gt;No in Series: &lt;/b&gt;4&lt;br/&gt;&lt;b&gt;File: &lt;/b&gt;golden_0004.fb2&lt;br/&gt;&lt;b&gt;File size: &lt;/b&gt;12&lt;br/&gt;&lt;b&gt;Changes date: &lt;/b&gt;2020-01-05&lt;br/&gt;&lt;p class='book'&gt;Annotation 4&lt;/p&gt;</content>
+</entry><entry>
+<id>b:12</id>
+<title>Golden 0005</title>
+<link href="http://testserver/opds/download/12/0/" rel="alternate"/>
+<link href="/opds/download/12/0/" rel="http://opds-spec.org/acquisition/open-access" type="application/fb2+xml"/>
+<link href="/opds/download/12/1/" rel="http://opds-spec.org/acquisition/open-access" type="application/fb2+zip"/>
+<link href="/opds/cover/12/" rel="http://opds-spec.org/image" type="image/jpeg"/>
+<link href="/opds/thumb/12/" rel="http://opds-spec.org/thumbnail" type="image/jpeg"/>
+<content type="text/html">&lt;b&gt; Book name: &lt;/b&gt;Golden 0005&lt;br/&gt;&lt;b&gt;Authors: &lt;/b&gt;Author A0005, Author B0005&lt;br/&gt;&lt;b&gt;Genres: &lt;/b&gt;Science fiction&lt;br/&gt;&lt;b&gt;Series: &lt;/b&gt;Saga&lt;br/&gt;&lt;b&gt;No in Series: &lt;/b&gt;5&lt;br/&gt;&lt;b&gt;File: &lt;/b&gt;golden_0005.fb2&lt;br/&gt;&lt;b&gt;File size: &lt;/b&gt;12&lt;br/&gt;&lt;b&gt;Changes date: &lt;/b&gt;2020-01-06&lt;br/&gt;&lt;p class='book'&gt;Annotation 5&lt;/p&gt;</content>
+</entry><entry>
+<id>b:13</id>
+<title>Golden 0006</title>
+<link href="http://testserver/opds/download/13/0/" rel="alternate"/>
+<link href="/opds/download/13/0/" rel="http://opds-spec.org/acquisition/open-access" type="application/fb2+xml"/>
+<link href="/opds/download/13/1/" rel="http://opds-spec.org/acquisition/open-access" type="application/fb2+zip"/>
+<link href="/opds/cover/13/" rel="http://opds-spec.org/image" type="image/jpeg"/>
+<link href="/opds/thumb/13/" rel="http://opds-spec.org/thumbnail" type="image/jpeg"/>
+<content type="text/html">&lt;b&gt; Book name: &lt;/b&gt;Golden 0006&lt;br/&gt;&lt;b&gt;Authors: &lt;/b&gt;Author A0006, Author B0006&lt;br/&gt;&lt;b&gt;Genres: &lt;/b&gt;Science fiction&lt;br/&gt;&lt;b&gt;Series: &lt;/b&gt;Saga&lt;br/&gt;&lt;b&gt;No in Series: &lt;/b&gt;6&lt;br/&gt;&lt;b&gt;File: &lt;/b&gt;golden_0006.fb2&lt;br/&gt;&lt;b&gt;File size: &lt;/b&gt;12&lt;br/&gt;&lt;b&gt;Changes date: &lt;/b&gt;2020-01-07&lt;br/&gt;&lt;p class='book'&gt;Annotation 6&lt;/p&gt;</content>
+</entry><entry>
+<id>b:14</id>
+<title>Golden 0006</title>
+<link href="http://testserver/opds/download/14/0/" rel="alternate"/>
+<link href="/opds/download/14/0/" rel="http://opds-spec.org/acquisition/open-access" type="application/fb2+xml"/>
+<link href="/opds/download/14/1/" rel="http://opds-spec.org/acquisition/open-access" type="application/fb2+zip"/>
+<link href="/opds/cover/14/" rel="http://opds-spec.org/image" type="image/jpeg"/>
+<link href="/opds/thumb/14/" rel="http://opds-spec.org/thumbnail" type="image/jpeg"/>
+<content type="text/html">&lt;b&gt; Book name: &lt;/b&gt;Golden 0006&lt;br/&gt;&lt;b&gt;Authors: &lt;/b&gt;Author A0006, Author B0006&lt;br/&gt;&lt;b&gt;Genres: &lt;/b&gt;Science fiction&lt;br/&gt;&lt;b&gt;Series: &lt;/b&gt;Saga&lt;br/&gt;&lt;b&gt;No in Series: &lt;/b&gt;7&lt;br/&gt;&lt;b&gt;File: &lt;/b&gt;golden_0007.fb2&lt;br/&gt;&lt;b&gt;File size: &lt;/b&gt;12&lt;br/&gt;&lt;b&gt;Changes date: &lt;/b&gt;2020-01-08&lt;br/&gt;&lt;p class='book'&gt;Annotation 7&lt;/p&gt;</content>
+</entry><entry>
+<id>b:15</id>
+<title>Golden 0008</title>
+<link href="http://testserver/opds/download/15/0/" rel="alternate"/>
+<link href="/opds/download/15/0/" rel="http://opds-spec.org/acquisition/open-access" type="application/fb2+xml"/>
+<link href="/opds/download/15/1/" rel="http://opds-spec.org/acquisition/open-access" type="application/fb2+zip"/>
+<link href="/opds/cover/15/" rel="http://opds-spec.org/image" type="image/jpeg"/>
+<link href="/opds/thumb/15/" rel="http://opds-spec.org/thumbnail" type="image/jpeg"/>
+<content type="text/html">&lt;b&gt; Book name: &lt;/b&gt;Golden 0008&lt;br/&gt;&lt;b&gt;Authors: &lt;/b&gt;Author A0008, Author B0008&lt;br/&gt;&lt;b&gt;Genres: &lt;/b&gt;Science fiction&lt;br/&gt;&lt;b&gt;Series: &lt;/b&gt;Saga&lt;br/&gt;&lt;b&gt;No in Series: &lt;/b&gt;8&lt;br/&gt;&lt;b&gt;File: &lt;/b&gt;golden_0008.fb2&lt;br/&gt;&lt;b&gt;File size: &lt;/b&gt;12&lt;br/&gt;&lt;b&gt;Changes date: &lt;/b&gt;2020-01-09&lt;br/&gt;&lt;p class='book'&gt;Annotation 8&lt;/p&gt;</content>
+</entry><entry>
+<id>b:16</id>
+<title>Golden 0009</title>
+<link href="http://testserver/opds/download/16/0/" rel="alternate"/>
+<link href="/opds/download/16/0/" rel="http://opds-spec.org/acquisition/open-access" type="application/fb2+xml"/>
+<link href="/opds/download/16/1/" rel="http://opds-spec.org/acquisition/open-access" type="application/fb2+zip"/>
+<link href="/opds/cover/16/" rel="http://opds-spec.org/image" type="image/jpeg"/>
+<link href="/opds/thumb/16/" rel="http://opds-spec.org/thumbnail" type="image/jpeg"/>
+<content type="text/html">&lt;b&gt; Book name: &lt;/b&gt;Golden 0009&lt;br/&gt;&lt;b&gt;Authors: &lt;/b&gt;Author A0009, Author B0009&lt;br/&gt;&lt;b&gt;Genres: &lt;/b&gt;Science fiction&lt;br/&gt;&lt;b&gt;Series: &lt;/b&gt;Saga&lt;br/&gt;&lt;b&gt;No in Series: &lt;/b&gt;9&lt;br/&gt;&lt;b&gt;File: &lt;/b&gt;golden_0009.fb2&lt;br/&gt;&lt;b&gt;File size: &lt;/b&gt;12&lt;br/&gt;&lt;b&gt;Changes date: &lt;/b&gt;2020-01-10&lt;br/&gt;&lt;p class='book'&gt;Annotation 9&lt;/p&gt;</content>
+</entry><entry>
+<id>b:17</id>
+<title>Golden 0010</title>
+<link href="http://testserver/opds/download/17/0/" rel="alternate"/>
+<link href="/opds/download/17/0/" rel="http://opds-spec.org/acquisition/open-access" type="application/fb2+xml"/>
+<link href="/opds/download/17/1/" rel="http://opds-spec.org/acquisition/open-access" type="application/fb2+zip"/>
+<link href="/opds/cover/17/" rel="http://opds-spec.org/image" type="image/jpeg"/>
+<link href="/opds/thumb/17/" rel="http://opds-spec.org/thumbnail" type="image/jpeg"/>
+<content type="text/html">&lt;b&gt; Book name: &lt;/b&gt;Golden 0010&lt;br/&gt;&lt;b&gt;Authors: &lt;/b&gt;Author A0010, Author B0010&lt;br/&gt;&lt;b&gt;Genres: &lt;/b&gt;Science fiction&lt;br/&gt;&lt;b&gt;Series: &lt;/b&gt;Saga&lt;br/&gt;&lt;b&gt;No in Series: &lt;/b&gt;10&lt;br/&gt;&lt;b&gt;File: &lt;/b&gt;golden_0010.fb2&lt;br/&gt;&lt;b&gt;File size: &lt;/b&gt;12&lt;br/&gt;&lt;b&gt;Changes date: &lt;/b&gt;2020-01-11&lt;br/&gt;&lt;p class='book'&gt;Annotation 10&lt;/p&gt;</content>
+</entry><entry>
+<id>b:18</id>
+<title>Golden 0011</title>
+<link href="http://testserver/opds/download/18/0/" rel="alternate"/>
+<link href="/opds/download/18/0/" rel="http://opds-spec.org/acquisition/open-access" type="application/fb2+xml"/>
+<link href="/opds/download/18/1/" rel="http://opds-spec.org/acquisition/open-access" type="application/fb2+zip"/>
+<link href="/opds/cover/18/" rel="http://opds-spec.org/image" type="image/jpeg"/>
+<link href="/opds/thumb/18/" rel="http://opds-spec.org/thumbnail" type="image/jpeg"/>
+<content type="text/html">&lt;b&gt; Book name: &lt;/b&gt;Golden 0011&lt;br/&gt;&lt;b&gt;Authors: &lt;/b&gt;Author A0011, Author B0011&lt;br/&gt;&lt;b&gt;Genres: &lt;/b&gt;Science fiction&lt;br/&gt;&lt;b&gt;Series: &lt;/b&gt;Saga&lt;br/&gt;&lt;b&gt;No in Series: &lt;/b&gt;11&lt;br/&gt;&lt;b&gt;File: &lt;/b&gt;golden_0011.fb2&lt;br/&gt;&lt;b&gt;File size: &lt;/b&gt;12&lt;br/&gt;&lt;b&gt;Changes date: &lt;/b&gt;2020-01-12&lt;br/&gt;&lt;p class='book'&gt;Annotation 11&lt;/p&gt;</content>
+</entry><entry>
+<id>b:19</id>
+<title>Golden 0012</title>
+<link href="http://testserver/opds/download/19/0/" rel="alternate"/>
+<link href="/opds/download/19/0/" rel="http://opds-spec.org/acquisition/open-access" type="application/fb2+xml"/>
+<link href="/opds/download/19/1/" rel="http://opds-spec.org/acquisition/open-access" type="application/fb2+zip"/>
+<link href="/opds/cover/19/" rel="http://opds-spec.org/image" type="image/jpeg"/>
+<link href="/opds/thumb/19/" rel="http://opds-spec.org/thumbnail" type="image/jpeg"/>
+<content type="text/html">&lt;b&gt; Book name: &lt;/b&gt;Golden 0012&lt;br/&gt;&lt;b&gt;Authors: &lt;/b&gt;Author A0012, Author B0012&lt;br/&gt;&lt;b&gt;Genres: &lt;/b&gt;Science fiction&lt;br/&gt;&lt;b&gt;Series: &lt;/b&gt;Saga&lt;br/&gt;&lt;b&gt;No in Series: &lt;/b&gt;12&lt;br/&gt;&lt;b&gt;File: &lt;/b&gt;golden_0012.fb2&lt;br/&gt;&lt;b&gt;File size: &lt;/b&gt;12&lt;br/&gt;&lt;b&gt;Changes date: &lt;/b&gt;2020-01-13&lt;br/&gt;&lt;p class='book'&gt;Annotation 12&lt;/p&gt;</content>
+</entry><entry>
+<id>b:20</id>
+<title>Golden 0013</title>
+<link href="http://testserver/opds/download/20/0/" rel="alternate"/>
+<link href="/opds/download/20/0/" rel="http://opds-spec.org/acquisition/open-access" type="application/fb2+xml"/>
+<link href="/opds/download/20/1/" rel="http://opds-spec.org/acquisition/open-access" type="application/fb2+zip"/>
+<link href="/opds/cover/20/" rel="http://opds-spec.org/image" type="image/jpeg"/>
+<link href="/opds/thumb/20/" rel="http://opds-spec.org/thumbnail" type="image/jpeg"/>
+<content type="text/html">&lt;b&gt; Book name: &lt;/b&gt;Golden 0013&lt;br/&gt;&lt;b&gt;Authors: &lt;/b&gt;Author A0013, Author B0013&lt;br/&gt;&lt;b&gt;Genres: &lt;/b&gt;Science fiction&lt;br/&gt;&lt;b&gt;Series: &lt;/b&gt;Saga&lt;br/&gt;&lt;b&gt;No in Series: &lt;/b&gt;13&lt;br/&gt;&lt;b&gt;File: &lt;/b&gt;golden_0013.fb2&lt;br/&gt;&lt;b&gt;File size: &lt;/b&gt;12&lt;br/&gt;&lt;b&gt;Changes date: &lt;/b&gt;2020-01-14&lt;br/&gt;&lt;p class='book'&gt;Annotation 13&lt;/p&gt;</content>
+</entry><entry>
+<id>b:21</id>
+<title>Golden 0013</title>
+<link href="http://testserver/opds/download/21/0/" rel="alternate"/>
+<link href="/opds/download/21/0/" rel="http://opds-spec.org/acquisition/open-access" type="application/fb2+xml"/>
+<link href="/opds/download/21/1/" rel="http://opds-spec.org/acquisition/open-access" type="application/fb2+zip"/>
+<link href="/opds/cover/21/" rel="http://opds-spec.org/image" type="image/jpeg"/>
+<link href="/opds/thumb/21/" rel="http://opds-spec.org/thumbnail" type="image/jpeg"/>
+<content type="text/html">&lt;b&gt; Book name: &lt;/b&gt;Golden 0013&lt;br/&gt;&lt;b&gt;Authors: &lt;/b&gt;Author A0013, Author B0013&lt;br/&gt;&lt;b&gt;Genres: &lt;/b&gt;Science fiction&lt;br/&gt;&lt;b&gt;Series: &lt;/b&gt;Saga&lt;br/&gt;&lt;b&gt;No in Series: &lt;/b&gt;14&lt;br/&gt;&lt;b&gt;File: &lt;/b&gt;golden_0014.fb2&lt;br/&gt;&lt;b&gt;File size: &lt;/b&gt;12&lt;br/&gt;&lt;b&gt;Changes date: &lt;/b&gt;2020-01-15&lt;br/&gt;&lt;p class='book'&gt;Annotation 14&lt;/p&gt;</content>
+</entry><entry>
+<id>b:22</id>
+<title>Golden 0015</title>
+<link href="http://testserver/opds/download/22/0/" rel="alternate"/>
+<link href="/opds/download/22/0/" rel="http://opds-spec.org/acquisition/open-access" type="application/fb2+xml"/>
+<link href="/opds/download/22/1/" rel="http://opds-spec.org/acquisition/open-access" type="application/fb2+zip"/>
+<link href="/opds/cover/22/" rel="http://opds-spec.org/image" type="image/jpeg"/>
+<link href="/opds/thumb/22/" rel="http://opds-spec.org/thumbnail" type="image/jpeg"/>
+<content type="text/html">&lt;b&gt; Book name: &lt;/b&gt;Golden 0015&lt;br/&gt;&lt;b&gt;Authors: &lt;/b&gt;Author A0015, Author B0015&lt;br/&gt;&lt;b&gt;Genres: &lt;/b&gt;Science fiction&lt;br/&gt;&lt;b&gt;Series: &lt;/b&gt;Saga&lt;br/&gt;&lt;b&gt;No in Series: &lt;/b&gt;15&lt;br/&gt;&lt;b&gt;File: &lt;/b&gt;golden_0015.fb2&lt;br/&gt;&lt;b&gt;File size: &lt;/b&gt;12&lt;br/&gt;&lt;b&gt;Changes date: &lt;/b&gt;2020-01-16&lt;br/&gt;&lt;p class='book'&gt;Annotation 15&lt;/p&gt;</content>
+</entry><entry>
+<id>b:23</id>
+<title>Golden 0016</title>
+<link href="http://testserver/opds/download/23/0/" rel="alternate"/>
+<link href="/opds/download/23/0/" rel="http://opds-spec.org/acquisition/open-access" type="application/fb2+xml"/>
+<link href="/opds/download/23/1/" rel="http://opds-spec.org/acquisition/open-access" type="application/fb2+zip"/>
+<link href="/opds/cover/23/" rel="http://opds-spec.org/image" type="image/jpeg"/>
+<link href="/opds/thumb/23/" rel="http://opds-spec.org/thumbnail" type="image/jpeg"/>
+<content type="text/html">&lt;b&gt; Book name: &lt;/b&gt;Golden 0016&lt;br/&gt;&lt;b&gt;Authors: &lt;/b&gt;Author A0016, Author B0016&lt;br/&gt;&lt;b&gt;Genres: &lt;/b&gt;Science fiction&lt;br/&gt;&lt;b&gt;Series: &lt;/b&gt;Saga&lt;br/&gt;&lt;b&gt;No in Series: &lt;/b&gt;16&lt;br/&gt;&lt;b&gt;File: &lt;/b&gt;golden_0016.fb2&lt;br/&gt;&lt;b&gt;File size: &lt;/b&gt;12&lt;br/&gt;&lt;b&gt;Changes date: &lt;/b&gt;2020-01-17&lt;br/&gt;&lt;p class='book'&gt;Annotation 16&lt;/p&gt;</content>
+</entry><entry>
+<id>b:24</id>
+<title>Golden 0017</title>
+<link href="http://testserver/opds/download/24/0/" rel="alternate"/>
+<link href="/opds/download/24/0/" rel="http://opds-spec.org/acquisition/open-access" type="application/fb2+xml"/>
+<link href="/opds/download/24/1/" rel="http://opds-spec.org/acquisition/open-access" type="application/fb2+zip"/>
+<link href="/opds/cover/24/" rel="http://opds-spec.org/image" type="image/jpeg"/>
+<link href="/opds/thumb/24/" rel="http://opds-spec.org/thumbnail" type="image/jpeg"/>
+<content type="text/html">&lt;b&gt; Book name: &lt;/b&gt;Golden 0017&lt;br/&gt;&lt;b&gt;Authors: &lt;/b&gt;Author A0017, Author B0017&lt;br/&gt;&lt;b&gt;Genres: &lt;/b&gt;Science fiction&lt;br/&gt;&lt;b&gt;Series: &lt;/b&gt;Saga&lt;br/&gt;&lt;b&gt;No in Series: &lt;/b&gt;17&lt;br/&gt;&lt;b&gt;File: &lt;/b&gt;golden_0017.fb2&lt;br/&gt;&lt;b&gt;File size: &lt;/b&gt;12&lt;br/&gt;&lt;b&gt;Changes date: &lt;/b&gt;2020-01-18&lt;br/&gt;&lt;p class='book'&gt;Annotation 17&lt;/p&gt;</content>
+</entry><entry>
+<id>b:25</id>
+<title>Golden 0018</title>
+<link href="http://testserver/opds/download/25/0/" rel="alternate"/>
+<link href="/opds/download/25/0/" rel="http://opds-spec.org/acquisition/open-access" type="application/fb2+xml"/>
+<link href="/opds/download/25/1/" rel="http://opds-spec.org/acquisition/open-access" type="application/fb2+zip"/>
+<link href="/opds/cover/25/" rel="http://opds-spec.org/image" type="image/jpeg"/>
+<link href="/opds/thumb/25/" rel="http://opds-spec.org/thumbnail" type="image/jpeg"/>
+<content type="text/html">&lt;b&gt; Book name: &lt;/b&gt;Golden 0018&lt;br/&gt;&lt;b&gt;Authors: &lt;/b&gt;Author A0018, Author B0018&lt;br/&gt;&lt;b&gt;Genres: &lt;/b&gt;Science fiction&lt;br/&gt;&lt;b&gt;Series: &lt;/b&gt;Saga&lt;br/&gt;&lt;b&gt;No in Series: &lt;/b&gt;18&lt;br/&gt;&lt;b&gt;File: &lt;/b&gt;golden_0018.fb2&lt;br/&gt;&lt;b&gt;File size: &lt;/b&gt;12&lt;br/&gt;&lt;b&gt;Changes date: &lt;/b&gt;2020-01-19&lt;br/&gt;&lt;p class='book'&gt;Annotation 18&lt;/p&gt;</content>
+</entry><entry>
+<id>b:26</id>
+<title>Golden 0019</title>
+<link href="http://testserver/opds/download/26/0/" rel="alternate"/>
+<link href="/opds/download/26/0/" rel="http://opds-spec.org/acquisition/open-access" type="application/fb2+xml"/>
+<link href="/opds/download/26/1/" rel="http://opds-spec.org/acquisition/open-access" type="application/fb2+zip"/>
+<link href="/opds/cover/26/" rel="http://opds-spec.org/image" type="image/jpeg"/>
+<link href="/opds/thumb/26/" rel="http://opds-spec.org/thumbnail" type="image/jpeg"/>
+<content type="text/html">&lt;b&gt; Book name: &lt;/b&gt;Golden 0019&lt;br/&gt;&lt;b&gt;Authors: &lt;/b&gt;Author A0019, Author B0019&lt;br/&gt;&lt;b&gt;Genres: &lt;/b&gt;Science fiction&lt;br/&gt;&lt;b&gt;Series: &lt;/b&gt;Saga&lt;br/&gt;&lt;b&gt;No in Series: &lt;/b&gt;19&lt;br/&gt;&lt;b&gt;File: &lt;/b&gt;golden_0019.fb2&lt;br/&gt;&lt;b&gt;File size: &lt;/b&gt;12&lt;br/&gt;&lt;b&gt;Changes date: &lt;/b&gt;2020-01-20&lt;br/&gt;&lt;p class='book'&gt;Annotation 19&lt;/p&gt;</content>
+</entry><entry>
+<id>b:27</id>
+<title>Golden 0020</title>
+<link href="http://testserver/opds/download/27/0/" rel="alternate"/>
+<link href="/opds/download/27/0/" rel="http://opds-spec.org/acquisition/open-access" type="application/fb2+xml"/>
+<link href="/opds/download/27/1/" rel="http://opds-spec.org/acquisition/open-access" type="application/fb2+zip"/>
+<link href="/opds/cover/27/" rel="http://opds-spec.org/image" type="image/jpeg"/>
+<link href="/opds/thumb/27/" rel="http://opds-spec.org/thumbnail" type="image/jpeg"/>
+<content type="text/html">&lt;b&gt; Book name: &lt;/b&gt;Golden 0020&lt;br/&gt;&lt;b&gt;Authors: &lt;/b&gt;Author A0020, Author B0020&lt;br/&gt;&lt;b&gt;Genres: &lt;/b&gt;Science fiction&lt;br/&gt;&lt;b&gt;Series: &lt;/b&gt;Saga&lt;br/&gt;&lt;b&gt;No in Series: &lt;/b&gt;20&lt;br/&gt;&lt;b&gt;File: &lt;/b&gt;golden_0020.fb2&lt;br/&gt;&lt;b&gt;File size: &lt;/b&gt;12&lt;br/&gt;&lt;b&gt;Changes date: &lt;/b&gt;2020-01-21&lt;br/&gt;&lt;p class='book'&gt;Annotation 20&lt;/p&gt;</content>
+</entry><entry>
+<id>b:28</id>
+<title>Golden 0020</title>
+<link href="http://testserver/opds/download/28/0/" rel="alternate"/>
+<link href="/opds/download/28/0/" rel="http://opds-spec.org/acquisition/open-access" type="application/fb2+xml"/>
+<link href="/opds/download/28/1/" rel="http://opds-spec.org/acquisition/open-access" type="application/fb2+zip"/>
+<link href="/opds/cover/28/" rel="http://opds-spec.org/image" type="image/jpeg"/>
+<link href="/opds/thumb/28/" rel="http://opds-spec.org/thumbnail" type="image/jpeg"/>
+<content type="text/html">&lt;b&gt; Book name: &lt;/b&gt;Golden 0020&lt;br/&gt;&lt;b&gt;Authors: &lt;/b&gt;Author A0020, Author B0020&lt;br/&gt;&lt;b&gt;Genres: &lt;/b&gt;Science fiction&lt;br/&gt;&lt;b&gt;Series: &lt;/b&gt;Saga&lt;br/&gt;&lt;b&gt;No in Series: &lt;/b&gt;21&lt;br/&gt;&lt;b&gt;File: &lt;/b&gt;golden_0021.fb2&lt;br/&gt;&lt;b&gt;File size: &lt;/b&gt;12&lt;br/&gt;&lt;b&gt;Changes date: &lt;/b&gt;2020-01-22&lt;br/&gt;&lt;p class='book'&gt;Annotation 21&lt;/p&gt;</content>
+</entry><entry>
+<id>b:29</id>
+<title>Golden 0022</title>
+<link href="http://testserver/opds/download/29/0/" rel="alternate"/>
+<link href="/opds/download/29/0/" rel="http://opds-spec.org/acquisition/open-access" type="application/fb2+xml"/>
+<link href="/opds/download/29/1/" rel="http://opds-spec.org/acquisition/open-access" type="application/fb2+zip"/>
+<link href="/opds/cover/29/" rel="http://opds-spec.org/image" type="image/jpeg"/>
+<link href="/opds/thumb/29/" rel="http://opds-spec.org/thumbnail" type="image/jpeg"/>
+<content type="text/html">&lt;b&gt; Book name: &lt;/b&gt;Golden 0022&lt;br/&gt;&lt;b&gt;Authors: &lt;/b&gt;Author A0022, Author B0022&lt;br/&gt;&lt;b&gt;Genres: &lt;/b&gt;Science fiction&lt;br/&gt;&lt;b&gt;Series: &lt;/b&gt;Saga&lt;br/&gt;&lt;b&gt;No in Series: &lt;/b&gt;22&lt;br/&gt;&lt;b&gt;File: &lt;/b&gt;golden_0022.fb2&lt;br/&gt;&lt;b&gt;File size: &lt;/b&gt;12&lt;br/&gt;&lt;b&gt;Changes date: &lt;/b&gt;2020-01-23&lt;br/&gt;&lt;p class='book'&gt;Annotation 22&lt;/p&gt;</content>
+</entry><entry>
+<id>b:30</id>
+<title>Golden 0023</title>
+<link href="http://testserver/opds/download/30/0/" rel="alternate"/>
+<link href="/opds/download/30/0/" rel="http://opds-spec.org/acquisition/open-access" type="application/fb2+xml"/>
+<link href="/opds/download/30/1/" rel="http://opds-spec.org/acquisition/open-access" type="application/fb2+zip"/>
+<link href="/opds/cover/30/" rel="http://opds-spec.org/image" type="image/jpeg"/>
+<link href="/opds/thumb/30/" rel="http://opds-spec.org/thumbnail" type="image/jpeg"/>
+<content type="text/html">&lt;b&gt; Book name: &lt;/b&gt;Golden 0023&lt;br/&gt;&lt;b&gt;Authors: &lt;/b&gt;Author A0023, Author B0023&lt;br/&gt;&lt;b&gt;Genres: &lt;/b&gt;Science fiction&lt;br/&gt;&lt;b&gt;Series: &lt;/b&gt;Saga&lt;br/&gt;&lt;b&gt;No in Series: &lt;/b&gt;23&lt;br/&gt;&lt;b&gt;File: &lt;/b&gt;golden_0023.fb2&lt;br/&gt;&lt;b&gt;File size: &lt;/b&gt;12&lt;br/&gt;&lt;b&gt;Changes date: &lt;/b&gt;2020-01-24&lt;br/&gt;&lt;p class='book'&gt;Annotation 23&lt;/p&gt;</content>
+</entry><entry>
+<id>b:31</id>
+<title>Golden 0024</title>
+<link href="http://testserver/opds/download/31/0/" rel="alternate"/>
+<link href="/opds/download/31/0/" rel="http://opds-spec.org/acquisition/open-access" type="application/fb2+xml"/>
+<link href="/opds/download/31/1/" rel="http://opds-spec.org/acquisition/open-access" type="application/fb2+zip"/>
+<link href="/opds/cover/31/" rel="http://opds-spec.org/image" type="image/jpeg"/>
+<link href="/opds/thumb/31/" rel="http://opds-spec.org/thumbnail" type="image/jpeg"/>
+<content type="text/html">&lt;b&gt; Book name: &lt;/b&gt;Golden 0024&lt;br/&gt;&lt;b&gt;Authors: &lt;/b&gt;Author A0024, Author B0024&lt;br/&gt;&lt;b&gt;Genres: &lt;/b&gt;Science fiction&lt;br/&gt;&lt;b&gt;Series: &lt;/b&gt;Saga&lt;br/&gt;&lt;b&gt;No in Series: &lt;/b&gt;24&lt;br/&gt;&lt;b&gt;File: &lt;/b&gt;golden_0024.fb2&lt;br/&gt;&lt;b&gt;File size: &lt;/b&gt;12&lt;br/&gt;&lt;b&gt;Changes date: &lt;/b&gt;2020-01-25&lt;br/&gt;&lt;p class='book'&gt;Annotation 24&lt;/p&gt;</content>
+</entry><entry>
+<id>b:32</id>
+<title>Golden 0025</title>
+<link href="http://testserver/opds/download/32/0/" rel="alternate"/>
+<link href="/opds/download/32/0/" rel="http://opds-spec.org/acquisition/open-access" type="application/fb2+xml"/>
+<link href="/opds/download/32/1/" rel="http://opds-spec.org/acquisition/open-access" type="application/fb2+zip"/>
+<link href="/opds/cover/32/" rel="http://opds-spec.org/image" type="image/jpeg"/>
+<link href="/opds/thumb/32/" rel="http://opds-spec.org/thumbnail" type="image/jpeg"/>
+<content type="text/html">&lt;b&gt; Book name: &lt;/b&gt;Golden 0025&lt;br/&gt;&lt;b&gt;Authors: &lt;/b&gt;Author A0025, Author B0025&lt;br/&gt;&lt;b&gt;Genres: &lt;/b&gt;Science fiction&lt;br/&gt;&lt;b&gt;Series: &lt;/b&gt;Saga&lt;br/&gt;&lt;b&gt;No in Series: &lt;/b&gt;25&lt;br/&gt;&lt;b&gt;File: &lt;/b&gt;golden_0025.fb2&lt;br/&gt;&lt;b&gt;File size: &lt;/b&gt;12&lt;br/&gt;&lt;b&gt;Changes date: &lt;/b&gt;2020-01-26&lt;br/&gt;&lt;p class='book'&gt;Annotation 25&lt;/p&gt;</content>
+</entry><entry>
+<id>b:33</id>
+<title>Golden 0026</title>
+<link href="http://testserver/opds/download/33/0/" rel="alternate"/>
+<link href="/opds/download/33/0/" rel="http://opds-spec.org/acquisition/open-access" type="application/fb2+xml"/>
+<link href="/opds/download/33/1/" rel="http://opds-spec.org/acquisition/open-access" type="application/fb2+zip"/>
+<link href="/opds/cover/33/" rel="http://opds-spec.org/image" type="image/jpeg"/>
+<link href="/opds/thumb/33/" rel="http://opds-spec.org/thumbnail" type="image/jpeg"/>
+<content type="text/html">&lt;b&gt; Book name: &lt;/b&gt;Golden 0026&lt;br/&gt;&lt;b&gt;Authors: &lt;/b&gt;Author A0026, Author B0026&lt;br/&gt;&lt;b&gt;Genres: &lt;/b&gt;Science fiction&lt;br/&gt;&lt;b&gt;Series: &lt;/b&gt;Saga&lt;br/&gt;&lt;b&gt;No in Series: &lt;/b&gt;26&lt;br/&gt;&lt;b&gt;File: &lt;/b&gt;golden_0026.fb2&lt;br/&gt;&lt;b&gt;File size: &lt;/b&gt;12&lt;br/&gt;&lt;b&gt;Changes date: &lt;/b&gt;2020-01-27&lt;br/&gt;&lt;p class='book'&gt;Annotation 26&lt;/p&gt;</content>
+</entry><entry>
+<id>b:34</id>
+<title>Golden 0027</title>
+<link href="http://testserver/opds/download/34/0/" rel="alternate"/>
+<link href="/opds/download/34/0/" rel="http://opds-spec.org/acquisition/open-access" type="application/fb2+xml"/>
+<link href="/opds/download/34/1/" rel="http://opds-spec.org/acquisition/open-access" type="application/fb2+zip"/>
+<link href="/opds/cover/34/" rel="http://opds-spec.org/image" type="image/jpeg"/>
+<link href="/opds/thumb/34/" rel="http://opds-spec.org/thumbnail" type="image/jpeg"/>
+<content type="text/html">&lt;b&gt; Book name: &lt;/b&gt;Golden 0027&lt;br/&gt;&lt;b&gt;Authors: &lt;/b&gt;Author A0027, Author B0027&lt;br/&gt;&lt;b&gt;Genres: &lt;/b&gt;Science fiction&lt;br/&gt;&lt;b&gt;Series: &lt;/b&gt;Saga&lt;br/&gt;&lt;b&gt;No in Series: &lt;/b&gt;27&lt;br/&gt;&lt;b&gt;File: &lt;/b&gt;golden_0027.fb2&lt;br/&gt;&lt;b&gt;File size: &lt;/b&gt;12&lt;br/&gt;&lt;b&gt;Changes date: &lt;/b&gt;2020-01-28&lt;br/&gt;&lt;p class='book'&gt;Annotation 27&lt;/p&gt;</content>
+</entry><entry>
+<id>b:35</id>
+<title>Golden 0027</title>
+<link href="http://testserver/opds/download/35/0/" rel="alternate"/>
+<link href="/opds/download/35/0/" rel="http://opds-spec.org/acquisition/open-access" type="application/fb2+xml"/>
+<link href="/opds/download/35/1/" rel="http://opds-spec.org/acquisition/open-access" type="application/fb2+zip"/>
+<link href="/opds/cover/35/" rel="http://opds-spec.org/image" type="image/jpeg"/>
+<link href="/opds/thumb/35/" rel="http://opds-spec.org/thumbnail" type="image/jpeg"/>
+<content type="text/html">&lt;b&gt; Book name: &lt;/b&gt;Golden 0027&lt;br/&gt;&lt;b&gt;Authors: &lt;/b&gt;Author A0027, Author B0027&lt;br/&gt;&lt;b&gt;Genres: &lt;/b&gt;Science fiction&lt;br/&gt;&lt;b&gt;Series: &lt;/b&gt;Saga&lt;br/&gt;&lt;b&gt;No in Series: &lt;/b&gt;28&lt;br/&gt;&lt;b&gt;File: &lt;/b&gt;golden_0028.fb2&lt;br/&gt;&lt;b&gt;File size: &lt;/b&gt;12&lt;br/&gt;&lt;b&gt;Changes date: &lt;/b&gt;2020-01-01&lt;br/&gt;&lt;p class='book'&gt;Annotation 28&lt;/p&gt;</content>
+</entry><entry>
+<id>b:36</id>
+<title>Golden 0029</title>
+<link href="http://testserver/opds/download/36/0/" rel="alternate"/>
+<link href="/opds/download/36/0/" rel="http://opds-spec.org/acquisition/open-access" type="application/fb2+xml"/>
+<link href="/opds/download/36/1/" rel="http://opds-spec.org/acquisition/open-access" type="application/fb2+zip"/>
+<link href="/opds/cover/36/" rel="http://opds-spec.org/image" type="image/jpeg"/>
+<link href="/opds/thumb/36/" rel="http://opds-spec.org/thumbnail" type="image/jpeg"/>
+<content type="text/html">&lt;b&gt; Book name: &lt;/b&gt;Golden 0029&lt;br/&gt;&lt;b&gt;Authors: &lt;/b&gt;Author A0029, Author B0029&lt;br/&gt;&lt;b&gt;Genres: &lt;/b&gt;Science fiction&lt;br/&gt;&lt;b&gt;Series: &lt;/b&gt;Saga&lt;br/&gt;&lt;b&gt;No in Series: &lt;/b&gt;29&lt;br/&gt;&lt;b&gt;File: &lt;/b&gt;golden_0029.fb2&lt;br/&gt;&lt;b&gt;File size: &lt;/b&gt;12&lt;br/&gt;&lt;b&gt;Changes date: &lt;/b&gt;2020-01-02&lt;br/&gt;&lt;p class='book'&gt;Annotation 29&lt;/p&gt;</content>
+</entry><entry>
+<id>b:37</id>
+<title>Golden 0030</title>
+<link href="http://testserver/opds/download/37/0/" rel="alternate"/>
+<link href="/opds/download/37/0/" rel="http://opds-spec.org/acquisition/open-access" type="application/fb2+xml"/>
+<link href="/opds/download/37/1/" rel="http://opds-spec.org/acquisition/open-access" type="application/fb2+zip"/>
+<link href="/opds/cover/37/" rel="http://opds-spec.org/image" type="image/jpeg"/>
+<link href="/opds/thumb/37/" rel="http://opds-spec.org/thumbnail" type="image/jpeg"/>
+<content type="text/html">&lt;b&gt; Book name: &lt;/b&gt;Golden 0030&lt;br/&gt;&lt;b&gt;Authors: &lt;/b&gt;Author A0030, Author B0030&lt;br/&gt;&lt;b&gt;Genres: &lt;/b&gt;Science fiction&lt;br/&gt;&lt;b&gt;Series: &lt;/b&gt;Saga&lt;br/&gt;&lt;b&gt;No in Series: &lt;/b&gt;30&lt;br/&gt;&lt;b&gt;File: &lt;/b&gt;golden_0030.fb2&lt;br/&gt;&lt;b&gt;File size: &lt;/b&gt;12&lt;br/&gt;&lt;b&gt;Changes date: &lt;/b&gt;2020-01-03&lt;br/&gt;&lt;p class='book'&gt;Annotation 30&lt;/p&gt;</content>
+</entry><entry>
+<id>b:38</id>
+<title>Golden 0031</title>
+<link href="http://testserver/opds/download/38/0/" rel="alternate"/>
+<link href="/opds/download/38/0/" rel="http://opds-spec.org/acquisition/open-access" type="application/fb2+xml"/>
+<link href="/opds/download/38/1/" rel="http://opds-spec.org/acquisition/open-access" type="application/fb2+zip"/>
+<link href="/opds/cover/38/" rel="http://opds-spec.org/image" type="image/jpeg"/>
+<link href="/opds/thumb/38/" rel="http://opds-spec.org/thumbnail" type="image/jpeg"/>
+<content type="text/html">&lt;b&gt; Book name: &lt;/b&gt;Golden 0031&lt;br/&gt;&lt;b&gt;Authors: &lt;/b&gt;Author A0031, Author B0031&lt;br/&gt;&lt;b&gt;Genres: &lt;/b&gt;Science fiction&lt;br/&gt;&lt;b&gt;Series: &lt;/b&gt;Saga&lt;br/&gt;&lt;b&gt;No in Series: &lt;/b&gt;31&lt;br/&gt;&lt;b&gt;File: &lt;/b&gt;golden_0031.fb2&lt;br/&gt;&lt;b&gt;File size: &lt;/b&gt;12&lt;br/&gt;&lt;b&gt;Changes date: &lt;/b&gt;2020-01-04&lt;br/&gt;&lt;p class='book'&gt;Annotation 31&lt;/p&gt;</content>
+</entry><entry>
+<id>b:39</id>
+<title>Golden 0032</title>
+<link href="http://testserver/opds/download/39/0/" rel="alternate"/>
+<link href="/opds/download/39/0/" rel="http://opds-spec.org/acquisition/open-access" type="application/fb2+xml"/>
+<link href="/opds/download/39/1/" rel="http://opds-spec.org/acquisition/open-access" type="application/fb2+zip"/>
+<link href="/opds/cover/39/" rel="http://opds-spec.org/image" type="image/jpeg"/>
+<link href="/opds/thumb/39/" rel="http://opds-spec.org/thumbnail" type="image/jpeg"/>
+<content type="text/html">&lt;b&gt; Book name: &lt;/b&gt;Golden 0032&lt;br/&gt;&lt;b&gt;Authors: &lt;/b&gt;Author A0032, Author B0032&lt;br/&gt;&lt;b&gt;Genres: &lt;/b&gt;Science fiction&lt;br/&gt;&lt;b&gt;Series: &lt;/b&gt;Saga&lt;br/&gt;&lt;b&gt;No in Series: &lt;/b&gt;32&lt;br/&gt;&lt;b&gt;File: &lt;/b&gt;golden_0032.fb2&lt;br/&gt;&lt;b&gt;File size: &lt;/b&gt;12&lt;br/&gt;&lt;b&gt;Changes date: &lt;/b&gt;2020-01-05&lt;br/&gt;&lt;p class='book'&gt;Annotation 32&lt;/p&gt;</content>
+</entry><entry>
+<id>b:40</id>
+<title>Golden 0033</title>
+<link href="http://testserver/opds/download/40/0/" rel="alternate"/>
+<link href="/opds/download/40/0/" rel="http://opds-spec.org/acquisition/open-access" type="application/fb2+xml"/>
+<link href="/opds/download/40/1/" rel="http://opds-spec.org/acquisition/open-access" type="application/fb2+zip"/>
+<link href="/opds/cover/40/" rel="http://opds-spec.org/image" type="image/jpeg"/>
+<link href="/opds/thumb/40/" rel="http://opds-spec.org/thumbnail" type="image/jpeg"/>
+<content type="text/html">&lt;b&gt; Book name: &lt;/b&gt;Golden 0033&lt;br/&gt;&lt;b&gt;Authors: &lt;/b&gt;Author A0033, Author B0033&lt;br/&gt;&lt;b&gt;Genres: &lt;/b&gt;Science fiction&lt;br/&gt;&lt;b&gt;Series: &lt;/b&gt;Saga&lt;br/&gt;&lt;b&gt;No in Series: &lt;/b&gt;33&lt;br/&gt;&lt;b&gt;File: &lt;/b&gt;golden_0033.fb2&lt;br/&gt;&lt;b&gt;File size: &lt;/b&gt;12&lt;br/&gt;&lt;b&gt;Changes date: &lt;/b&gt;2020-01-06&lt;br/&gt;&lt;p class='book'&gt;Annotation 33&lt;/p&gt;</content>
+</entry><entry>
+<id>b:41</id>
+<title>Golden 0034</title>
+<link href="http://testserver/opds/download/41/0/" rel="alternate"/>
+<link href="/opds/download/41/0/" rel="http://opds-spec.org/acquisition/open-access" type="application/fb2+xml"/>
+<link href="/opds/download/41/1/" rel="http://opds-spec.org/acquisition/open-access" type="application/fb2+zip"/>
+<link href="/opds/cover/41/" rel="http://opds-spec.org/image" type="image/jpeg"/>
+<link href="/opds/thumb/41/" rel="http://opds-spec.org/thumbnail" type="image/jpeg"/>
+<content type="text/html">&lt;b&gt; Book name: &lt;/b&gt;Golden 0034&lt;br/&gt;&lt;b&gt;Authors: &lt;/b&gt;Author A0034, Author B0034&lt;br/&gt;&lt;b&gt;Genres: &lt;/b&gt;Science fiction&lt;br/&gt;&lt;b&gt;Series: &lt;/b&gt;Saga&lt;br/&gt;&lt;b&gt;No in Series: &lt;/b&gt;34&lt;br/&gt;&lt;b&gt;File: &lt;/b&gt;golden_0034.fb2&lt;br/&gt;&lt;b&gt;File size: &lt;/b&gt;12&lt;br/&gt;&lt;b&gt;Changes date: &lt;/b&gt;2020-01-07&lt;br/&gt;&lt;p class='book'&gt;Annotation 34&lt;/p&gt;</content>
+</entry><entry>
+<id>b:42</id>
+<title>Golden 0034</title>
+<link href="http://testserver/opds/download/42/0/" rel="alternate"/>
+<link href="/opds/download/42/0/" rel="http://opds-spec.org/acquisition/open-access" type="application/fb2+xml"/>
+<link href="/opds/download/42/1/" rel="http://opds-spec.org/acquisition/open-access" type="application/fb2+zip"/>
+<link href="/opds/cover/42/" rel="http://opds-spec.org/image" type="image/jpeg"/>
+<link href="/opds/thumb/42/" rel="http://opds-spec.org/thumbnail" type="image/jpeg"/>
+<content type="text/html">&lt;b&gt; Book name: &lt;/b&gt;Golden 0034&lt;br/&gt;&lt;b&gt;Authors: &lt;/b&gt;Author A0034, Author B0034&lt;br/&gt;&lt;b&gt;Genres: &lt;/b&gt;Science fiction&lt;br/&gt;&lt;b&gt;Series: &lt;/b&gt;Saga&lt;br/&gt;&lt;b&gt;No in Series: &lt;/b&gt;35&lt;br/&gt;&lt;b&gt;File: &lt;/b&gt;golden_0035.fb2&lt;br/&gt;&lt;b&gt;File size: &lt;/b&gt;12&lt;br/&gt;&lt;b&gt;Changes date: &lt;/b&gt;2020-01-08&lt;br/&gt;&lt;p class='book'&gt;Annotation 35&lt;/p&gt;</content>
+</entry><entry>
+<id>b:43</id>
+<title>Golden 0036</title>
+<link href="http://testserver/opds/download/43/0/" rel="alternate"/>
+<link href="/opds/download/43/0/" rel="http://opds-spec.org/acquisition/open-access" type="application/fb2+xml"/>
+<link href="/opds/download/43/1/" rel="http://opds-spec.org/acquisition/open-access" type="application/fb2+zip"/>
+<link href="/opds/cover/43/" rel="http://opds-spec.org/image" type="image/jpeg"/>
+<link href="/opds/thumb/43/" rel="http://opds-spec.org/thumbnail" type="image/jpeg"/>
+<content type="text/html">&lt;b&gt; Book name: &lt;/b&gt;Golden 0036&lt;br/&gt;&lt;b&gt;Authors: &lt;/b&gt;Author A0036, Author B0036&lt;br/&gt;&lt;b&gt;Genres: &lt;/b&gt;Science fiction&lt;br/&gt;&lt;b&gt;Series: &lt;/b&gt;Saga&lt;br/&gt;&lt;b&gt;No in Series: &lt;/b&gt;36&lt;br/&gt;&lt;b&gt;File: &lt;/b&gt;golden_0036.fb2&lt;br/&gt;&lt;b&gt;File size: &lt;/b&gt;12&lt;br/&gt;&lt;b&gt;Changes date: &lt;/b&gt;2020-01-09&lt;br/&gt;&lt;p class='book'&gt;Annotation 36&lt;/p&gt;</content>
+</entry><entry>
+<id>b:44</id>
+<title>Golden 0037</title>
+<link href="http://testserver/opds/download/44/0/" rel="alternate"/>
+<link href="/opds/download/44/0/" rel="http://opds-spec.org/acquisition/open-access" type="application/fb2+xml"/>
+<link href="/opds/download/44/1/" rel="http://opds-spec.org/acquisition/open-access" type="application/fb2+zip"/>
+<link href="/opds/cover/44/" rel="http://opds-spec.org/image" type="image/jpeg"/>
+<link href="/opds/thumb/44/" rel="http://opds-spec.org/thumbnail" type="image/jpeg"/>
+<content type="text/html">&lt;b&gt; Book name: &lt;/b&gt;Golden 0037&lt;br/&gt;&lt;b&gt;Authors: &lt;/b&gt;Author A0037, Author B0037&lt;br/&gt;&lt;b&gt;Genres: &lt;/b&gt;Science fiction&lt;br/&gt;&lt;b&gt;Series: &lt;/b&gt;Saga&lt;br/&gt;&lt;b&gt;No in Series: &lt;/b&gt;37&lt;br/&gt;&lt;b&gt;File: &lt;/b&gt;golden_0037.fb2&lt;br/&gt;&lt;b&gt;File size: &lt;/b&gt;12&lt;br/&gt;&lt;b&gt;Changes date: &lt;/b&gt;2020-01-10&lt;br/&gt;&lt;p class='book'&gt;Annotation 37&lt;/p&gt;</content>
+</entry><entry>
+<id>b:45</id>
+<title>Golden 0038</title>
+<link href="http://testserver/opds/download/45/0/" rel="alternate"/>
+<link href="/opds/download/45/0/" rel="http://opds-spec.org/acquisition/open-access" type="application/fb2+xml"/>
+<link href="/opds/download/45/1/" rel="http://opds-spec.org/acquisition/open-access" type="application/fb2+zip"/>
+<link href="/opds/cover/45/" rel="http://opds-spec.org/image" type="image/jpeg"/>
+<link href="/opds/thumb/45/" rel="http://opds-spec.org/thumbnail" type="image/jpeg"/>
+<content type="text/html">&lt;b&gt; Book name: &lt;/b&gt;Golden 0038&lt;br/&gt;&lt;b&gt;Authors: &lt;/b&gt;Author A0038, Author B0038&lt;br/&gt;&lt;b&gt;Genres: &lt;/b&gt;Science fiction&lt;br/&gt;&lt;b&gt;Series: &lt;/b&gt;Saga&lt;br/&gt;&lt;b&gt;No in Series: &lt;/b&gt;38&lt;br/&gt;&lt;b&gt;File: &lt;/b&gt;golden_0038.fb2&lt;br/&gt;&lt;b&gt;File size: &lt;/b&gt;12&lt;br/&gt;&lt;b&gt;Changes date: &lt;/b&gt;2020-01-11&lt;br/&gt;&lt;p class='book'&gt;Annotation 38&lt;/p&gt;</content>
+</entry><entry>
+<id>b:46</id>
+<title>Golden 0039</title>
+<link href="http://testserver/opds/download/46/0/" rel="alternate"/>
+<link href="/opds/download/46/0/" rel="http://opds-spec.org/acquisition/open-access" type="application/fb2+xml"/>
+<link href="/opds/download/46/1/" rel="http://opds-spec.org/acquisition/open-access" type="application/fb2+zip"/>
+<link href="/opds/cover/46/" rel="http://opds-spec.org/image" type="image/jpeg"/>
+<link href="/opds/thumb/46/" rel="http://opds-spec.org/thumbnail" type="image/jpeg"/>
+<content type="text/html">&lt;b&gt; Book name: &lt;/b&gt;Golden 0039&lt;br/&gt;&lt;b&gt;Authors: &lt;/b&gt;Author A0039, Author B0039&lt;br/&gt;&lt;b&gt;Genres: &lt;/b&gt;Science fiction&lt;br/&gt;&lt;b&gt;Series: &lt;/b&gt;Saga&lt;br/&gt;&lt;b&gt;No in Series: &lt;/b&gt;39&lt;br/&gt;&lt;b&gt;File: &lt;/b&gt;golden_0039.fb2&lt;br/&gt;&lt;b&gt;File size: &lt;/b&gt;12&lt;br/&gt;&lt;b&gt;Changes date: &lt;/b&gt;2020-01-12&lt;br/&gt;&lt;p class='book'&gt;Annotation 39&lt;/p&gt;</content>
+</entry><entry>
+<id>b:47</id>
+<title>Golden 0040</title>
+<link href="http://testserver/opds/download/47/0/" rel="alternate"/>
+<link href="/opds/download/47/0/" rel="http://opds-spec.org/acquisition/open-access" type="application/fb2+xml"/>
+<link href="/opds/download/47/1/" rel="http://opds-spec.org/acquisition/open-access" type="application/fb2+zip"/>
+<link href="/opds/cover/47/" rel="http://opds-spec.org/image" type="image/jpeg"/>
+<link href="/opds/thumb/47/" rel="http://opds-spec.org/thumbnail" type="image/jpeg"/>
+<content type="text/html">&lt;b&gt; Book name: &lt;/b&gt;Golden 0040&lt;br/&gt;&lt;b&gt;Authors: &lt;/b&gt;Author A0040, Author B0040&lt;br/&gt;&lt;b&gt;Genres: &lt;/b&gt;Science fiction&lt;br/&gt;&lt;b&gt;Series: &lt;/b&gt;Saga&lt;br/&gt;&lt;b&gt;No in Series: &lt;/b&gt;40&lt;br/&gt;&lt;b&gt;File: &lt;/b&gt;golden_0040.fb2&lt;br/&gt;&lt;b&gt;File size: &lt;/b&gt;12&lt;br/&gt;&lt;b&gt;Changes date: &lt;/b&gt;2020-01-13&lt;br/&gt;&lt;p class='book'&gt;Annotation 40&lt;/p&gt;</content>
+</entry><entry>
+<id>b:48</id>
+<title>Golden 0041</title>
+<link href="http://testserver/opds/download/48/0/" rel="alternate"/>
+<link href="/opds/download/48/0/" rel="http://opds-spec.org/acquisition/open-access" type="application/fb2+xml"/>
+<link href="/opds/download/48/1/" rel="http://opds-spec.org/acquisition/open-access" type="application/fb2+zip"/>
+<link href="/opds/cover/48/" rel="http://opds-spec.org/image" type="image/jpeg"/>
+<link href="/opds/thumb/48/" rel="http://opds-spec.org/thumbnail" type="image/jpeg"/>
+<content type="text/html">&lt;b&gt; Book name: &lt;/b&gt;Golden 0041&lt;br/&gt;&lt;b&gt;Authors: &lt;/b&gt;Author A0041, Author B0041&lt;br/&gt;&lt;b&gt;Genres: &lt;/b&gt;Science fiction&lt;br/&gt;&lt;b&gt;Series: &lt;/b&gt;Saga&lt;br/&gt;&lt;b&gt;No in Series: &lt;/b&gt;41&lt;br/&gt;&lt;b&gt;File: &lt;/b&gt;golden_0041.fb2&lt;br/&gt;&lt;b&gt;File size: &lt;/b&gt;12&lt;br/&gt;&lt;b&gt;Changes date: &lt;/b&gt;2020-01-14&lt;br/&gt;&lt;p class='book'&gt;Annotation 41&lt;/p&gt;</content>
+</entry><entry>
+<id>b:49</id>
+<title>Golden 0041</title>
+<link href="http://testserver/opds/download/49/0/" rel="alternate"/>
+<link href="/opds/download/49/0/" rel="http://opds-spec.org/acquisition/open-access" type="application/fb2+xml"/>
+<link href="/opds/download/49/1/" rel="http://opds-spec.org/acquisition/open-access" type="application/fb2+zip"/>
+<link href="/opds/cover/49/" rel="http://opds-spec.org/image" type="image/jpeg"/>
+<link href="/opds/thumb/49/" rel="http://opds-spec.org/thumbnail" type="image/jpeg"/>
+<content type="text/html">&lt;b&gt; Book name: &lt;/b&gt;Golden 0041&lt;br/&gt;&lt;b&gt;Authors: &lt;/b&gt;Author A0041, Author B0041&lt;br/&gt;&lt;b&gt;Genres: &lt;/b&gt;Science fiction&lt;br/&gt;&lt;b&gt;Series: &lt;/b&gt;Saga&lt;br/&gt;&lt;b&gt;No in Series: &lt;/b&gt;42&lt;br/&gt;&lt;b&gt;File: &lt;/b&gt;golden_0042.fb2&lt;br/&gt;&lt;b&gt;File size: &lt;/b&gt;12&lt;br/&gt;&lt;b&gt;Changes date: &lt;/b&gt;2020-01-15&lt;br/&gt;&lt;p class='book'&gt;Annotation 42&lt;/p&gt;</content>
+</entry><entry>
+<id>b:50</id>
+<title>Golden 0043</title>
+<link href="http://testserver/opds/download/50/0/" rel="alternate"/>
+<link href="/opds/download/50/0/" rel="http://opds-spec.org/acquisition/open-access" type="application/fb2+xml"/>
+<link href="/opds/download/50/1/" rel="http://opds-spec.org/acquisition/open-access" type="application/fb2+zip"/>
+<link href="/opds/cover/50/" rel="http://opds-spec.org/image" type="image/jpeg"/>
+<link href="/opds/thumb/50/" rel="http://opds-spec.org/thumbnail" type="image/jpeg"/>
+<content type="text/html">&lt;b&gt; Book name: &lt;/b&gt;Golden 0043&lt;br/&gt;&lt;b&gt;Authors: &lt;/b&gt;Author A0043, Author B0043&lt;br/&gt;&lt;b&gt;Genres: &lt;/b&gt;Science fiction&lt;br/&gt;&lt;b&gt;Series: &lt;/b&gt;Saga&lt;br/&gt;&lt;b&gt;No in Series: &lt;/b&gt;43&lt;br/&gt;&lt;b&gt;File: &lt;/b&gt;golden_0043.fb2&lt;br/&gt;&lt;b&gt;File size: &lt;/b&gt;12&lt;br/&gt;&lt;b&gt;Changes date: &lt;/b&gt;2020-01-16&lt;br/&gt;&lt;p class='book'&gt;Annotation 43&lt;/p&gt;</content>
+</entry><entry>
+<id>b:51</id>
+<title>Golden 0044</title>
+<link href="http://testserver/opds/download/51/0/" rel="alternate"/>
+<link href="/opds/download/51/0/" rel="http://opds-spec.org/acquisition/open-access" type="application/fb2+xml"/>
+<link href="/opds/download/51/1/" rel="http://opds-spec.org/acquisition/open-access" type="application/fb2+zip"/>
+<link href="/opds/cover/51/" rel="http://opds-spec.org/image" type="image/jpeg"/>
+<link href="/opds/thumb/51/" rel="http://opds-spec.org/thumbnail" type="image/jpeg"/>
+<content type="text/html">&lt;b&gt; Book name: &lt;/b&gt;Golden 0044&lt;br/&gt;&lt;b&gt;Authors: &lt;/b&gt;Author A0044, Author B0044&lt;br/&gt;&lt;b&gt;Genres: &lt;/b&gt;Science fiction&lt;br/&gt;&lt;b&gt;Series: &lt;/b&gt;Saga&lt;br/&gt;&lt;b&gt;No in Series: &lt;/b&gt;44&lt;br/&gt;&lt;b&gt;File: &lt;/b&gt;golden_0044.fb2&lt;br/&gt;&lt;b&gt;File size: &lt;/b&gt;12&lt;br/&gt;&lt;b&gt;Changes date: &lt;/b&gt;2020-01-17&lt;br/&gt;&lt;p class='book'&gt;Annotation 44&lt;/p&gt;</content>
+</entry><entry>
+<id>b:52</id>
+<title>Golden 0045</title>
+<link href="http://testserver/opds/download/52/0/" rel="alternate"/>
+<link href="/opds/download/52/0/" rel="http://opds-spec.org/acquisition/open-access" type="application/fb2+xml"/>
+<link href="/opds/download/52/1/" rel="http://opds-spec.org/acquisition/open-access" type="application/fb2+zip"/>
+<link href="/opds/cover/52/" rel="http://opds-spec.org/image" type="image/jpeg"/>
+<link href="/opds/thumb/52/" rel="http://opds-spec.org/thumbnail" type="image/jpeg"/>
+<content type="text/html">&lt;b&gt; Book name: &lt;/b&gt;Golden 0045&lt;br/&gt;&lt;b&gt;Authors: &lt;/b&gt;Author A0045, Author B0045&lt;br/&gt;&lt;b&gt;Genres: &lt;/b&gt;Science fiction&lt;br/&gt;&lt;b&gt;Series: &lt;/b&gt;Saga&lt;br/&gt;&lt;b&gt;No in Series: &lt;/b&gt;45&lt;br/&gt;&lt;b&gt;File: &lt;/b&gt;golden_0045.fb2&lt;br/&gt;&lt;b&gt;File size: &lt;/b&gt;12&lt;br/&gt;&lt;b&gt;Changes date: &lt;/b&gt;2020-01-18&lt;br/&gt;&lt;p class='book'&gt;Annotation 45&lt;/p&gt;</content>
+</entry><entry>
+<id>b:53</id>
+<title>Golden 0046</title>
+<link href="http://testserver/opds/download/53/0/" rel="alternate"/>
+<link href="/opds/download/53/0/" rel="http://opds-spec.org/acquisition/open-access" type="application/fb2+xml"/>
+<link href="/opds/download/53/1/" rel="http://opds-spec.org/acquisition/open-access" type="application/fb2+zip"/>
+<link href="/opds/cover/53/" rel="http://opds-spec.org/image" type="image/jpeg"/>
+<link href="/opds/thumb/53/" rel="http://opds-spec.org/thumbnail" type="image/jpeg"/>
+<content type="text/html">&lt;b&gt; Book name: &lt;/b&gt;Golden 0046&lt;br/&gt;&lt;b&gt;Authors: &lt;/b&gt;Author A0046, Author B0046&lt;br/&gt;&lt;b&gt;Genres: &lt;/b&gt;Science fiction&lt;br/&gt;&lt;b&gt;Series: &lt;/b&gt;Saga&lt;br/&gt;&lt;b&gt;No in Series: &lt;/b&gt;46&lt;br/&gt;&lt;b&gt;File: &lt;/b&gt;golden_0046.fb2&lt;br/&gt;&lt;b&gt;File size: &lt;/b&gt;12&lt;br/&gt;&lt;b&gt;Changes date: &lt;/b&gt;2020-01-19&lt;br/&gt;&lt;p class='book'&gt;Annotation 46&lt;/p&gt;</content>
+</entry><entry>
+<id>b:54</id>
+<title>Golden 0047</title>
+<link href="http://testserver/opds/download/54/0/" rel="alternate"/>
+<link href="/opds/download/54/0/" rel="http://opds-spec.org/acquisition/open-access" type="application/fb2+xml"/>
+<link href="/opds/download/54/1/" rel="http://opds-spec.org/acquisition/open-access" type="application/fb2+zip"/>
+<link href="/opds/cover/54/" rel="http://opds-spec.org/image" type="image/jpeg"/>
+<link href="/opds/thumb/54/" rel="http://opds-spec.org/thumbnail" type="image/jpeg"/>
+<content type="text/html">&lt;b&gt; Book name: &lt;/b&gt;Golden 0047&lt;br/&gt;&lt;b&gt;Authors: &lt;/b&gt;Author A0047, Author B0047&lt;br/&gt;&lt;b&gt;Genres: &lt;/b&gt;Science fiction&lt;br/&gt;&lt;b&gt;Series: &lt;/b&gt;Saga&lt;br/&gt;&lt;b&gt;No in Series: &lt;/b&gt;47&lt;br/&gt;&lt;b&gt;File: &lt;/b&gt;golden_0047.fb2&lt;br/&gt;&lt;b&gt;File size: &lt;/b&gt;12&lt;br/&gt;&lt;b&gt;Changes date: &lt;/b&gt;2020-01-20&lt;br/&gt;&lt;p class='book'&gt;Annotation 47&lt;/p&gt;</content>
+</entry><entry>
+<id>b:55</id>
+<title>Golden 0048</title>
+<link href="http://testserver/opds/download/55/0/" rel="alternate"/>
+<link href="/opds/download/55/0/" rel="http://opds-spec.org/acquisition/open-access" type="application/fb2+xml"/>
+<link href="/opds/download/55/1/" rel="http://opds-spec.org/acquisition/open-access" type="application/fb2+zip"/>
+<link href="/opds/cover/55/" rel="http://opds-spec.org/image" type="image/jpeg"/>
+<link href="/opds/thumb/55/" rel="http://opds-spec.org/thumbnail" type="image/jpeg"/>
+<content type="text/html">&lt;b&gt; Book name: &lt;/b&gt;Golden 0048&lt;br/&gt;&lt;b&gt;Authors: &lt;/b&gt;Author A0048, Author B0048&lt;br/&gt;&lt;b&gt;Genres: &lt;/b&gt;Science fiction&lt;br/&gt;&lt;b&gt;Series: &lt;/b&gt;Saga&lt;br/&gt;&lt;b&gt;No in Series: &lt;/b&gt;48&lt;br/&gt;&lt;b&gt;File: &lt;/b&gt;golden_0048.fb2&lt;br/&gt;&lt;b&gt;File size: &lt;/b&gt;12&lt;br/&gt;&lt;b&gt;Changes date: &lt;/b&gt;2020-01-21&lt;br/&gt;&lt;p class='book'&gt;Annotation 48&lt;/p&gt;</content>
+</entry><entry>
+<id>b:56</id>
+<title>Golden 0048</title>
+<link href="http://testserver/opds/download/56/0/" rel="alternate"/>
+<link href="/opds/download/56/0/" rel="http://opds-spec.org/acquisition/open-access" type="application/fb2+xml"/>
+<link href="/opds/download/56/1/" rel="http://opds-spec.org/acquisition/open-access" type="application/fb2+zip"/>
+<link href="/opds/cover/56/" rel="http://opds-spec.org/image" type="image/jpeg"/>
+<link href="/opds/thumb/56/" rel="http://opds-spec.org/thumbnail" type="image/jpeg"/>
+<content type="text/html">&lt;b&gt; Book name: &lt;/b&gt;Golden 0048&lt;br/&gt;&lt;b&gt;Authors: &lt;/b&gt;Author A0048, Author B0048&lt;br/&gt;&lt;b&gt;Genres: &lt;/b&gt;Science fiction&lt;br/&gt;&lt;b&gt;Series: &lt;/b&gt;Saga&lt;br/&gt;&lt;b&gt;No in Series: &lt;/b&gt;49&lt;br/&gt;&lt;b&gt;File: &lt;/b&gt;golden_0049.fb2&lt;br/&gt;&lt;b&gt;File size: &lt;/b&gt;12&lt;br/&gt;&lt;b&gt;Changes date: &lt;/b&gt;2020-01-22&lt;br/&gt;&lt;p class='book'&gt;Annotation 49&lt;/p&gt;</content>
+</entry><entry>
+<id>b:57</id>
+<title>Golden 0050</title>
+<link href="http://testserver/opds/download/57/0/" rel="alternate"/>
+<link href="/opds/download/57/0/" rel="http://opds-spec.org/acquisition/open-access" type="application/fb2+xml"/>
+<link href="/opds/download/57/1/" rel="http://opds-spec.org/acquisition/open-access" type="application/fb2+zip"/>
+<link href="/opds/cover/57/" rel="http://opds-spec.org/image" type="image/jpeg"/>
+<link href="/opds/thumb/57/" rel="http://opds-spec.org/thumbnail" type="image/jpeg"/>
+<content type="text/html">&lt;b&gt; Book name: &lt;/b&gt;Golden 0050&lt;br/&gt;&lt;b&gt;Authors: &lt;/b&gt;Author A0050, Author B0050&lt;br/&gt;&lt;b&gt;Genres: &lt;/b&gt;Science fiction&lt;br/&gt;&lt;b&gt;Series: &lt;/b&gt;Saga&lt;br/&gt;&lt;b&gt;No in Series: &lt;/b&gt;50&lt;br/&gt;&lt;b&gt;File: &lt;/b&gt;golden_0050.fb2&lt;br/&gt;&lt;b&gt;File size: &lt;/b&gt;12&lt;br/&gt;&lt;b&gt;Changes date: &lt;/b&gt;2020-01-23&lt;br/&gt;&lt;p class='book'&gt;Annotation 50&lt;/p&gt;</content>
+</entry><entry>
+<id>b:58</id>
+<title>Golden 0051</title>
+<link href="http://testserver/opds/download/58/0/" rel="alternate"/>
+<link href="/opds/download/58/0/" rel="http://opds-spec.org/acquisition/open-access" type="application/fb2+xml"/>
+<link href="/opds/download/58/1/" rel="http://opds-spec.org/acquisition/open-access" type="application/fb2+zip"/>
+<link href="/opds/cover/58/" rel="http://opds-spec.org/image" type="image/jpeg"/>
+<link href="/opds/thumb/58/" rel="http://opds-spec.org/thumbnail" type="image/jpeg"/>
+<content type="text/html">&lt;b&gt; Book name: &lt;/b&gt;Golden 0051&lt;br/&gt;&lt;b&gt;Authors: &lt;/b&gt;Author A0051, Author B0051&lt;br/&gt;&lt;b&gt;Genres: &lt;/b&gt;Science fiction&lt;br/&gt;&lt;b&gt;Series: &lt;/b&gt;Saga&lt;br/&gt;&lt;b&gt;No in Series: &lt;/b&gt;51&lt;br/&gt;&lt;b&gt;File: &lt;/b&gt;golden_0051.fb2&lt;br/&gt;&lt;b&gt;File size: &lt;/b&gt;12&lt;br/&gt;&lt;b&gt;Changes date: &lt;/b&gt;2020-01-24&lt;br/&gt;&lt;p class='book'&gt;Annotation 51&lt;/p&gt;</content>
+</entry><entry>
+<id>b:59</id>
+<title>Golden 0052</title>
+<link href="http://testserver/opds/download/59/0/" rel="alternate"/>
+<link href="/opds/download/59/0/" rel="http://opds-spec.org/acquisition/open-access" type="application/fb2+xml"/>
+<link href="/opds/download/59/1/" rel="http://opds-spec.org/acquisition/open-access" type="application/fb2+zip"/>
+<link href="/opds/cover/59/" rel="http://opds-spec.org/image" type="image/jpeg"/>
+<link href="/opds/thumb/59/" rel="http://opds-spec.org/thumbnail" type="image/jpeg"/>
+<content type="text/html">&lt;b&gt; Book name: &lt;/b&gt;Golden 0052&lt;br/&gt;&lt;b&gt;Authors: &lt;/b&gt;Author A0052, Author B0052&lt;br/&gt;&lt;b&gt;Genres: &lt;/b&gt;Science fiction&lt;br/&gt;&lt;b&gt;Series: &lt;/b&gt;Saga&lt;br/&gt;&lt;b&gt;No in Series: &lt;/b&gt;52&lt;br/&gt;&lt;b&gt;File: &lt;/b&gt;golden_0052.fb2&lt;br/&gt;&lt;b&gt;File size: &lt;/b&gt;12&lt;br/&gt;&lt;b&gt;Changes date: &lt;/b&gt;2020-01-25&lt;br/&gt;&lt;p class='book'&gt;Annotation 52&lt;/p&gt;</content>
+</entry><entry>
+<id>b:60</id>
+<title>Golden 0053</title>
+<link href="http://testserver/opds/download/60/0/" rel="alternate"/>
+<link href="/opds/download/60/0/" rel="http://opds-spec.org/acquisition/open-access" type="application/fb2+xml"/>
+<link href="/opds/download/60/1/" rel="http://opds-spec.org/acquisition/open-access" type="application/fb2+zip"/>
+<link href="/opds/cover/60/" rel="http://opds-spec.org/image" type="image/jpeg"/>
+<link href="/opds/thumb/60/" rel="http://opds-spec.org/thumbnail" type="image/jpeg"/>
+<content type="text/html">&lt;b&gt; Book name: &lt;/b&gt;Golden 0053&lt;br/&gt;&lt;b&gt;Authors: &lt;/b&gt;Author A0053, Author B0053&lt;br/&gt;&lt;b&gt;Genres: &lt;/b&gt;Science fiction&lt;br/&gt;&lt;b&gt;Series: &lt;/b&gt;Saga&lt;br/&gt;&lt;b&gt;No in Series: &lt;/b&gt;53&lt;br/&gt;&lt;b&gt;File: &lt;/b&gt;golden_0053.fb2&lt;br/&gt;&lt;b&gt;File size: &lt;/b&gt;12&lt;br/&gt;&lt;b&gt;Changes date: &lt;/b&gt;2020-01-26&lt;br/&gt;&lt;p class='book'&gt;Annotation 53&lt;/p&gt;</content>
+</entry><entry>
+<id>b:61</id>
+<title>Golden 0054</title>
+<link href="http://testserver/opds/download/61/0/" rel="alternate"/>
+<link href="/opds/download/61/0/" rel="http://opds-spec.org/acquisition/open-access" type="application/fb2+xml"/>
+<link href="/opds/download/61/1/" rel="http://opds-spec.org/acquisition/open-access" type="application/fb2+zip"/>
+<link href="/opds/cover/61/" rel="http://opds-spec.org/image" type="image/jpeg"/>
+<link href="/opds/thumb/61/" rel="http://opds-spec.org/thumbnail" type="image/jpeg"/>
+<content type="text/html">&lt;b&gt; Book name: &lt;/b&gt;Golden 0054&lt;br/&gt;&lt;b&gt;Authors: &lt;/b&gt;Author A0054, Author B0054&lt;br/&gt;&lt;b&gt;Genres: &lt;/b&gt;Science fiction&lt;br/&gt;&lt;b&gt;Series: &lt;/b&gt;Saga&lt;br/&gt;&lt;b&gt;No in Series: &lt;/b&gt;54&lt;br/&gt;&lt;b&gt;File: &lt;/b&gt;golden_0054.fb2&lt;br/&gt;&lt;b&gt;File size: &lt;/b&gt;12&lt;br/&gt;&lt;b&gt;Changes date: &lt;/b&gt;2020-01-27&lt;br/&gt;&lt;p class='book'&gt;Annotation 54&lt;/p&gt;</content>
+</entry><entry>
+<id>b:62</id>
+<title>Golden 0055</title>
+<link href="http://testserver/opds/download/62/0/" rel="alternate"/>
+<link href="/opds/download/62/0/" rel="http://opds-spec.org/acquisition/open-access" type="application/fb2+xml"/>
+<link href="/opds/download/62/1/" rel="http://opds-spec.org/acquisition/open-access" type="application/fb2+zip"/>
+<link href="/opds/cover/62/" rel="http://opds-spec.org/image" type="image/jpeg"/>
+<link href="/opds/thumb/62/" rel="http://opds-spec.org/thumbnail" type="image/jpeg"/>
+<content type="text/html">&lt;b&gt; Book name: &lt;/b&gt;Golden 0055&lt;br/&gt;&lt;b&gt;Authors: &lt;/b&gt;Author A0055, Author B0055&lt;br/&gt;&lt;b&gt;Genres: &lt;/b&gt;Science fiction&lt;br/&gt;&lt;b&gt;Series: &lt;/b&gt;Saga&lt;br/&gt;&lt;b&gt;No in Series: &lt;/b&gt;55&lt;br/&gt;&lt;b&gt;File: &lt;/b&gt;golden_0055.fb2&lt;br/&gt;&lt;b&gt;File size: &lt;/b&gt;12&lt;br/&gt;&lt;b&gt;Changes date: &lt;/b&gt;2020-01-28&lt;br/&gt;&lt;p class='book'&gt;Annotation 55&lt;/p&gt;</content>
+</entry><entry>
+<id>b:63</id>
+<title>Golden 0055</title>
+<link href="http://testserver/opds/download/63/0/" rel="alternate"/>
+<link href="/opds/download/63/0/" rel="http://opds-spec.org/acquisition/open-access" type="application/fb2+xml"/>
+<link href="/opds/download/63/1/" rel="http://opds-spec.org/acquisition/open-access" type="application/fb2+zip"/>
+<link href="/opds/cover/63/" rel="http://opds-spec.org/image" type="image/jpeg"/>
+<link href="/opds/thumb/63/" rel="http://opds-spec.org/thumbnail" type="image/jpeg"/>
+<content type="text/html">&lt;b&gt; Book name: &lt;/b&gt;Golden 0055&lt;br/&gt;&lt;b&gt;Authors: &lt;/b&gt;Author A0055, Author B0055&lt;br/&gt;&lt;b&gt;Genres: &lt;/b&gt;Science fiction&lt;br/&gt;&lt;b&gt;Series: &lt;/b&gt;Saga&lt;br/&gt;&lt;b&gt;No in Series: &lt;/b&gt;56&lt;br/&gt;&lt;b&gt;File: &lt;/b&gt;golden_0056.fb2&lt;br/&gt;&lt;b&gt;File size: &lt;/b&gt;12&lt;br/&gt;&lt;b&gt;Changes date: &lt;/b&gt;2020-01-01&lt;br/&gt;&lt;p class='book'&gt;Annotation 56&lt;/p&gt;</content>
+</entry><entry>
+<id>b:64</id>
+<title>Golden 0057</title>
+<link href="http://testserver/opds/download/64/0/" rel="alternate"/>
+<link href="/opds/download/64/0/" rel="http://opds-spec.org/acquisition/open-access" type="application/fb2+xml"/>
+<link href="/opds/download/64/1/" rel="http://opds-spec.org/acquisition/open-access" type="application/fb2+zip"/>
+<link href="/opds/cover/64/" rel="http://opds-spec.org/image" type="image/jpeg"/>
+<link href="/opds/thumb/64/" rel="http://opds-spec.org/thumbnail" type="image/jpeg"/>
+<content type="text/html">&lt;b&gt; Book name: &lt;/b&gt;Golden 0057&lt;br/&gt;&lt;b&gt;Authors: &lt;/b&gt;Author A0057, Author B0057&lt;br/&gt;&lt;b&gt;Genres: &lt;/b&gt;Science fiction&lt;br/&gt;&lt;b&gt;Series: &lt;/b&gt;Saga&lt;br/&gt;&lt;b&gt;No in Series: &lt;/b&gt;57&lt;br/&gt;&lt;b&gt;File: &lt;/b&gt;golden_0057.fb2&lt;br/&gt;&lt;b&gt;File size: &lt;/b&gt;12&lt;br/&gt;&lt;b&gt;Changes date: &lt;/b&gt;2020-01-02&lt;br/&gt;&lt;p class='book'&gt;Annotation 57&lt;/p&gt;</content>
+</entry><entry>
+<id>b:65</id>
+<title>Golden 0058</title>
+<link href="http://testserver/opds/download/65/0/" rel="alternate"/>
+<link href="/opds/download/65/0/" rel="http://opds-spec.org/acquisition/open-access" type="application/fb2+xml"/>
+<link href="/opds/download/65/1/" rel="http://opds-spec.org/acquisition/open-access" type="application/fb2+zip"/>
+<link href="/opds/cover/65/" rel="http://opds-spec.org/image" type="image/jpeg"/>
+<link href="/opds/thumb/65/" rel="http://opds-spec.org/thumbnail" type="image/jpeg"/>
+<content type="text/html">&lt;b&gt; Book name: &lt;/b&gt;Golden 0058&lt;br/&gt;&lt;b&gt;Authors: &lt;/b&gt;Author A0058, Author B0058&lt;br/&gt;&lt;b&gt;Genres: &lt;/b&gt;Science fiction&lt;br/&gt;&lt;b&gt;Series: &lt;/b&gt;Saga&lt;br/&gt;&lt;b&gt;No in Series: &lt;/b&gt;58&lt;br/&gt;&lt;b&gt;File: &lt;/b&gt;golden_0058.fb2&lt;br/&gt;&lt;b&gt;File size: &lt;/b&gt;12&lt;br/&gt;&lt;b&gt;Changes date: &lt;/b&gt;2020-01-03&lt;br/&gt;&lt;p class='book'&gt;Annotation 58&lt;/p&gt;</content>
+</entry><entry>
+<id>b:66</id>
+<title>Golden 0059</title>
+<link href="http://testserver/opds/download/66/0/" rel="alternate"/>
+<link href="/opds/download/66/0/" rel="http://opds-spec.org/acquisition/open-access" type="application/fb2+xml"/>
+<link href="/opds/download/66/1/" rel="http://opds-spec.org/acquisition/open-access" type="application/fb2+zip"/>
+<link href="/opds/cover/66/" rel="http://opds-spec.org/image" type="image/jpeg"/>
+<link href="/opds/thumb/66/" rel="http://opds-spec.org/thumbnail" type="image/jpeg"/>
+<content type="text/html">&lt;b&gt; Book name: &lt;/b&gt;Golden 0059&lt;br/&gt;&lt;b&gt;Authors: &lt;/b&gt;Author A0059, Author B0059&lt;br/&gt;&lt;b&gt;Genres: &lt;/b&gt;Science fiction&lt;br/&gt;&lt;b&gt;Series: &lt;/b&gt;Saga&lt;br/&gt;&lt;b&gt;No in Series: &lt;/b&gt;59&lt;br/&gt;&lt;b&gt;File: &lt;/b&gt;golden_0059.fb2&lt;br/&gt;&lt;b&gt;File size: &lt;/b&gt;12&lt;br/&gt;&lt;b&gt;Changes date: &lt;/b&gt;2020-01-04&lt;br/&gt;&lt;p class='book'&gt;Annotation 59&lt;/p&gt;</content>
+</entry></feed>
