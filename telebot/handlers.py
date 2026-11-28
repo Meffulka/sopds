@@ -19,7 +19,7 @@ from telegram.ext import (Application, CallbackQueryHandler, CommandHandler, Con
                           MessageHandler, filters)
 
 from telebot import rendering, services
-from telebot.rendering import PageRef
+from telebot.rendering import FileRef, PageRef
 
 logger = logging.getLogger("sopds.telebot")
 
@@ -121,6 +121,61 @@ async def book_card(update: Update, context: ContextTypes.DEFAULT_TYPE):
     await message.reply_text(text, parse_mode=ParseMode.HTML, reply_markup=markup)
 
 
+async def _send_document(context, chat_id, document, filename=None):
+    return await context.bot.send_document(chat_id=chat_id, document=document, filename=filename)
+
+
+@localized
+async def deliver(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    from opds_catalog.services import book_files
+
+    callback = update.callback_query
+    ref: FileRef = callback.data
+    chat_id = update.effective_chat.id
+    await callback.answer()
+    if not context.bot_data["throttle"].allow(chat_id):
+        await callback.message.reply_text(_("Too many files requested, please try again later."))
+        return
+    logger.info("file chat=%s book=%s variant=%s", chat_id, ref.book_id, ref.variant)
+
+    file_id = await run_sync(services.cached_file_id, ref.book_id, ref.variant)
+    if file_id:
+        try:
+            await _send_document(context, chat_id, file_id)
+            return
+        except BadRequest:  # file_id no longer valid (e.g. another bot token): upload again
+            await run_sync(services.forget_file_id, ref.book_id, ref.variant)
+
+    try:
+        delivery = await run_sync(services.prepare_file, ref.book_id, ref.variant, _options(context).site_url)
+    except services.BookNotFound:
+        await callback.message.reply_text(_("The book was not found, please repeat the search."))
+        return
+    except book_files.BookFileNotFound:
+        logger.warning("book %s: file missing", ref.book_id)
+        await callback.message.reply_text(_("The book file is not available in the library."))
+        return
+    except (services.VariantUnavailable, book_files.ConversionError, ValueError) as exc:
+        logger.warning("book %s variant %s failed: %s", ref.book_id, ref.variant, exc)
+        await callback.message.reply_text(_("This format is not available for the book, try another one."))
+        return
+
+    if delivery.too_large:
+        text = _("The file is too large for Telegram.")
+        if delivery.url:
+            text += " " + _("Download it from the site: %s") % delivery.url
+        await callback.message.reply_text(text)
+        return
+
+    try:
+        sent = await _send_document(context, chat_id, delivery.stream, delivery.filename)
+    finally:
+        delivery.stream.close()
+    document = getattr(sent, "document", None)
+    if document is not None:
+        await run_sync(services.remember_file_id, ref.book_id, ref.variant, document.file_id)
+
+
 @localized
 async def error_handler(update, context: ContextTypes.DEFAULT_TYPE):
     logger.error("Update handling failed", exc_info=context.error)
@@ -139,5 +194,6 @@ def register(app: Application):
     app.add_handler(MessageHandler(filters.COMMAND, unknown_command))
     app.add_handler(MessageHandler(filters.TEXT, search))
     app.add_handler(CallbackQueryHandler(page, pattern=PageRef))
+    app.add_handler(CallbackQueryHandler(deliver, pattern=FileRef))
     app.add_handler(CallbackQueryHandler(expired, pattern=InvalidCallbackData))
     app.add_error_handler(error_handler)

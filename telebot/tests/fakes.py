@@ -27,6 +27,8 @@ class FakeBot:
         async def method(*args, **kwargs):
             self.calls.append((name, kwargs))
             if name == "send_document":
+                doc = kwargs["document"]
+                kwargs["content"] = doc.read() if hasattr(doc, "read") else doc
                 return SimpleNamespace(document=SimpleNamespace(file_id=self.file_id))
             return True
 

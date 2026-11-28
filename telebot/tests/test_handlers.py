@@ -4,7 +4,7 @@ from telegram.ext import CallbackQueryHandler, CommandHandler, InvalidCallbackDa
 
 from telebot import handlers
 from telebot.app import BotOptions, build_application
-from telebot.rendering import PageRef
+from telebot.rendering import FileRef, PageRef
 from telebot.tests.fakes import CHAT_ID, FakeBot, callback_update, make_context, message_update
 
 pytestmark = [pytest.mark.asyncio, pytest.mark.django_db(transaction=True)]
@@ -28,6 +28,7 @@ async def test_routing():
     assert route(message_update(bot, "ёлка")) is handlers.search
     assert route(callback_update(bot, PageRef("q", 2))) is handlers.page
     assert route(callback_update(bot, InvalidCallbackData())) is handlers.expired
+    assert route(callback_update(bot, FileRef(1, "orig"))) is handlers.deliver
 
 
 async def test_registered_handler_kinds():

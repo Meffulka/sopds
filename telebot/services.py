@@ -161,3 +161,65 @@ def forget_file_id(book_id, variant):
     from telebot.models import TelegramFileCache
 
     TelegramFileCache.objects.filter(book_id=book_id, variant=variant).delete()
+
+
+# Bot API upload limit for documents.
+TELEGRAM_UPLOAD_LIMIT = 50 * 1024 * 1024
+
+
+class BookNotFound(Exception):
+    pass
+
+
+class VariantUnavailable(Exception):
+    pass
+
+
+@dataclass
+class Delivery:
+    """Either an open ``stream`` to upload as ``filename`` or, when too large, a web ``url``."""
+
+    stream: object = None
+    filename: str = ""
+    too_large: bool = False
+    url: str = ""
+
+
+def web_url(site_url, book_id, variant):
+    from django.urls import reverse
+
+    if not site_url:
+        return ""
+    if variant in ("orig", "zip"):
+        path = reverse("opds:download", kwargs=dict(book_id=book_id, zip_flag=int(variant == "zip")))
+    else:
+        path = reverse("opds:convert", kwargs=dict(book_id=book_id, convert_type=variant))
+    return site_url.rstrip("/") + path
+
+
+def prepare_file(book_id, variant, site_url=""):
+    """Open the requested variant via ``book_files``; raises BookNotFound / VariantUnavailable /
+    ``book_files.BookFileNotFound`` / ``book_files.ConversionError``."""
+    from opds_catalog.services import book_files
+
+    from telebot.rendering import variant_file_name
+
+    book = get_book(book_id)
+    if book is None:
+        raise BookNotFound(book_id)
+    if variant not in variants_for(book.format):
+        raise VariantUnavailable(variant)
+
+    if variant == "orig" and book_files.resolve(book).size > TELEGRAM_UPLOAD_LIMIT:
+        return Delivery(too_large=True, url=web_url(site_url, book.id, variant))  # do not read it at all
+    if variant == "orig":
+        stream = book_files.open_stream(book)
+    elif variant == "zip":
+        stream = book_files.zip_stream(book)
+    else:
+        stream = book_files.convert(book, variant)
+
+    if variant != "orig" and book_files.stream_size(stream) > TELEGRAM_UPLOAD_LIMIT:
+        stream.close()
+        return Delivery(too_large=True, url=web_url(site_url, book.id, variant))
+    return Delivery(stream=stream, filename=variant_file_name(book_files.file_name(book), variant))
