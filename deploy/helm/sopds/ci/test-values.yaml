@@ -1,0 +1,8 @@
+# Минимальные значения для lint/template/unittest в CI (никаких секретов).
+image:
+  tag: "0000000"
+existingSecret: sopds-secrets
+ingress:
+  host: sopds.example.org
+database:
+  host: pg.example.svc

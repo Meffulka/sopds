@@ -1,0 +1,38 @@
+suite: web
+values:
+  - ../ci/test-values.yaml
+templates:
+  - web-deployment.yaml
+tests:
+  - it: web runs gunicorn and is health-driven
+    asserts:
+      - isKind:
+          of: Deployment
+      - equal:
+          path: metadata.name
+          value: RELEASE-NAME-sopds-web
+      - contains:
+          path: spec.template.spec.containers[0].command
+          content: gunicorn
+      - equal:
+          path: spec.template.spec.containers[0].readinessProbe.httpGet.path
+          value: /readyz
+      - equal:
+          path: spec.template.spec.containers[0].livenessProbe.httpGet.path
+          value: /healthz
+      - equal:
+          path: spec.template.spec.containers[0].startupProbe.httpGet.path
+          value: /healthz
+      - isNotNull:
+          path: spec.template.spec.containers[0].resources.limits.memory
+      - isNotNull:
+          path: spec.template.spec.containers[0].resources.requests.cpu
+
+  - it: web rolls without downtime
+    asserts:
+      - equal:
+          path: spec.strategy.type
+          value: RollingUpdate
+      - equal:
+          path: spec.strategy.rollingUpdate.maxUnavailable
+          value: 0
