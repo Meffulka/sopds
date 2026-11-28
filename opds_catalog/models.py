@@ -1,3 +1,4 @@
+from django.contrib.postgres.indexes import GinIndex
 from django.db import models
 from django.contrib.auth.models import User
 from django.utils import timezone
@@ -53,7 +54,11 @@ class Book(models.Model):
     avail = models.IntegerField(null=False, default=0, db_index=True)
     authors = models.ManyToManyField('Author', through='bauthor')
     genres = models.ManyToManyField('Genre', through='bgenre')
-    series = models.ManyToManyField('Series', through='bseries')  
+    series = models.ManyToManyField('Series', through='bseries')
+
+    class Meta:
+        # Trigram index for substring search (migration 0003, built CONCURRENTLY).
+        indexes = [GinIndex(fields=['search_title'], name='book_search_title_trgm', opclasses=['gin_trgm_ops'])]
 
 class Catalog(models.Model):
     parent = models.ForeignKey('self', null=True, db_index=True, on_delete=models.CASCADE)
@@ -66,6 +71,10 @@ class Author(models.Model):
     full_name = models.CharField(max_length=SIZE_AUTHOR_NAME, default=None, db_index=True)
     search_full_name = models.CharField(max_length=SIZE_AUTHOR_NAME, default=None, db_index=True)
     lang_code = models.IntegerField(null=False, default=9, db_index=True)
+
+    class Meta:
+        # Trigram index for substring search (migration 0003, built CONCURRENTLY).
+        indexes = [GinIndex(fields=['search_full_name'], name='author_search_name_trgm', opclasses=['gin_trgm_ops'])]
 
 
 class bauthor(models.Model):
@@ -89,6 +98,10 @@ class Series(models.Model):
     ser = models.CharField(max_length=SIZE_SERIES, db_index=True)
     search_ser = models.CharField(max_length=SIZE_SERIES, default=None, db_index=True)
     lang_code = models.IntegerField(null=False, default=9,db_index=True)
+
+    class Meta:
+        # Trigram index for substring search (migration 0003, built CONCURRENTLY).
+        indexes = [GinIndex(fields=['search_ser'], name='series_search_ser_trgm', opclasses=['gin_trgm_ops'])]
 
 class bseries(models.Model):
     book = models.ForeignKey('Book', db_index=True, on_delete=models.CASCADE)

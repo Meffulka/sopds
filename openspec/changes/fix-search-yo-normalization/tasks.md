@@ -17,10 +17,10 @@
 
 ## 4. Миграции данных и индексы
 
-- [ ] 4.1 Тест миграции: строки с «Ё» до миграции находятся после неё
-- [ ] 4.2 `0002_normalize_search_yo` (замороженный `Replace`), noop reverse
-- [ ] 4.3 `sopds_util renormalize` (батчи) + тест
-- [ ] 4.4 `0003_search_trgm_indexes`: `TrigramExtension`, `AddIndexConcurrently` GIN `gin_trgm_ops` на трёх колонках; проверить `EXPLAIN` для `contains`
+- [x] 4.1 Тест миграции: строки с «Ё» до миграции находятся после неё
+- [x] 4.2 `0002_normalize_search_yo` (замороженный `Replace`), noop reverse
+- [x] 4.3 `sopds_util renormalize` (батчи) + тест
+- [x] 4.4 `0003_search_trgm_indexes`: `TrigramExtension`, `AddIndexConcurrently` GIN `gin_trgm_ops` на трёх колонках; проверить `EXPLAIN` для `contains`
 
 ## 5. Проверка
 
