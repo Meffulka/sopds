@@ -77,34 +77,30 @@
 - lxml
 - python-telegram-bot 13.5
 
-Для работы проекта необходимо установить указанные  зависимости: 
+Зависимости описаны в `pyproject.toml` / `uv.lock` (Python 3.13, Django 5.2, PostgreSQL). Установка через [uv](https://docs.astral.sh/uv/):
 
-	yum install python3                            # команда установки для RHEL, Fedora, CentOS
-	python3 -m pip install -r requirements.txt
-   
-1.3 Производим инициализацию базы данных и заполнение начальными данными (жанры)
+	uv sync
 
-	python3 manage.py migrate
-	python3 manage.py sopds_util clear
-	
-1.4 Cоздаем суперпользователя
+Конфигурация процессов задаётся переменными окружения: `SECRET_KEY` (обязательно), `DB_HOST`, `DB_PORT`,
+`DB_NAME`, `DB_USER`, `DB_PASS`, `TIME_ZONE`, `ALLOWED_HOSTS`, `CSRF_TRUSTED_ORIGINS`, `DEBUG` (см. `sopds/settings.py`).
 
-	python3 manage.py createsuperuser
-	
-1.5 Настраиваем путь к Вашему каталогу с книгами и при необходимости переключаем язык интерфейса на русский
+1.3 Инициализация базы данных (миграции, жанры, суперпользователь, базовые настройки; повторный запуск безопасен)
 
-	python3 manage.py sopds_util setconf SOPDS_ROOT_LIB 'Путь к каталогу с книгами'
-	python3 manage.py sopds_util setconf SOPDS_LANGUAGE ru-RU
-		
-1.6 Запускаем SCANNER сервер (опционально, необходим для автоматизированного периодического пересканирования коллекции) 
-    Примите во внимание, что в  настройках по умолчанию задан периодический запуск сканирования 2 раза в день 12:00 и 0:00.
+	SOPDS_SU_NAME=admin SOPDS_SU_EMAIL=admin@example.com SOPDS_SU_PASS='...' \
+	SOPDS_ROOT_LIB='Путь к каталогу с книгами' SOPDS_LANGUAGE=ru-RU \
+	uv run python manage.py sopds_init
 
-	python3 manage.py sopds_scanner start --daemon
+1.4 Запуск SCANNER (foreground-процесс, расписание задаётся настройками SOPDS_SCAN_SHED_*)
 
-1.7 Запускаем встроенный HTTP/OPDS сервер
+	uv run python manage.py sopds_scanner start
 
-	python3 manage.py sopds_server start --daemon
-	
+1.5 Запуск web/OPDS сервера (gunicorn; статика отдаётся whitenoise после `collectstatic`)
+
+	uv run python manage.py collectstatic --noinput
+	uv run gunicorn sopds.wsgi:application --bind 0.0.0.0:8001
+
+Проверки для оркестратора: `GET /healthz` (liveness), `GET /readyz` (readiness, проверяет БД).
+
 Однако наилучшим способом, все же является настройка в качестве HTTP/OPDS серверов Apache или Nginx 
 (точка входа ./sopds/wsgi.py)
 	
