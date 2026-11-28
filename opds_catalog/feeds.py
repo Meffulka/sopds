@@ -5,7 +5,6 @@ from django.contrib.syndication.views import Feed
 from django.urls import reverse
 from django.shortcuts import render
 from django.db.models import Count, Min
-from django.utils.html import strip_tags
 
 from opds_catalog.models import Book, Catalog, Author, Genre, Series, bookshelf, Counter
 from opds_catalog import models
@@ -14,6 +13,7 @@ from opds_catalog import search
 from opds_catalog.search import normalize_search
 from opds_catalog.middleware import BasicAuthMiddleware
 from opds_catalog.pagination import PageWindow
+from opds_catalog.book_rows import book_item, book_page, with_relations
 
 from book_tools.format import mime_detector
 from book_tools.format.mimetype import Mimetype
@@ -224,8 +224,6 @@ class CatalogsFeed(AuthFeed):
         
         catalogs_list = Catalog.objects.filter(parent=cat).order_by("cat_name")
         catalogs_count = catalogs_list.count()
-        # prefetch_related on sqlite on items >999 therow error "too many SQL variables"
-        #books_list = Book.objects.filter(catalog=cat).prefetch_related('authors','genres','series').order_by("title")
         books_list = Book.objects.filter(catalog=cat).order_by("search_title")
         books_count = books_list.count()
         
@@ -238,11 +236,9 @@ class CatalogsFeed(AuthFeed):
             p = {'is_catalog':1, 'title': row.cat_name,'id': row.id, 'cat_type':row.cat_type, 'parent_id':row.parent_id}       
             items.append(p)
               
-        for row in books_list[b0:b1]:
-            p = {'is_catalog':0, 'lang_code': row.lang_code, 'filename': row.filename, 'path': row.path, \
-                  'registerdate': row.registerdate, 'id': row.id, 'annotation': strip_tags(row.annotation), \
-                  'docdate': row.docdate, 'format': row.format, 'title': row.title, 'filesize': row.filesize//1000,
-                  'authors':row.authors.values(), 'genres':row.genres.values(), 'series':row.series.values(), 'ser_no':row.bseries_set.values('ser_no')}
+        for row in with_relations(books_list)[b0:b1]:
+            p = book_item(row)
+            p['is_catalog'] = 0
             items.append(p)
             
         return items, cat, op.get_data_dict()            
@@ -449,53 +445,9 @@ class SearchBooksFeed(AuthFeed):
             mbook = Book.objects.get(id=book_id)
             books = search.book_doubles(mbook)
                     
-        # prefetch_related on sqlite on items >999 therow error "too many SQL variables"
-        #if len(books)>0:            
-            #books = books.prefetch_related('authors','genres','series').order_by('title','authors','-docdate')
-                 
-        # Фильтруем дубликаты
-        books_count = books.count()
-        op = PageWindow(books_count, page_num, config.SOPDS_MAXITEMS)
-        items = []
-        
-        prev_title = ''
-        prev_authors_set = set()
-        
-        # Начаинам анализ с последнего элемента на предидущей странице, чторбы он "вытянул" с этой страницы
-        # свои дубликаты если они есть
-        summary_DOUBLES_HIDE =  config.SOPDS_DOUBLES_HIDE and (searchtype != 'd')
-        start = op.start if ((op.start==0) or (not summary_DOUBLES_HIDE)) else op.start-1
-        finish = op.stop-1
-        
-        for row in books[start:finish+1]:
-            p = {'doubles':0, 'lang_code': row.lang_code, 'filename': row.filename, 'path': row.path, \
-                  'registerdate': row.registerdate, 'id': row.id, 'annotation': strip_tags(row.annotation), \
-                  'docdate': row.docdate, 'format': row.format, 'title': row.title, 'filesize': row.filesize//1000,
-                  'authors':row.authors.values(), 'genres':row.genres.values(), 'series':row.series.values(), 'ser_no':row.bseries_set.values('ser_no')}
-            if summary_DOUBLES_HIDE:
-                title = p['title'] 
-                authors_set = {a['id'] for a in p['authors']}         
-                if normalize_search(title)==normalize_search(prev_title) and authors_set==prev_authors_set:
-                    items[-1]['doubles']+=1
-                else:
-                    items.append(p)                   
-                prev_title = title
-                prev_authors_set = authors_set
-            else:
-                items.append(p)
-                
-        # "вытягиваем" дубликаты книг со следующей страницы и удаляем первый элемент который с предыдущей страницы и "вытягивал" дубликаты с текущей
-        if summary_DOUBLES_HIDE:
-            double_flag = True
-            while ((finish+1)<books_count) and double_flag:
-                finish += 1  
-                if normalize_search(books[finish].title)==normalize_search(prev_title) and {a['id'] for a in books[finish].authors.values()}==prev_authors_set:
-                    items[-1]['doubles']+=1
-                else:
-                    double_flag = False   
-            
-            if op.start!=0:     
-                items.pop(0)          
+        summary_DOUBLES_HIDE = config.SOPDS_DOUBLES_HIDE and (searchtype != 'd')
+        items, op = book_page(books, page_num, config.SOPDS_MAXITEMS, summary_DOUBLES_HIDE,
+                              lambda a, b: normalize_search(a) == normalize_search(b))
                   
         return {"books":items, "searchterms":searchterms, "searchterms0":searchterms0, "searchtype":searchtype, "paginator":op.get_data_dict()}
 
@@ -649,15 +601,15 @@ class SearchAuthorsFeed(AuthFeed):
             page = int(page)
         page_num = page if page>0 else 1   
 
-        authors = search.search_authors(searchtype, searchterms)
-            
+        authors = search.search_authors(searchtype, searchterms).annotate(book_count=Count('book'))
+
         # Создаем результирующее множество
         authors_count = authors.count()
         op = PageWindow(authors_count, page_num, config.SOPDS_MAXITEMS)        
         items = []
         
         for row in authors[op.start:op.stop]:
-            p = {'id':row.id, 'full_name':row.full_name, 'lang_code': row.lang_code, 'book_count': Book.objects.filter(authors=row).count()}
+            p = {'id':row.id, 'full_name':row.full_name, 'lang_code': row.lang_code, 'book_count': row.book_count}
             items.append(p)    
                                 
         return {"authors":items, "searchterms":searchterms, "searchtype":searchtype, "paginator":op.get_data_dict()}
@@ -690,7 +642,7 @@ class SearchAuthorsFeed(AuthFeed):
         return item['full_name']
     
     def item_description(self, item):
-        return _("Books count: %s")%(Book.objects.filter(authors=item['id']).count())     
+        return _("Books count: %s")%item['book_count']     
 
     def item_guid(self, item):
         return "a:%s"%(item['id'])
