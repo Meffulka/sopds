@@ -6,8 +6,8 @@
 
 - [x] 2.1 Тесты сервиса: resolve для CAT_NORMAL/ZIP/INP, поток байтов, zip-обёртка, отсутствующий файл → `BookFileNotFound`
 - [x] 2.2 `opds_catalog/services/book_files.py`: `resolve`, `open_stream`, `zip_bytes`, `file_name`
-- [ ] 2.3 Тесты конвертации: успех (фейковый конвертер-скрипт), враждебное имя файла, таймаут, ненулевой код, параллельные конверсии, отсутствие temp-хвостов
-- [ ] 2.4 `convert(book, fmt)`: `subprocess.run([conv, src, dst], timeout=SOPDS_CONVERT_TIMEOUT, check=True)` в `TemporaryDirectory`; ключ constance `SOPDS_CONVERT_TIMEOUT`
+- [x] 2.3 Тесты конвертации: успех (фейковый конвертер-скрипт), враждебное имя файла, таймаут, ненулевой код, параллельные конверсии, отсутствие temp-хвостов
+- [x] 2.4 `convert(book, fmt)`: `subprocess.run([conv, src, dst], timeout=SOPDS_CONVERT_TIMEOUT, check=True)` в `TemporaryDirectory`; ключ constance `SOPDS_CONVERT_TIMEOUT`
 
 ## 3. Перевод вьюх
 
