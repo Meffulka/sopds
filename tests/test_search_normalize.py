@@ -1,13 +1,12 @@
 """normalize_search + scanner normalization (change fix-search-yo-normalization, task 1)."""
 import io
-import os
 import zipfile
 
 import pytest
 from constance import config
 
 from opds_catalog import opdsdb
-from opds_catalog.models import Author, Book, Series
+from opds_catalog.models import Book
 from opds_catalog.search import normalize_search
 from opds_catalog.sopdscan import opdsScanner
 
