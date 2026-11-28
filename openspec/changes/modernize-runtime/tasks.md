@@ -27,7 +27,7 @@
 ## 4. Образ и CI
 
 - [x] 4.1 `docker/Dockerfile`: multi-stage, python:3.13-slim, uv, non-root, `collectstatic`, fb2c закреплённой версии по `TARGETARCH` + sha256, libpq/tzdata
-- [ ] 4.2 Удалить `docker/scripts/{start.sh,superuser.exp}`, `docker/.github`, `requirements.txt`; обновить `docker/README.md`
+- [x] 4.2 Удалить `docker/scripts/{start.sh,superuser.exp}`, `docker/.github`, `requirements.txt`; обновить `docker/README.md`
 - [ ] 4.3 `.github/workflows/ci.yml`: ruff → pytest (postgres:18 service, coverage) → buildx amd64+arm64 → push `ghcr.io/meffulka/sopds:sha-<short>` (+ semver на тег)
 - [ ] 4.4 `docker-compose.yml` для локального запуска (postgres + web + scanner)
 
