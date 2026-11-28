@@ -33,16 +33,22 @@ def make_book(db):
     return make
 
 
-@pytest.fixture
-def amake(make_book):
-    """``make_book`` for async tests (ORM must not run on the event loop thread)."""
+def in_thread(fn):
+    """Async wrapper running ORM code in a worker thread and closing its connection afterwards
+    (a leaked thread connection would block test DB teardown)."""
     from asgiref.sync import sync_to_async
     from django.db import connection
 
-    def make_and_close(*args, **kwargs):
+    def call(*args, **kwargs):
         try:
-            return make_book(*args, **kwargs)
+            return fn(*args, **kwargs)
         finally:
-            connection.close()  # do not leak the helper thread's connection past teardown
+            connection.close()
 
-    return sync_to_async(make_and_close, thread_sensitive=False)
+    return sync_to_async(call, thread_sensitive=False)
+
+
+@pytest.fixture
+def amake(make_book):
+    """``make_book`` for async tests (ORM must not run on the event loop thread)."""
+    return in_thread(make_book)
