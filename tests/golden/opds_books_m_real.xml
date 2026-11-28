@@ -45,14 +45,14 @@
 <author><name>Логинов Святослав</name></author><link href="/opds/search/books/a/2/" rel="related" title="All books by Логинов Святослав" type="application/atom+xml;profile=opds-catalog"/>
 <category label="nonf_criticism" term="nonf_criticism"/>
 </entry><entry>
-<id>b:1</id>
+<id>b:5</id>
 <title>У меня девять жизней (шф (продолжатели))</title>
-<link href="http://testserver/opds/download/1/0/" rel="alternate"/>
-<link href="/opds/download/1/0/" rel="http://opds-spec.org/acquisition/open-access" type="application/epub+zip"/>
-<link href="/opds/cover/1/" rel="http://opds-spec.org/image" type="image/jpeg"/>
-<link href="/opds/thumb/1/" rel="http://opds-spec.org/thumbnail" type="image/jpeg"/>
+<link href="http://testserver/opds/download/5/0/" rel="alternate"/>
+<link href="/opds/download/5/0/" rel="http://opds-spec.org/acquisition/open-access" type="application/epub+zip"/>
+<link href="/opds/cover/5/" rel="http://opds-spec.org/image" type="image/jpeg"/>
+<link href="/opds/thumb/5/" rel="http://opds-spec.org/thumbnail" type="image/jpeg"/>
 <updated/>
 <content type="text/html">&lt;b&gt; Book name: &lt;/b&gt;У меня девять жизней (шф (продолжатели))&lt;br/&gt;&lt;b&gt;Authors: &lt;/b&gt;Мирер Александр&lt;br/&gt;&lt;b&gt;Genres: &lt;/b&gt;sf&lt;br/&gt;&lt;b&gt;Series: &lt;/b&gt;ШФ (продолжатели)&lt;br/&gt;&lt;b&gt;No in Series: &lt;/b&gt;0&lt;br/&gt;&lt;b&gt;File: &lt;/b&gt;mirer.epub&lt;br/&gt;&lt;b&gt;File size: &lt;/b&gt;491&lt;br/&gt;&lt;b&gt;Changes date: &lt;/b&gt;2015&lt;br/&gt;&lt;p class='book'&gt;Собрание произведений. Том 2&lt;/p&gt;</content>
-<author><name>Мирер Александр</name></author><link href="/opds/search/books/a/1/" rel="related" title="All books by Мирер Александр" type="application/atom+xml;profile=opds-catalog"/>
+<author><name>Мирер Александр</name></author><link href="/opds/search/books/a/5/" rel="related" title="All books by Мирер Александр" type="application/atom+xml;profile=opds-catalog"/>
 <category label="sf" term="sf"/>
 </entry></feed>

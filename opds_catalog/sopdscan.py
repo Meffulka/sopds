@@ -209,6 +209,9 @@ class opdsScanner:
         opdsdb.avail_check_prepare()
 
         for full_path, dirs, files in os.walk(config.SOPDS_ROOT_LIB, followlinks=True):
+            # Детерминированный порядок обхода (не зависит от ФС): стабильные id и логи
+            dirs.sort()
+            files.sort()
             # Если разрешена обработка inpx, то при нахождении inpx обрабатываем его и прекращаем обработку текущего каталога
             if config.SOPDS_INPX_ENABLE:
                 inpx_files = [inpx for inpx in files if re.match('.*(.inpx|.INPX)$', inpx)]
