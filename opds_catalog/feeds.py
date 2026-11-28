@@ -224,7 +224,7 @@ class CatalogsFeed(AuthFeed):
         
         catalogs_list = Catalog.objects.filter(parent=cat).order_by("cat_name")
         catalogs_count = catalogs_list.count()
-        books_list = Book.objects.filter(catalog=cat).order_by("search_title")
+        books_list = Book.objects.filter(catalog=cat).exclude(avail=0).order_by("search_title")
         books_count = books_list.count()
         
         # Получаем результирующий список

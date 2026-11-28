@@ -67,6 +67,7 @@ def book_page(books, page_num, per_page, hide_doubles, same_title, half_pages_li
     rest - including doubles that continue on the next page. A page starts one row
     early so the previous page's last book can absorb this page's leading doubles.
     """
+    books = books.exclude(avail=0)  # logically deleted (SOPDS_DELETE_LOGICAL)
     total = books.count()
     op = PageWindow(total, page_num, per_page, half_pages_link)
     start = op.start - 1 if (hide_doubles and op.start > 0) else op.start
