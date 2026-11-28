@@ -12,8 +12,8 @@
 
 ## 3. Алфавитная навигация
 
-- [ ] 3.1 Тесты: слияние «Ё»→«Е», инъекция `' OR 1=1 --`, литеральный `%`, неизвестный `lang` → 404, web-алфавит в нижнем регистре
-- [ ] 3.2 Переписать BooksFeed/AuthorsFeed/SeriesFeed и BooksView/AuthorsView/SeriesView на ORM (`Substr`+`Count`, параметры)
+- [x] 3.1 Тесты: слияние «Ё»→«Е», инъекция `' OR 1=1 --`, литеральный `%`, неизвестный `lang` → 404, web-алфавит в нижнем регистре
+- [x] 3.2 Переписать BooksFeed/AuthorsFeed/SeriesFeed и BooksView/AuthorsView/SeriesView на ORM (`Substr`+`Count`, параметры)
 
 ## 4. Миграции данных и индексы
 

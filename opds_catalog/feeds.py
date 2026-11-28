@@ -843,28 +843,11 @@ class BooksFeed(AuthFeed):
         }
 
     def get_object(self, request, lang_code=0, chars = None):    
-        self.lang_code = int(lang_code)
-        if chars==None:
-            chars=''
-        return (len(chars)+1, chars.upper())
-        
-    def items(self, obj):
-        length, chars = obj
-        if self.lang_code:
-            sql="""select %(length)s as l, substring(search_title,1,%(length)s) as id, count(*) as cnt 
-                   from opds_catalog_book 
-                   where lang_code=%(lang_code)s and search_title like '%(chars)s%%%%'
-                   group by substring(search_title,1,%(length)s)
-                   order by id"""%{'length':length, 'lang_code':self.lang_code, 'chars':chars}
-        else:
-            sql="""select %(length)s as l, substring(search_title,1,%(length)s) as id, count(*) as cnt 
-                   from opds_catalog_book 
-                   where search_title like '%(chars)s%%%%'
-                   group by substring(search_title,1,%(length)s)
-                   order by id"""%{'length':length,'chars':chars}
-          
-        dataset = Book.objects.raw(sql)
-        return dataset
+        self.lang_code = search.parse_lang_code(lang_code)
+        return chars or ''
+
+    def items(self, chars):
+        return search.alphabet(Book, 'search_title', chars, self.lang_code)
 
     def item_title(self, item):
         return "%s"%item.id
@@ -901,28 +884,11 @@ class AuthorsFeed(AuthFeed):
         }
 
     def get_object(self, request, lang_code=0, chars = None):    
-        self.lang_code = int(lang_code)
-        if chars==None:
-            chars=''
-        return (len(chars)+1, chars.upper())
-        
-    def items(self, obj):
-        length, chars = obj
-        if self.lang_code:
-            sql="""select %(length)s as l, substring(search_full_name,1,%(length)s) as id, count(*) as cnt 
-                   from opds_catalog_author 
-                   where lang_code=%(lang_code)s and search_full_name like '%(chars)s%%%%'
-                   group by substring(search_full_name,1,%(length)s)
-                   order by id"""%{'length':length, 'lang_code':self.lang_code, 'chars':chars}
-        else:
-            sql="""select %(length)s as l, substring(search_full_name,1,%(length)s) as id, count(*) as cnt 
-                   from opds_catalog_author 
-                   where search_full_name like '%(chars)s%%%%'
-                   group by substring(search_full_name,1,%(length)s) 
-                   order by id"""%{'length':length,'chars':chars}
-          
-        dataset = Author.objects.raw(sql)
-        return dataset
+        self.lang_code = search.parse_lang_code(lang_code)
+        return chars or ''
+
+    def items(self, chars):
+        return search.alphabet(Author, 'search_full_name', chars, self.lang_code)
 
     def item_title(self, item):
         return "%s"%item.id
@@ -959,28 +925,11 @@ class SeriesFeed(AuthFeed):
         }
 
     def get_object(self, request, lang_code=0, chars = None):    
-        self.lang_code = int(lang_code)
-        if chars==None:
-            chars=''
-        return (len(chars)+1, chars.upper())
-        
-    def items(self, obj):
-        length, chars = obj
-        if self.lang_code:
-            sql="""select %(length)s as l, substring(search_ser,1,%(length)s) as id, count(*) as cnt 
-                   from opds_catalog_series 
-                   where lang_code=%(lang_code)s and search_ser like '%(chars)s%%%%'
-                   group by substring(search_ser,1,%(length)s) 
-                   order by id"""%{'length':length, 'lang_code':self.lang_code, 'chars':chars}
-        else:
-            sql="""select %(length)s as l, substring(search_ser,1,%(length)s) as id, count(*) as cnt 
-                   from opds_catalog_series 
-                   where search_ser like '%(chars)s%%%%'
-                   group by substring(search_ser,1,%(length)s) 
-                   order by id"""%{'length':length,'chars':chars}
-          
-        dataset = Series.objects.raw(sql)
-        return dataset
+        self.lang_code = search.parse_lang_code(lang_code)
+        return chars or ''
+
+    def items(self, chars):
+        return search.alphabet(Series, 'search_ser', chars, self.lang_code)
 
     def item_title(self, item):
         return "%s"%item.id

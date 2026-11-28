@@ -49,3 +49,42 @@ def book_doubles(book):
     from opds_catalog.models import Book
     return (Book.objects.filter(search_title=book.search_title, authors__in=book.authors.all())
             .exclude(id=book.id).distinct().order_by("search_title", "-docdate"))
+
+
+def parse_lang_code(value):
+    """Alphabet ``lang`` parameter -> int; anything outside ``lang_menu`` is a 404."""
+    from django.http import Http404
+    from opds_catalog.models import lang_menu
+    try:
+        code = int(value)
+    except (TypeError, ValueError):
+        raise Http404("unknown lang") from None
+    if code not in lang_menu:
+        raise Http404("unknown lang")
+    return code
+
+
+class AlphabetItem:
+    """One alphabet bucket: ``id`` = prefix, ``cnt`` = rows, ``l`` = prefix length requested."""
+
+    __slots__ = ("id", "cnt", "l")
+
+    def __init__(self, id, cnt, l):  # noqa: E741 - names kept for templates/feeds
+        self.id, self.cnt, self.l = id, cnt, l
+
+
+def alphabet(model, field, chars, lang_code=0):
+    """Group ``model`` rows by the first ``len(chars)+1`` chars of normalized ``field``.
+
+    ``chars`` is normalized and used only as a literal (escaped) prefix parameter.
+    """
+    from django.db.models import Count, Q
+    from django.db.models.functions import Substr
+    prefix = normalize_search(chars)
+    length = len(prefix) + 1
+    qs = model.objects.filter(Q(("%s__startswith" % field, prefix)))
+    if lang_code:
+        qs = qs.filter(lang_code=lang_code)
+    rows = (qs.annotate(prefix=Substr(field, 1, length)).values("prefix")
+            .annotate(cnt=Count("id")).order_by("prefix"))
+    return [AlphabetItem(r["prefix"], r["cnt"], length) for r in rows]
