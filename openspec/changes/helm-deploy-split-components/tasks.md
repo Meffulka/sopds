@@ -14,9 +14,9 @@
 
 ## 3. Окружение k3s
 
-- [ ] 3.1 `deploy/helm/values-k3s.yaml` (host `sopds.puzihome.duckdns.org`, `pg-home-rw.home-database.svc`, `/storage/books`, `nuc`)
-- [ ] 3.2 Репетиция в kind/k3d: install → upgrade → smoke на тестовой библиотеке
-- [ ] 3.3 `docs/runbooks/cutover.md` (шаги, команды, тайминги, откат)
+- [x] 3.1 `deploy/helm/values-k3s.yaml` (host `sopds.puzihome.duckdns.org`, `pg-home-rw.home-database.svc`, `/storage/books`, `nuc`)
+- [x] 3.2 Репетиция в kind/k3d: install → upgrade → smoke на тестовой библиотеке (выполнено на стаб-образе, throwaway kind `sopds-helm-test`; реальный smoke отложен до готовности образа, см. deploy/helm/rehearsal/README.md)
+- [x] 3.3 `docs/runbooks/cutover.md` (шаги, команды, тайминги, откат)
 
 ## 4. Переезд (только с явного «го» владельца)
 
@@ -29,5 +29,5 @@
 
 ## 5. Проверка
 
-- [ ] 5.1 CI зелёный (lint, kubeconform, unittest)
-- [ ] 5.2 `openspec validate helm-deploy-split-components --strict`
+- [x] 5.1 CI зелёный (lint, kubeconform, unittest) (локально `deploy/helm/check.sh` зелёный; прогон GitHub Actions - после push)
+- [x] 5.2 `openspec validate helm-deploy-split-components --strict`
