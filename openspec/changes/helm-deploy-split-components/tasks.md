@@ -20,11 +20,13 @@
 
 ## 4. Переезд (только с явного «го» владельца)
 
-- [ ] 4.1 Репетиция миграций на копии прод-дампа в compose, замер времени
-- [ ] 4.2 Бэкапы: манифест старого релиза, TLS-секрет, `pg_dump` embedded PG
-- [ ] 4.3 Создать `existingSecret` в namespace `sopds`
-- [ ] 4.4 Окно: scale 0 → `pg_restore` в `pg-home/sopds` → `helm uninstall` старого → `helm install` нового
+- [x] 4.1 Репетиция миграций на копии прод-дампа в compose, замер времени
+- [x] 4.2 Бэкапы: манифест старого релиза, TLS-секрет, `pg_dump` embedded PG
+- [x] 4.3 Создать `existingSecret` в namespace `sopds`
+- [x] 4.4 Окно: scale 0 → `pg_restore` в `pg-home/sopds` → `helm uninstall` старого → `helm install` нового
 - [ ] 4.5 Smoke: web, OPDS-клиент, поиск «елка/ёлка», скачивание fb2/zip/epub, ручной скан, бот
+      (2026-11-29: curl — web, OPDS, поиск елка/ёлка, fb2/zip/epub/mobi/cover OK, бот стартовал;
+      остались: реальный OPDS-клиент, ручной скан из админки, ответ бота на команду — владелец)
 - [ ] 4.6 Через 2 недели: удалить `/storage/books/sopds` и `backup/` артефакты
 
 ## 5. Проверка
