@@ -13,7 +13,7 @@ from book_tools.format.util import strip_symbols
 from django.db import transaction
 from django.utils.translation import ugettext as _
 
-from opds_catalog import fb2parse, opdsdb
+from opds_catalog import opdsdb
 from opds_catalog import inpx_parser
 import opds_catalog.zipf as zipfile
 
@@ -21,9 +21,6 @@ from constance import config
 
 class opdsScanner:
     def __init__(self, logger=None):
-        self.fb2parser=None
-        self.init_parser()
-        
         self.fullang = None
         try:
             # open file with language dictionary. Missing languages cann be add manualy
@@ -60,9 +57,6 @@ class opdsScanner:
         self.bad_archives = 0
         self.bad_books = 0
         self.books_in_archives = 0
-
-    def init_parser(self):
-        self.fb2parser=fb2parse.fb2parser(False)
 
     def log_options(self):
         self.logger.info(' ***** Starting sopds-scan...')
