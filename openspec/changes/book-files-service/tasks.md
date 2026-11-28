@@ -1,6 +1,6 @@
 ## 1. Характеризация
 
-- [ ] 1.1 Тесты текущего поведения `Download`/`ConvertFB2`/`ViewHtml` на `tests/data`: обычный файл, zip, inpx, имя файла (`SOPDS_TITLE_AS_FILENAME` вкл/выкл)
+- [x] 1.1 Тесты текущего поведения `Download`/`ConvertFB2`/`ViewHtml` на `tests/data`: обычный файл, zip, inpx, имя файла (`SOPDS_TITLE_AS_FILENAME` вкл/выкл)
 
 ## 2. Сервис
 
