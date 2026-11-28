@@ -1,7 +1,6 @@
 # -*- coding: utf-8 -*-
 
 import os
-import codecs
 import base64
 import io
 import subprocess
@@ -50,7 +49,7 @@ def getFileData(book):
     if book.cat_type==opdsdb.CAT_NORMAL:
         file_path=os.path.join(full_path, book.filename)
         try:
-            fo=codecs.open(file_path, "rb")
+            fo=open(file_path, "rb")
             #s = fo.read()
         except FileNotFoundError:
             #s = None
@@ -58,7 +57,7 @@ def getFileData(book):
 
     elif book.cat_type in [opdsdb.CAT_ZIP, opdsdb.CAT_INP]:
         try:
-            fz=codecs.open(full_path, "rb")
+            fz=open(full_path, "rb")
             z = open_zip(fz)
             fo= z.open(book.filename)
             #s=fo.read()
@@ -124,7 +123,7 @@ def getFileDataConv(book, convert_type):
     out = proc.stdout.readlines()
 
     if os.path.isfile(tmp_conv_path):
-        fo = codecs.open(tmp_conv_path, "rb")
+        fo = open(tmp_conv_path, "rb")
     else:
         return None
 
@@ -193,13 +192,13 @@ def Download(request, book_id, zip_flag):
         file_path=os.path.join(full_path, book.filename)
         book_size=os.path.getsize(file_path)
         try:
-            fo=codecs.open(file_path, "rb")
+            fo=open(file_path, "rb")
         except FileNotFoundError:
             raise Http404
         s=fo.read()
     elif book.cat_type in [opdsdb.CAT_ZIP, opdsdb.CAT_INP]:
         try:
-            fz=codecs.open(full_path, "rb")
+            fz=open(full_path, "rb")
         except FileNotFoundError:
             raise Http404
         z = open_zip(fz)
@@ -343,13 +342,13 @@ def Cover(request, book_id, thumbnail=False):
     try:
         if book.cat_type == opdsdb.CAT_NORMAL:
             file_path = os.path.join(full_path, book.filename)
-            fo = codecs.open(file_path, "rb")
+            fo = open(file_path, "rb")
             book_data = create_bookfile(fo,book.filename)
             image = book_data.extract_cover_memory()
             #fb2.parse(fo, 0)
             fo.close()
         elif book.cat_type in [opdsdb.CAT_ZIP, opdsdb.CAT_INP]:
-            fz = codecs.open(full_path, "rb")
+            fz = open(full_path, "rb")
             z = open_zip(fz)
             fo = z.open(book.filename)
             book_data = create_bookfile(fo, book.filename)
@@ -426,7 +425,7 @@ def ConvertFB2(request, book_id, convert_type):
         file_path=os.path.join(full_path, book.filename)
     elif book.cat_type in [opdsdb.CAT_ZIP, opdsdb.CAT_INP]:
         try:
-            fz=codecs.open(full_path, "rb")
+            fz=open(full_path, "rb")
         except FileNotFoundError:
             raise Http404        
         z = open_zip(fz)
@@ -441,7 +440,7 @@ def ConvertFB2(request, book_id, convert_type):
     out = proc.stdout.readlines()
 
     if os.path.isfile(tmp_conv_path):
-        fo=codecs.open(tmp_conv_path, "rb")
+        fo=open(tmp_conv_path, "rb")
         s=fo.read()
         # HTTP Header
         response = HttpResponse()

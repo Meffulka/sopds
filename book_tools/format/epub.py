@@ -1,11 +1,17 @@
 import os, shutil, urllib, zipfile
 from lxml import etree
-from tempfile import mktemp
+from tempfile import mkstemp
 
 from book_tools.format.aes import encrypt
 from book_tools.format.bookfile import BookFile
 from book_tools.format.mimetype import Mimetype
 from book_tools.format.util import list_zip_file_infos
+
+def _temp_path(working_dir):
+    fd, path = mkstemp(dir=working_dir)
+    os.close(fd)
+    return path
+
 
 class EPub(BookFile):
     class Issue(object):
@@ -371,7 +377,7 @@ class EPub(BookFile):
 
         self.__zip_file.extractall(path=working_dir)
 
-        new_epub = mktemp(dir=working_dir)
+        new_epub = _temp_path(working_dir)
         with zipfile.ZipFile(new_epub, 'w', zipfile.ZIP_DEFLATED) as zip_file:
             zip_file.writestr(EPub.Entry.MIMETYPE, Mimetype.EPUB, zipfile.ZIP_STORED)
             encrypted_files = []
@@ -392,7 +398,7 @@ class EPub(BookFile):
     def repair(self, working_dir):
         self.__zip_file.extractall(path=working_dir)
 
-        new_epub = mktemp(dir=working_dir)
+        new_epub = _temp_path(working_dir)
         with zipfile.ZipFile(new_epub, 'w', zipfile.ZIP_DEFLATED) as zip_file:
             zip_file.writestr(EPub.Entry.MIMETYPE, Mimetype.EPUB, zipfile.ZIP_STORED)
             for entry in [info.filename for info in list_zip_file_infos(self.__zip_file) if info.filename != EPub.Entry.MIMETYPE]:

@@ -2,15 +2,19 @@
 name = "sopds"
 version = "0.48.0"
 description = "Simple OPDS catalog"
-requires-python = ">=3.10"
+requires-python = ">=3.13,<3.14"
 dependencies = [
-    "Django>=4.2,<4.3",
-    "psycopg2-binary>=2.9,<2.10",
+    "Django>=5.2,<5.3",
+    "psycopg[binary]>=3.2,<4",
     "Pillow",
     "apscheduler>=3.3,<4",
     "django-constance>=4.1,<5",
     "lxml",
     "python-telegram-bot==13.5",
+    # PTB 13 on Python 3.13: imghdr backport + upstream urllib3 1.x (vendored copy breaks)
+    "standard-imghdr",
+    "urllib3>=1.26,<2",
+    "setuptools<81",  # APScheduler 3.6.3 (pinned by PTB 13) imports pkg_resources
     "tzlocal==2.1",
 ]
 

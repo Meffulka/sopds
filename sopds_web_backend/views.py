@@ -1,5 +1,4 @@
 import os
-import codecs
 
 from random import randint
 
@@ -34,7 +33,7 @@ def get_annotation(mybook):
     inpx_path, inp_name = os.path.split(inp_path)
     path, inpx_name = os.path.split(inpx_path)
     full_path = os.path.join(path,zip_name)
-    fz = codecs.open(full_path, "rb")
+    fz = open(full_path, "rb")
     z = open_zip(fz)
     fo = z.open(mybook.filename)
     book_data = create_bookfile(fo, mybook.filename)
