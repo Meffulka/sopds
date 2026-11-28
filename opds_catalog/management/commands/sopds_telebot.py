@@ -15,7 +15,7 @@ from django.utils.html import strip_tags
 from django.db.models import Q, Count, Max
 from django.db import transaction, connection, connections
 from django.contrib.auth.models import User
-from django.utils.translation import ugettext as _
+from django.utils.translation import gettext as _
 from django.utils import translation
 
 from django.contrib.postgres.aggregates import StringAgg
@@ -341,7 +341,7 @@ class Command(BaseCommand):
             start_command_handler = CommandHandler('start', self.startCommand)
             get_book_handler = MessageHandler(Filters.text, self.getBooks)
 	    #fix deprecated RegexHandler See https://git.io/fxJuV for more info
-            download_handler = MessageHandler(Filters.regex('^/download\d+$'),self.downloadBooks)
+            download_handler = MessageHandler(Filters.regex(r'^/download\d+$'),self.downloadBooks)
 
             updater.dispatcher.add_handler(start_command_handler)
 	    #change order of handlers, to handle download(regexp) before common text(book name)
