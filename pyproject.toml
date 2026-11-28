@@ -7,6 +7,8 @@ dependencies = [
     "Django>=5.2,<5.3",
     "psycopg[binary]>=3.2,<4",
     "Pillow",
+    "gunicorn",
+    "whitenoise>=6",
     "apscheduler>=3.3,<4",
     "django-constance>=4.1,<5",
     "lxml",
@@ -35,6 +37,7 @@ DJANGO_SETTINGS_MODULE = "sopds.settings"
 python_files = ["test_*.py", "tests.py"]
 testpaths = ["opds_catalog", "sopds_web_backend", "sopds", "tests"]
 addopts = "-p no:cacheprovider"
+filterwarnings = ["ignore:No directory at:UserWarning"]
 # Defaults match docker-compose.test.yml; real env vars win (D: prefix = default only).
 env = [
     "D:DB_HOST=127.0.0.1",
@@ -43,6 +46,7 @@ env = [
     "D:DB_USER=sopds",
     "D:DB_PASS=sopds",
     "D:TIME_ZONE=UTC",
+    "D:WHITENOISE_USE_FINDERS=true",
     "D:SECRET_KEY=test-secret-key-not-for-production",
 ]
 
