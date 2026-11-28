@@ -7,8 +7,8 @@
 
 ## 2. Поисковые запросы
 
-- [ ] 2.1 Тесты OPDS и web: режимы `m`/`b`/`e` для книг, авторов, серий с «е/ё» в запросе и в данных; режим дублей `d`
-- [ ] 2.2 Query-хелперы в `search.py`; перевести `feeds.py` (SearchBooksFeed, SearchAuthorsFeed, SearchSeriesFeed) и `views.py` (SearchBooksView, SearchAuthorsView, SearchSeriesView) на них
+- [x] 2.1 Тесты OPDS и web: режимы `m`/`b`/`e` для книг, авторов, серий с «е/ё» в запросе и в данных; режим дублей `d`
+- [x] 2.2 Query-хелперы в `search.py`; перевести `feeds.py` (SearchBooksFeed, SearchAuthorsFeed, SearchSeriesFeed) и `views.py` (SearchBooksView, SearchAuthorsView, SearchSeriesView) на них
 
 ## 3. Алфавитная навигация
 

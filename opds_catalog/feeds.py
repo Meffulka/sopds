@@ -10,6 +10,8 @@ from django.utils.html import strip_tags
 from opds_catalog.models import Book, Catalog, Author, Genre, Series, bookshelf, Counter
 from opds_catalog import models
 from opds_catalog import settings
+from opds_catalog import search
+from opds_catalog.search import normalize_search
 from opds_catalog.middleware import BasicAuthMiddleware
 from opds_catalog.opds_paginator import Paginator as OPDS_Paginator
 
@@ -396,17 +398,13 @@ class SearchBooksFeed(AuthFeed):
         page_num = page if page>0 else 1
         
         # Поиск книг по подсроке
-        if  searchtype == 'm':
-            #books = Book.objects.extra(where=["upper(title) like %s"], params=["%%%s%%"%searchterms.upper()]).order_by('title','-docdate')
-            books = Book.objects.filter(search_title__contains=searchterms.upper()).order_by('search_title','-docdate')
+        if  searchtype == 'm':            books = search.search_books(searchtype, searchterms)
         # Поиск книг по начальной подстроке
         elif searchtype == 'b':
-            #books = Book.objects.extra(where=["upper(title) like %s"], params=["%s%%"%searchterms.upper()]).order_by('title','-docdate')
-            books = Book.objects.filter(search_title__startswith=searchterms.upper()).order_by('search_title','-docdate')
+            books = search.search_books(searchtype, searchterms)
         # Поиск книг по точному совпадению наименования
         elif searchtype == 'e':
-            #books = Book.objects.extra(where=["upper(title)=%s"], params=["%s"%searchterms.upper()]).order_by('title','-docdate')
-            books = Book.objects.filter(search_title=searchterms.upper()).order_by('search_title','-docdate')
+            books = search.search_books(searchtype, searchterms)
         # Поиск книг по автору
         elif searchtype == 'a':
             try:
@@ -448,7 +446,7 @@ class SearchBooksFeed(AuthFeed):
         elif searchtype == 'd':
             book_id = int(searchterms)
             mbook = Book.objects.get(id=book_id)
-            books = Book.objects.filter(title__iexact=mbook.title, authors__in=mbook.authors.all()).exclude(id=book_id).order_by('search_title','-docdate')
+            books = search.book_doubles(mbook)
                     
         # prefetch_related on sqlite on items >999 therow error "too many SQL variables"
         #if len(books)>0:            
@@ -476,7 +474,7 @@ class SearchBooksFeed(AuthFeed):
             if summary_DOUBLES_HIDE:
                 title = p['title'] 
                 authors_set = {a['id'] for a in p['authors']}         
-                if title.upper()==prev_title.upper() and authors_set==prev_authors_set:
+                if normalize_search(title)==normalize_search(prev_title) and authors_set==prev_authors_set:
                     items[-1]['doubles']+=1
                 else:
                     items.append(p)                   
@@ -490,7 +488,7 @@ class SearchBooksFeed(AuthFeed):
             double_flag = True
             while ((finish+1)<books_count) and double_flag:
                 finish += 1  
-                if books[finish].title.upper()==prev_title.upper() and {a['id'] for a in books[finish].authors.values()}==prev_authors_set:
+                if normalize_search(books[finish].title)==normalize_search(prev_title) and {a['id'] for a in books[finish].authors.values()}==prev_authors_set:
                     items[-1]['doubles']+=1
                 else:
                     double_flag = False   
@@ -650,12 +648,7 @@ class SearchAuthorsFeed(AuthFeed):
             page = int(page)
         page_num = page if page>0 else 1   
 
-        if searchtype == 'm':
-            authors = Author.objects.filter(search_full_name__contains=searchterms.upper()).order_by("search_full_name")
-        elif searchtype == 'b':
-            authors = Author.objects.filter(search_full_name__startswith=searchterms.upper()).order_by("search_full_name") 
-        elif searchtype == 'e':
-            authors = Author.objects.filter(search_full_name=searchterms.upper()).order_by("search_full_name")
+        authors = search.search_authors(searchtype, searchterms)
             
         # Создаем результирующее множество
         authors_count = authors.count()
@@ -720,12 +713,8 @@ class SearchSeriesFeed(AuthFeed):
             page = int(page)
         page_num = page if page>0 else 1  
 
-        if searchtype == 'm':
-            series = Series.objects.filter(search_ser__contains=searchterms.upper())
-        elif searchtype == 'b':
-            series = Series.objects.filter(search_ser__startswith=searchterms.upper())
-        elif searchtype == 'e':     
-            series = Series.objects.filter(search_ser=searchterms.upper())       
+        if searchtype in search.SEARCH_LOOKUPS:
+            series = search.search_series(searchtype, searchterms)
         elif searchtype == 'a':
             try:
                 self.author_id = int(searchterms)

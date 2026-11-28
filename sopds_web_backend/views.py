@@ -18,6 +18,7 @@ from opds_catalog.ziputil import open_zip
 from opds_catalog import models
 from opds_catalog.models import Book, Author, Series, bookshelf, Counter, Catalog, Genre, lang_menu
 from opds_catalog import settings
+from opds_catalog import search
 from constance import config
 from opds_catalog.opds_paginator import Paginator as OPDS_Paginator
 
@@ -113,18 +114,11 @@ def SearchBooksView(request):
         #    args['errormsg'] = 'Too few symbols in search string !';
         #    return render_to_response('sopds_error.html', args)
         
-        if searchtype == 'm':
-            #books = Book.objects.extra(where=["upper(title) like %s"], params=["%%%s%%"%searchterms.upper()]).order_by('title','-docdate')
-            books = Book.objects.filter(search_title__contains=searchterms.upper()).order_by('search_title','-docdate')
+        if searchtype in search.SEARCH_LOOKUPS:
+            books = search.search_books(searchtype, searchterms)
             args['breadcrumbs'] = [_('Books'),_('Поиск по названию'),searchterms]
             args['searchobject'] = 'title'
-            
-        if searchtype == 'b':
-            #books = Book.objects.extra(where=["upper(title) like %s"], params=["%s%%"%searchterms.upper()]).order_by('title','-docdate')
-            books = Book.objects.filter(search_title__startswith=searchterms.upper()).order_by('search_title','-docdate')
-            args['breadcrumbs'] = [_('Books'),_('Поиск по названию'),searchterms]   
-            args['searchobject'] = 'title'         
-            
+
         elif searchtype == 'a':
             try:
                 author_id = int(searchterms)
@@ -182,7 +176,7 @@ def SearchBooksView(request):
             #try:
             book_id = int(searchterms)
             mbook = Book.objects.get(id=book_id)
-            books = Book.objects.filter(title=mbook.title, authors__in=mbook.authors.all()).exclude(id=book_id).distinct().order_by('-docdate')
+            books = search.book_doubles(mbook)
             args['breadcrumbs'] = [_('Books'),_('Doubles for book'),mbook.title]
             args['searchobject'] = 'title'
             
@@ -289,12 +283,7 @@ def SearchSeriesView(request):
         page_num = int(request.GET.get('page', '1'))
         page_num = page_num if page_num>0 else 1
         
-        if searchtype == 'm':
-            series = Series.objects.filter(search_ser__contains=searchterms.upper())
-        elif searchtype == 'b': 
-            series = Series.objects.filter(search_ser__startswith=searchterms.upper())
-        elif searchtype == 'e':
-            series = Series.objects.filter(search_ser=searchterms.upper())      
+        series = search.search_series(searchtype, searchterms)
 
         #if len(series)>0:
         #    series = series.order_by('ser')   
@@ -335,12 +324,7 @@ def SearchAuthorsView(request):
         page_num = int(request.GET.get('page', '1'))
         page_num = page_num if page_num>0 else 1
         
-        if searchtype == 'm':
-            authors = Author.objects.filter(search_full_name__contains=searchterms.upper()).order_by('search_full_name')   
-        elif searchtype == 'b':
-            authors = Author.objects.filter(search_full_name__startswith=searchterms.upper()).order_by('search_full_name')    
-        elif searchtype == 'e': 
-            authors = Author.objects.filter(search_full_name=searchterms.upper()).order_by('search_full_name')    
+        authors = search.search_authors(searchtype, searchterms)
                         
         # Создаем результирующее множество
         authors_count = authors.count()
