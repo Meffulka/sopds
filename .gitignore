@@ -18,3 +18,4 @@ venv
 coverage.xml
 htmlcov/
 __pycache__/
+staticfiles/
