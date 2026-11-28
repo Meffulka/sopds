@@ -17,3 +17,14 @@ tests:
           content:
             name: CSRF_TRUSTED_ORIGINS
             value: "https://sopds.example.org"
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: SOPDS_SITE_URL
+            value: "https://sopds.example.org"
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content: {name: SOPDS_TEMP_DIR, value: /sopds/tmp/sopds}
+      - notContains:
+          path: spec.template.spec.containers[0].env
+          content: {name: SOPDS_FB2TOEPUB, value: ""}
