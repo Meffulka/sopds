@@ -17,7 +17,7 @@ class constanceTestCase(TestCase):
         out = StringIO()
         call_command('constance', 'list', stdout=out)
         out.seek(0)
-        self.assertEqual(out.getvalue().count('\n'), 31)  # 6 log/pid keys removed (3.5)
+        self.assertEqual(out.getvalue().count('\n'), 32)  # 6 log/pid keys removed (3.5); +SOPDS_CONVERT_TIMEOUT
         out.close()
 
     def test_constance_set_get_attr(self):

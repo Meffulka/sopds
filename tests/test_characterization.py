@@ -135,7 +135,7 @@ def test_download_plain_file(client, scanned_library, data_dir):
     response = client.get(reverse("opds:download", kwargs={"book_id": book.id, "zip_flag": 0}))
     assert response.status_code == 200
     with open(os.path.join(data_dir, "262001.fb2"), "rb") as f:
-        assert response.content == f.read()
+        assert response.getvalue() == f.read()
     assert response["Content-Disposition"].startswith("attachment;")
 
 
@@ -144,14 +144,14 @@ def test_download_from_zip(client, scanned_library, data_dir):
     response = client.get(reverse("opds:download", kwargs={"book_id": book.id, "zip_flag": 0}))
     assert response.status_code == 200
     with zipfile.ZipFile(os.path.join(data_dir, "books.zip")) as z:
-        assert response.content == z.read("539273.fb2")
+        assert response.getvalue() == z.read("539273.fb2")
 
 
 def test_download_as_zip(client, scanned_library, data_dir):
     book = _book("262001.fb2")
     response = client.get(reverse("opds:download", kwargs={"book_id": book.id, "zip_flag": 1}))
     assert response.status_code == 200
-    with zipfile.ZipFile(io.BytesIO(response.content)) as z:
+    with zipfile.ZipFile(io.BytesIO(response.getvalue())) as z:
         (name,) = z.namelist()
         with open(os.path.join(data_dir, "262001.fb2"), "rb") as f:
             assert z.read(name) == f.read()

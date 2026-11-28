@@ -23,15 +23,20 @@ def reader(db):
 
 
 @pytest.fixture(autouse=True)
-def _stub_html_converter(monkeypatch):
-    """ViewHtml shells out to /sopds/convert/fb2_to_html.py (image-only path)."""
-    from opds_catalog import dl
+def _stub_converters(monkeypatch):
+    """Converters (fb2c, fb2_to_html.py) are image-only; stub the service layer."""
+    import tempfile
 
-    def fake_run(args, check):
-        with open(args[-1], "w", encoding="utf-8") as f:
-            f.write("<html><head></head><body>book</body></html>")
+    from opds_catalog.services import book_files
 
-    monkeypatch.setattr(dl.subprocess, "run", fake_run)
+    def fake_convert(book, fmt):
+        out = tempfile.TemporaryFile()
+        out.write(b"converted")
+        out.seek(0)
+        return out
+
+    monkeypatch.setattr(book_files, "render_html", lambda book: "<html><head></head><body>book</body></html>")
+    monkeypatch.setattr(book_files, "convert", fake_convert)
 
 
 @pytest.fixture(autouse=True)
