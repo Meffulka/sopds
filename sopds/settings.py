@@ -128,14 +128,23 @@ LOGGING = {
     'formatters': {
         'default': {'format': '%(asctime)s %(levelname)-8s %(name)s %(message)s'},
     },
+    'filters': {
+        'redact_secrets': {'()': 'sopds.logging_filters.RedactSecretsFilter'},
+    },
     'handlers': {
         'console': {
             'class': 'logging.StreamHandler',
             'stream': 'ext://sys.stdout',
             'formatter': 'default',
+            'filters': ['redact_secrets'],
         },
     },
     'root': {'handlers': ['console'], 'level': env_str("LOG_LEVEL", "INFO")},
+    # httpx logs every request URL at INFO; Telegram URLs contain the bot token.
+    'loggers': {
+        'httpx': {'level': 'WARNING'},
+        'httpcore': {'level': 'WARNING'},
+    },
 }
 
 # Extract INPX book annotations during the scan (slow: opens every archive member);
