@@ -1,0 +1,31 @@
+# Домашний кластер k3s. Тег образа задаётся при установке: --set image.tag=<sha>
+# Секреты: Secret "sopds-secrets" в namespace sopds (ключи SECRET_KEY, DB_PASS,
+# SOPDS_SU_PASS, TELEGRAM_BOT_TOKEN) создаётся вручную, в git его нет.
+existingSecret: sopds-secrets
+
+imagePullSecrets:
+  - name: ghcr-pull
+
+database:
+  host: pg-home-rw.home-database.svc
+  port: 5432
+  name: sopds
+  user: sopds
+
+library:
+  hostPath: /storage/books
+
+# Библиотека — локальный диск узла nuc.
+nodeSelector:
+  kubernetes.io/hostname: nuc
+
+ingress:
+  enabled: true
+  className: traefik
+  host: sopds.puzihome.duckdns.org
+  tlsSecretName: sopds-tls
+  certManagerIssuer: letsencrypt-prod
+  httpsRedirectMiddleware: default-https-redirect@kubernetescrd
+
+telebot:
+  enabled: true

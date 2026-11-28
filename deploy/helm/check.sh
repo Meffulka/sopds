@@ -23,3 +23,10 @@ helm template sopds "$CHART" -n sopds "${K3S_ARGS[@]}" \
 
 echo "== helm unittest =="
 helm unittest "$CHART"
+
+echo "== rendered output has no Secret objects =="
+if helm template sopds "$CHART" -n sopds "${CI_ARGS[@]}" "${K3S_ARGS[@]}" | grep -E '^kind: Secret$'; then
+  echo "chart must not render Secret objects" >&2
+  exit 1
+fi
+echo ok

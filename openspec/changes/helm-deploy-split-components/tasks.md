@@ -1,16 +1,16 @@
 ## 1. Чарт: каркас и проверки
 
-- [ ] 1.1 CI: `helm lint`, `helm template | kubeconform -strict`, unit-тесты чарта (helm-unittest) — сначала падающие
-- [ ] 1.2 `deploy/helm/sopds/`: `Chart.yaml`, `values.yaml`, `values.schema.json`, `_helpers.tpl` (labels, image, env из `existingSecret`/configmap)
+- [x] 1.1 CI: `helm lint`, `helm template | kubeconform -strict`, unit-тесты чарта (helm-unittest) — сначала падающие
+- [x] 1.2 `deploy/helm/sopds/`: `Chart.yaml`, `values.yaml`, `values.schema.json`, `_helpers.tpl` (labels, image, env из `existingSecret`/configmap)
 
 ## 2. Компоненты
 
-- [ ] 2.1 web Deployment (gunicorn, probes `/healthz`/`/readyz`/startup, resources, securityContext, emptyDir) + Service
-- [ ] 2.2 scanner Deployment (`replicas: 1`, `Recreate`)
-- [ ] 2.3 telebot Deployment (`telebot.enabled`, `replicas: 1`, `Recreate`, `TELEGRAM_BOT_TOKEN`)
-- [ ] 2.4 init Job hook (`pre-install,pre-upgrade`) с `sopds_init`; CronJob `clearsessions`
-- [ ] 2.5 Ingress (traefik, `traefik.io` middleware, cert-manager), библиотека `hostPath`|`existingClaim` RO, `nodeSelector`, `imagePullSecrets`
-- [ ] 2.6 helm-unittest на требования спеки: Recreate у scanner/telebot, readOnly библиотека, отсутствие секретов в рендере, bot disabled
+- [x] 2.1 web Deployment (gunicorn, probes `/healthz`/`/readyz`/startup, resources, securityContext, emptyDir) + Service
+- [x] 2.2 scanner Deployment (`replicas: 1`, `Recreate`)
+- [x] 2.3 telebot Deployment (`telebot.enabled`, `replicas: 1`, `Recreate`, `TELEGRAM_BOT_TOKEN`)
+- [x] 2.4 init Job hook (`pre-install,pre-upgrade`) с `sopds_init`; CronJob `clearsessions`
+- [x] 2.5 Ingress (traefik, `traefik.io` middleware, cert-manager), библиотека `hostPath`|`existingClaim` RO, `nodeSelector`, `imagePullSecrets`
+- [x] 2.6 helm-unittest на требования спеки: Recreate у scanner/telebot, readOnly библиотека, отсутствие секретов в рендере, bot disabled
 
 ## 3. Окружение k3s
 

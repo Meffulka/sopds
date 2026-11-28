@@ -4,10 +4,9 @@ values:
 tests:
   - it: chart renders no Secret objects
     asserts:
-      - hasDocuments:
-          count: 7
-      - isNotKind:
-          of: Secret
+      - notEqual:
+          path: kind
+          value: Secret
 
   - it: image tag is mandatory (no floating latest)
     template: web-deployment.yaml

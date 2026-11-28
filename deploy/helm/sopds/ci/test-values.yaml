@@ -4,3 +4,5 @@ image:
 existingSecret: sopds-secrets
 ingress:
   host: sopds.example.org
+database:
+  host: pg.example.svc
