@@ -10,5 +10,5 @@
 
 ## 3. Проверка
 
-- [ ] 3.1 `pytest` + `ruff` зелёные; ручная проверка в OPDS-читалке (обложки с авторизацией грузятся)
-- [ ] 3.2 `openspec validate security-hardening --strict`
+- [ ] 3.1 `pytest` + `ruff` зелёные; ручная проверка в OPDS-читалке (обложки с авторизацией грузятся) — pytest/ruff зелёные; ручная проверка в читалке ожидает владельца
+- [x] 3.2 `openspec validate security-hardening --strict`
