@@ -46,7 +46,6 @@ INSTALLED_APPS = [
     'sopds_web_backend',
     'django.contrib.admin',
     'django.contrib.staticfiles',
-    'constance.backends.database',
     'constance',
 ]
 
