@@ -75,36 +75,32 @@
 - apscheduler 3.3.0
 - django-picklefield
 - lxml
-- python-telegram-bot 13.5
+- python-telegram-bot 22 (async)
 
-Для работы проекта необходимо установить указанные  зависимости: 
+Зависимости описаны в `pyproject.toml` / `uv.lock` (Python 3.13, Django 5.2, PostgreSQL). Установка через [uv](https://docs.astral.sh/uv/):
 
-	yum install python3                            # команда установки для RHEL, Fedora, CentOS
-	python3 -m pip install -r requirements.txt
-   
-1.3 Производим инициализацию базы данных и заполнение начальными данными (жанры)
+	uv sync
 
-	python3 manage.py migrate
-	python3 manage.py sopds_util clear
-	
-1.4 Cоздаем суперпользователя
+Конфигурация процессов задаётся переменными окружения: `SECRET_KEY` (обязательно), `DB_HOST`, `DB_PORT`,
+`DB_NAME`, `DB_USER`, `DB_PASS`, `TIME_ZONE`, `ALLOWED_HOSTS`, `CSRF_TRUSTED_ORIGINS`, `DEBUG` (см. `sopds/settings.py`).
 
-	python3 manage.py createsuperuser
-	
-1.5 Настраиваем путь к Вашему каталогу с книгами и при необходимости переключаем язык интерфейса на русский
+1.3 Инициализация базы данных (миграции, жанры, суперпользователь, базовые настройки; повторный запуск безопасен)
 
-	python3 manage.py sopds_util setconf SOPDS_ROOT_LIB 'Путь к каталогу с книгами'
-	python3 manage.py sopds_util setconf SOPDS_LANGUAGE ru-RU
-		
-1.6 Запускаем SCANNER сервер (опционально, необходим для автоматизированного периодического пересканирования коллекции) 
-    Примите во внимание, что в  настройках по умолчанию задан периодический запуск сканирования 2 раза в день 12:00 и 0:00.
+	SOPDS_SU_NAME=admin SOPDS_SU_EMAIL=admin@example.com SOPDS_SU_PASS='...' \
+	SOPDS_ROOT_LIB='Путь к каталогу с книгами' SOPDS_LANGUAGE=ru-RU \
+	uv run python manage.py sopds_init
 
-	python3 manage.py sopds_scanner start --daemon
+1.4 Запуск SCANNER (foreground-процесс, расписание задаётся настройками SOPDS_SCAN_SHED_*)
 
-1.7 Запускаем встроенный HTTP/OPDS сервер
+	uv run python manage.py sopds_scanner start
 
-	python3 manage.py sopds_server start --daemon
-	
+1.5 Запуск web/OPDS сервера (gunicorn; статика отдаётся whitenoise после `collectstatic`)
+
+	uv run python manage.py collectstatic --noinput
+	uv run gunicorn sopds.wsgi:application --bind 0.0.0.0:8001
+
+Проверки для оркестратора: `GET /healthz` (liveness), `GET /readyz` (readiness, проверяет БД).
+
 Однако наилучшим способом, все же является настройка в качестве HTTP/OPDS серверов Apache или Nginx 
 (точка входа ./sopds/wsgi.py)
 	
@@ -139,16 +135,12 @@
 В результате, вам будет выдан API_TOKEN, который нужно использовать в следующих командах, которые запустят Вашего личного 
 телеграм-бота, который позволит Вам, используя мессенджер Telegram получать быстрый доступ к личной библиотеке.    
 
-    python3 manage.py sopds_util setconf SOPDS_TELEBOT_API_TOKEN  "<Telegram API Token>"
-    python3 manage.py sopds_util setconf SOPDS_TELEBOT_AUTH False
-    python3 manage.py sopds_telebot start --daemon
-    
-Командой,    
+    export TELEGRAM_BOT_TOKEN="<Telegram API Token>"   # или: sopds_util setconf SOPDS_TELEBOT_API_TOKEN "<token>"
+    python3 manage.py sopds_telebot start              # работает в foreground (long polling)
 
-    python3 manage.py sopds_util setconf SOPDS_TELEBOT_AUTH True
-    
-можно ограничить использование Вашего бота пользователями Telegram. В этом случае Ваш бот будет обслуживать запросы только таких 
-пользователей, чье имя в telegram совпадает с существующим имененм пользователей в вашей БД Simple OPDS.
+Без токена команда завершается с кодом 1. Бот открыт всем пользователям Telegram (авторизация удалена);
+отправка файлов ограничена **SOPDS_TELEBOT_FILES_PER_MIN** в минуту на чат. Файлы больше 50 МБ бот не отправляет,
+а даёт ссылку на скачивание с сайта (**SOPDS_TELEBOT_SITE_URL**, по умолчанию из env `SOPDS_SITE_URL`).
 
 	
 #### 2. Настройка базы данных MySQL (опционально, но очень желательно для увеличения производительности).
@@ -461,9 +453,11 @@ MySQL по сравнению с sqlite работает гораздо быст
 (по умолчанию SOPDS_CACHE_TIME = 1200)
 
 **SOPDS_TELEBOT_API_TOKEN** - API TOKEN для Telegram Бота
-**SOPDS_TELEBOT_AUTH** - Если True, то Бот будет предоставлять доступ к библиотеке, только пользователям, чье имя в Telegram совпадает с именем
-существующего пользователя в БД Simple OPDS.
-(по умолчанию SOPDS_TELEBOT_AUTH = True)
+**SOPDS_TELEBOT_FILES_PER_MIN** - Сколько файлов бот отправляет в один чат за минуту
+(по умолчанию SOPDS_TELEBOT_FILES_PER_MIN = 10)
+
+**SOPDS_TELEBOT_SITE_URL** - Публичный адрес сайта для ссылок на файлы больше 50 МБ
+(по умолчанию из env SOPDS_SITE_URL, пусто - без ссылки)
 
 **SOPDS_TELEBOT_MAXITEMS** - Максимальное число одновременно выводимых элеменов в сообщении Telegram
 (по умолчанию SOPDS_TELEBOT_MAXITEMS = 10)

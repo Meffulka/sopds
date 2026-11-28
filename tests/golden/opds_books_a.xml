@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom" xmlns:dcterms="http://purl.org/dc/terms">
+<id>http://testserver/opds/search/books/a/7/</id><icon>/static/images/favicon.ico</icon>
+<link href="http://testserver/opds/search/books/a/7/" rel="self" type="application/atom+xml;profile=opds-catalog;kind=navigation"/>
+<link href="/opds/" rel="start" type="application/atom+xml;profile=opds-catalog;kind=navigation"/>
+<title>HomeLib | Books found (doubles hide)</title>
+<subtitle>Домашняя библиотека Version 0.47-devel.</subtitle>
+<updated/>
+<link href="/opds/search/{searchTerms}/" rel="search" type="application/atom+xml"/>
+<entry>
+<id>b:7</id>
+<title>Golden 0000</title>
+<link href="http://testserver/opds/download/7/0/" rel="alternate"/>
+<link href="/opds/download/7/0/" rel="http://opds-spec.org/acquisition/open-access" type="application/fb2+xml"/>
+<link href="/opds/download/7/1/" rel="http://opds-spec.org/acquisition/open-access" type="application/fb2+zip"/>
+<link href="/opds/cover/7/" rel="http://opds-spec.org/image" type="image/jpeg"/>
+<link href="/opds/thumb/7/" rel="http://opds-spec.org/thumbnail" type="image/jpeg"/>
+<updated/>
+<content type="text/html">&lt;b&gt; Book name: &lt;/b&gt;Golden 0000&lt;br/&gt;&lt;b&gt;Authors: &lt;/b&gt;Author A0000, Author B0000&lt;br/&gt;&lt;b&gt;Genres: &lt;/b&gt;Science fiction&lt;br/&gt;&lt;b&gt;Series: &lt;/b&gt;Saga&lt;br/&gt;&lt;b&gt;No in Series: &lt;/b&gt;0&lt;br/&gt;&lt;b&gt;File: &lt;/b&gt;golden_0000.fb2&lt;br/&gt;&lt;b&gt;File size: &lt;/b&gt;12&lt;br/&gt;&lt;b&gt;Changes date: &lt;/b&gt;2020-01-01&lt;br/&gt;&lt;p class='book'&gt;Annotation 0&lt;/p&gt;</content>
+<author><name>Author A0000</name></author><link href="/opds/search/books/a/7/" rel="related" title="All books by Author A0000" type="application/atom+xml;profile=opds-catalog"/>
+<author><name>Author B0000</name></author><link href="/opds/search/books/a/8/" rel="related" title="All books by Author B0000" type="application/atom+xml;profile=opds-catalog"/>
+<category label="Science fiction" term="Science fiction"/>
+</entry></feed>

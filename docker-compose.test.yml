@@ -1,0 +1,15 @@
+# PostgreSQL for the pytest suite: docker compose -f docker-compose.test.yml up -d postgres
+services:
+  postgres:
+    image: postgres:18
+    environment:
+      POSTGRES_DB: sopds
+      POSTGRES_USER: sopds
+      POSTGRES_PASSWORD: sopds
+    ports:
+      - "${SOPDS_TEST_PG_PORT:-55432}:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U sopds -d sopds"]
+      interval: 2s
+      timeout: 3s
+      retries: 30

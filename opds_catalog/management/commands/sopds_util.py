@@ -1,23 +1,22 @@
 from django.core.management.base import BaseCommand
 from django.core.management import call_command
 from django.db import transaction
-from django.db import connection
-from django.conf import settings as main_settings
 
-from opds_catalog import opdsdb
+from opds_catalog import annotations, opdsdb
 from opds_catalog import models
 from opds_catalog.models import Counter
+from opds_catalog.search import normalize_search
 
-from constance import config
 
 class Command(BaseCommand):
     help = 'Utils for SOPDS.'
     verbose = False
         
     def add_arguments(self, parser):
-        parser.add_argument('command', action="store", nargs='*', help='Use [ clear | info | save_mygenres | load_mygenres | setconf | getconf | pg_optimize ]')
+        parser.add_argument('command', action="store", nargs='*', help='Use [ clear | info | save_mygenres | load_mygenres | setconf | getconf | pg_optimize | renormalize | fill_annotations ]')
         parser.add_argument('--verbose',action='store_true', dest='verbose', default=False, help='Set verbosity level for books collection scan.')  
         parser.add_argument('--nogenres',action='store_true', dest='nogenres', default=False, help='Not install genres fom fixtures.')              
+        parser.add_argument('--batch-size', action='store', type=int, dest='batch_size', default=5000, help='Rows per batch for renormalize.')
 
     def handle(self, *args, **options):
         action = options['command'][0] 
@@ -43,6 +42,11 @@ class Command(BaseCommand):
             self.getconf(self.confparam)
         elif action == "pg_optimize":
             self.pg_optimize()
+        elif action == "renormalize":
+            self.renormalize(options['batch_size'])
+        elif action == "fill_annotations":
+            filled, failed = annotations.fill_annotations(batch_size=options['batch_size'])
+            self.stdout.write('Annotations filled: %s, failed: %s' % (filled, failed))
 
     def clear(self):
         with transaction.atomic():
@@ -52,6 +56,31 @@ class Command(BaseCommand):
         Counter.objects.update_known_counters()
         opdsdb.pg_optimize(False)
         
+    def renormalize(self, batch_size=5000):
+        """Recompute search columns from title/full_name/ser with normalize_search, in pk batches."""
+        columns = ((models.Book, 'title', 'search_title', models.SIZE_BOOK_TITLE),
+                   (models.Author, 'full_name', 'search_full_name', models.SIZE_AUTHOR_NAME),
+                   (models.Series, 'ser', 'search_ser', models.SIZE_SERIES))
+        for model, src, dst, size in columns:
+            updated = 0
+            last_id = 0
+            while True:
+                rows = list(model.objects.filter(id__gt=last_id).order_by('id').only('id', src, dst)[:batch_size])
+                if not rows:
+                    break
+                last_id = rows[-1].id
+                changed = []
+                for row in rows:
+                    value = normalize_search(getattr(row, src))[:size]
+                    if getattr(row, dst) != value:
+                        setattr(row, dst, value)
+                        changed.append(row)
+                if changed:
+                    with transaction.atomic():
+                        model.objects.bulk_update(changed, [dst])
+                    updated += len(changed)
+            self.stdout.write('%s: updated %s' % (model.__name__, updated))
+
     def info(self):
         Counter.objects.update_known_counters()
         self.stdout.write('Books count    = %s'%Counter.objects.get_counter(models.counter_allbooks))
