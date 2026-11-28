@@ -17,7 +17,6 @@ from django.core.files.storage import default_storage
 from django.forms import fields
 from django.http import HttpResponseRedirect
 from django.template.response import TemplateResponse
-from django.utils import six
 from django.utils.encoding import smart_bytes
 from django.utils.formats import localize
 from django.utils.module_loading import import_string
@@ -79,12 +78,6 @@ def parse_additional_fields(fields):
 
 
 FIELDS.update(parse_additional_fields(settings.ADDITIONAL_FIELDS))
-
-if not six.PY3:
-    FIELDS.update({
-        long: INTEGER_LIKE,
-        unicode: STRING_LIKE,
-    })
 
 
 def get_values():

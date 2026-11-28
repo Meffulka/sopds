@@ -87,6 +87,8 @@ TEMPLATES = [
 
 WSGI_APPLICATION = 'sopds.wsgi.application'
 
+DEFAULT_AUTO_FIELD = 'django.db.models.AutoField'
+
 #### SOPDS DATABASE SETTINGS START ####
 
 # Database
@@ -108,7 +110,7 @@ WSGI_APPLICATION = 'sopds.wsgi.application'
 
 #DATABASES = {
 #    'default': {
-#    'ENGINE': 'django.db.backends.postgresql_psycopg2',
+#    'ENGINE': 'django.db.backends.postgresql',
 #    'NAME': 'sopds',
 #    'USER': 'sopds',
 #    'PASSWORD': 'sopds',
@@ -119,7 +121,7 @@ WSGI_APPLICATION = 'sopds.wsgi.application'
 
 DATABASES = {
     'default': {
-    'ENGINE': 'django.db.backends.postgresql_psycopg2',
+    'ENGINE': 'django.db.backends.postgresql',
     'NAME': os.environ["DB_NAME"],
     'USER': os.environ["DB_USER"],
     'PASSWORD': os.environ["DB_PASS"],
