@@ -12,7 +12,7 @@
 - [x] 2.2 Django 2.2 → 3.2: `postgresql` ENGINE, `{% load static %}`, `django.utils.six`, `DEFAULT_AUTO_FIELD`; тесты зелёные
 - [x] 2.3 Вендоренный `constance/` → pip `django-constance`; тест чтения/записи ключей; прогон миграций на копии прод-дампа (прогон на прод-дампе не выполнен — дамп недоступен агенту; покрыто тестом миграции `constance_config`)
 - [x] 2.4 Django 3.2 → 4.2: `gettext*`, `path/re_path`, escape-последовательности (sopdscan.py:258, views.py:40, book_tools), `Image.ANTIALIAS`; тесты зелёные
-- [ ] 2.5 Django 4.2 → 5.2 + Python 3.13 + psycopg 3: `USE_L10N`, logout по POST в `templates/admin/base.html`, `codecs.open`, `tempfile.mktemp`; тесты зелёные
+- [x] 2.5 Django 4.2 → 5.2 + Python 3.13 + psycopg 3: `USE_L10N`, logout по POST в `templates/admin/base.html`, `codecs.open`, `tempfile.mktemp`; тесты зелёные
 - [ ] 2.6 ruff (конфиг в `pyproject.toml`), исправить находки уровня ошибок
 
 ## 3. Конфигурация и процессы
