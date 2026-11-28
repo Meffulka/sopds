@@ -66,6 +66,9 @@ services:
   scanner:
     <<: *sopds
     command: ["python", "manage.py", "sopds_scanner", "start"]
+    # the image HEALTHCHECK probes the web port, which the scanner does not serve
+    healthcheck:
+      disable: true
     depends_on:
       init:
         condition: service_completed_successfully
