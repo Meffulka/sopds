@@ -13,3 +13,8 @@ venv
 *.db
 .beads-credential-key
 .beads/proxieddb/
+.venv/
+.coverage
+coverage.xml
+htmlcov/
+__pycache__/

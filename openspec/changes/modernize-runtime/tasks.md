@@ -1,6 +1,6 @@
 ## 1. Тестовый каркас (до любых изменений поведения)
 
-- [ ] 1.1 `pyproject.toml` (пока Django 2.2/py3.10-совместимый набор) + pytest-django + `conftest.py` с PostgreSQL из env; `docker-compose.test.yml` с postgres
+- [x] 1.1 `pyproject.toml` (пока Django 2.2/py3.10-совместимый набор) + pytest-django + `conftest.py` с PostgreSQL из env; `docker-compose.test.yml` с postgres
 - [ ] 1.2 Откатить форковый `dateTime` в `opds_catalog/models.py` на `default=timezone.now` / `timezone.now()` (совпадает с `0001`); тест на `addbook` и `update_known_counters`
 - [ ] 1.3 Починить существующие тесты (`assertEquals`, ожидания языка в `tests/test_scan.py:37,76`, setUp `test_models.py:31`)
 - [ ] 1.4 Характеризационные тесты: OPDS-фиды (корень, поиск m/b/e, авторы, серии, жанры), web-поиск, сканер на `tests/data` (fb2/zip/inpx), скачивание/zip через тестовый клиент
