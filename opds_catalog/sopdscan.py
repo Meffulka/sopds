@@ -19,6 +19,9 @@ import zipfile
 from opds_catalog.ziputil import open_zip
 
 from constance import config
+from django.conf import settings
+
+from opds_catalog import annotations
 
 class opdsScanner:
     def __init__(self, logger=None):
@@ -125,6 +128,10 @@ class opdsScanner:
         #    self.books_deleted=opdsdb.books_del_phisical()
             
         self.books_deleted=opdsdb.books_del_phisical()
+
+        if config.SOPDS_INPX_ENABLE and getattr(settings, 'SOPDS_INPX_FILL_ANNOTATIONS', False):
+            filled, failed = annotations.fill_annotations()
+            self.logger.info('INPX annotations filled: %s, failed: %s' % (filled, failed))
         
         self.log_stats()
 

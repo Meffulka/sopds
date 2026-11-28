@@ -8,10 +8,10 @@ Pages never read archives or write: an annotation that was not extracted yet
 from django.db.models import Prefetch
 from django.utils.html import strip_tags
 
+from opds_catalog.annotations import ANNOTATION_NOT_YET
 from opds_catalog.models import bauthor, bookshelf
 from opds_catalog.pagination import PageWindow
 
-ANNOTATION_NOT_YET = "NotYet"
 # Rows fetched per query while pulling the doubles of the last item from the next page.
 DOUBLES_LOOKAHEAD = 60
 
