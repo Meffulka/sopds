@@ -38,13 +38,13 @@ PostgreSQL внутри образа **нет** — нужна внешняя Б
 ```bash
 export SECRET_KEY="$(python3 -c 'import secrets; print(secrets.token_urlsafe(50))')"
 export LIBRARY_PATH=/path/to/library
-docker compose up -d --build
-docker compose run --rm init          # миграции, жанры, администратор
+docker compose up -d --build         # db -> init (sopds_init, one-shot) -> web + scanner
 open http://localhost:8001/
 ```
 
 Миграция существующей базы: восстановить дамп в сервис `db`
-(`docker compose exec -T db psql -U sopds sopds < dump.sql`), затем `docker compose run --rm init`.
+(`docker compose exec -T db psql -U sopds sopds < dump.sql`), затем `docker compose run --rm init` (применит недостающие миграции).
+Порт БД на хосте задаётся `DB_HOST_PORT` (по умолчанию 5432).
 
 ## Сборка вручную
 
