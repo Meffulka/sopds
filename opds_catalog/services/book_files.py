@@ -93,6 +93,12 @@ class _ArchiveMemberStream:
             self._fz.close()
             raise
 
+    def __getattr__(self, name):
+        # readline/readinto/peek/... used by parsers (covers) are delegated.
+        if name.startswith("_"):
+            raise AttributeError(name)
+        return getattr(self._fo, name)
+
     def read(self, size=-1):
         return self._fo.read(size)
 

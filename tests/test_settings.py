@@ -95,10 +95,16 @@ def test_debug_disabled_in_tests():
 
 
 @pytest.mark.django_db
-def test_server_error_page_has_no_traceback(client):
+def test_server_error_page_has_no_traceback(client, monkeypatch):
     client.raise_request_exception = False
     from constance import config
     config.SOPDS_AUTH = False
+
+    def boom(*args, **kwargs):
+        raise RuntimeError("boom")
+
+    # A missing book is a 404 now (book-files-service); force an unhandled error instead.
+    monkeypatch.setattr("opds_catalog.dl.get_object_or_404", boom)
     response = client.get(reverse("opds:download", kwargs={"book_id": 999999, "zip_flag": 0}))
     assert response.status_code == 500
     body = response.content.decode()

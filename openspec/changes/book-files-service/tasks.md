@@ -11,7 +11,7 @@
 
 ## 3. Перевод вьюх
 
-- [ ] 3.1 `Download`, `ConvertFB2`, `ViewHtml` на сервис + `FileResponse`; 404 при отсутствии; удалить `getFileData*` и дубли
+- [x] 3.1 `Download`, `ConvertFB2`, `ViewHtml` на сервис + `FileResponse`; 404 при отсутствии; удалить `getFileData*` и дубли
 
 ## 4. Проверка
 
