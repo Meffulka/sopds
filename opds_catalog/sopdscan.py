@@ -15,7 +15,9 @@ from django.utils.translation import ugettext as _
 
 from opds_catalog import opdsdb
 from opds_catalog import inpx_parser
-import opds_catalog.zipf as zipfile
+import zipfile
+
+from opds_catalog.ziputil import open_zip
 
 from constance import config
 
@@ -204,7 +206,7 @@ class opdsScanner:
         else:                   
             zip_process_error = 0
             try:
-                z = zipfile.ZipFile(file, 'r', allowZip64=True)
+                z = open_zip(file)
                 filelist = z.namelist()
                 cat = opdsdb.addcattree(rel_file, opdsdb.CAT_ZIP, zsize)
                 for n in filelist:

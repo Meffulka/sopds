@@ -16,7 +16,9 @@ from django.db.models import Q
 from django.http import HttpResponseForbidden
 
 from book_tools.format import create_bookfile
-import opds_catalog.zipf as zipfile
+import zipfile
+
+from opds_catalog.ziputil import open_zip
 from opds_catalog import models
 from opds_catalog.models import Book, Author, Series, bookshelf, Counter, Catalog, Genre, lang_menu
 from opds_catalog import settings
@@ -33,7 +35,7 @@ def get_annotation(mybook):
     path, inpx_name = os.path.split(inpx_path)
     full_path = os.path.join(path,zip_name)
     fz = codecs.open(full_path, "rb")
-    z = zipfile.ZipFile(fz, 'r', allowZip64=True)
+    z = open_zip(fz)
     fo = z.open(mybook.filename)
     book_data = create_bookfile(fo, mybook.filename)
     annotation = book_data.description if book_data.description else ''
