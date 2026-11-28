@@ -9,6 +9,7 @@ from django.utils.translation import gettext as _
 from django.contrib.auth import authenticate, login, logout, REDIRECT_FIELD_NAME
 from django.contrib.auth.decorators import user_passes_test
 from django.views.decorators.vary import vary_on_headers
+from django.utils import translation
 from django.urls import reverse, reverse_lazy
 from django.utils.html import strip_tags
 
@@ -60,6 +61,9 @@ def sopds_processor(request):
     args['fb2toepub'] = (config.SOPDS_FB2TOEPUB!="")
     args['nozip'] = settings.NOZIP_FORMATS
     args['cache_t']=0
+    # fragment cache key part: never share cached HTML between users or languages
+    user_pk = getattr(getattr(request, 'user', None), 'pk', None)
+    args['cache_vary'] = '%s:%s' % (user_pk or 'anon', translation.get_language())
 
     if config.SOPDS_ALPHABET_MENU:
         args['lang_menu'] = lang_menu
@@ -95,7 +99,7 @@ def sopds_processor(request):
     return args
 
 # Create your views here.
-@vary_on_headers("HTTP_ACCEPT_LANGUAGE")
+@vary_on_headers("Accept-Language")
 @sopds_login(url='web:login')
 def SearchBooksView(request):
     #Read searchtype, searchterms, searchterms0, page from form
@@ -275,7 +279,7 @@ def SearchBooksView(request):
         
     return render(request,'sopds_books.html', args)
 
-@vary_on_headers("HTTP_ACCEPT_LANGUAGE")
+@vary_on_headers("Accept-Language")
 @sopds_login(url='web:login')
 def SearchSeriesView(request):
     #Read searchtype, searchterms, searchterms0, page from form
@@ -321,7 +325,7 @@ def SearchSeriesView(request):
 
     return render(request,'sopds_series.html', args)
 
-@vary_on_headers("HTTP_ACCEPT_LANGUAGE")
+@vary_on_headers("Accept-Language")
 @sopds_login(url='web:login')
 def SearchAuthorsView(request):
     #Read searchtype, searchterms, searchterms0, page from form    
@@ -363,7 +367,7 @@ def SearchAuthorsView(request):
                                     
     return render(request,'sopds_authors.html', args)
 
-@vary_on_headers("HTTP_ACCEPT_LANGUAGE")
+@vary_on_headers("Accept-Language")
 @sopds_login(url='web:login')
 def CatalogsView(request):   
     args = {}
@@ -427,7 +431,7 @@ def CatalogsView(request):
       
     return render(request,'sopds_catalogs.html', args)  
 
-@vary_on_headers("HTTP_ACCEPT_LANGUAGE")
+@vary_on_headers("Accept-Language")
 @sopds_login(url='web:login')
 def BooksView(request):   
     args = {}
@@ -464,7 +468,7 @@ def BooksView(request):
       
     return render(request,'sopds_selectbook.html', args)      
 
-@vary_on_headers("HTTP_ACCEPT_LANGUAGE")
+@vary_on_headers("Accept-Language")
 @sopds_login(url='web:login')
 def AuthorsView(request):   
     args = {}
@@ -501,7 +505,7 @@ def AuthorsView(request):
       
     return render(request,'sopds_selectauthor.html', args)
 
-@vary_on_headers("HTTP_ACCEPT_LANGUAGE")
+@vary_on_headers("Accept-Language")
 @sopds_login(url='web:login')
 def SeriesView(request):   
     args = {}
@@ -538,7 +542,7 @@ def SeriesView(request):
       
     return render(request,'sopds_selectseries.html', args)
 
-@vary_on_headers("HTTP_ACCEPT_LANGUAGE")
+@vary_on_headers("Accept-Language")
 @sopds_login(url='web:login')
 def GenresView(request):   
     args = {}
@@ -564,7 +568,7 @@ def GenresView(request):
        
     return render(request,'sopds_selectgenres.html', args)
 
-@vary_on_headers("HTTP_ACCEPT_LANGUAGE")
+@vary_on_headers("Accept-Language")
 @sopds_login(url='web:login')
 def BSDelView(request):
     if request.GET:
@@ -578,7 +582,7 @@ def BSDelView(request):
     
     return redirect("%s?searchtype=u"%reverse("web:searchbooks"))
 
-@vary_on_headers("HTTP_ACCEPT_LANGUAGE")
+@vary_on_headers("Accept-Language")
 @sopds_login(url='web:login')
 def BSClearView(request):
     bookshelf.objects.filter(user=request.user).delete()
@@ -618,7 +622,7 @@ def LoginView(request):
     return handler403(request,args)
     #return render(request, 'sopds_login.html', args)
 
-@vary_on_headers("HTTP_ACCEPT_LANGUAGE")
+@vary_on_headers("Accept-Language")
 @sopds_login(url='web:login')
 def LogoutView(request):
     logout(request)
