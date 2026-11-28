@@ -1,0 +1,163 @@
+"""Synchronous bot services (ORM + files). Call from async code via ``telebot.handlers.run_sync``."""
+import logging
+from dataclasses import dataclass, field
+
+from constance import config
+from django.contrib.postgres.aggregates import StringAgg
+from django.core.paginator import Paginator
+from django.db.models import CharField, Count, F, Max, OuterRef, Q, Subquery
+from django.db.models.functions import Cast
+
+from opds_catalog import opdsdb
+from opds_catalog import settings as opds_settings
+from opds_catalog.models import Book, bauthor
+from opds_catalog.search import normalize_search
+
+logger = logging.getLogger("sopds.telebot")
+
+INPX_PLACEHOLDER = "NotYet"
+ANNOTATION_STRIP = " '\\&\n-.#`"
+
+
+@dataclass(frozen=True)
+class BookItem:
+    id: int
+    title: str
+    authors: str
+    doubles: int = 1
+
+
+@dataclass(frozen=True)
+class SearchPage:
+    query: str
+    number: int
+    num_pages: int
+    count: int
+    items: list = field(default_factory=list)
+
+
+@dataclass(frozen=True)
+class BookCard:
+    id: int
+    title: str
+    authors: str
+    annotation: str
+    format: str
+    variants: list
+
+
+def _matching_books(query):
+    term = normalize_search(query)
+    by_author = bauthor.objects.filter(author__search_full_name__contains=term).values("book_id")
+    # id__in subquery instead of a join: one row per book, no DISTINCT over the whole result.
+    return Book.objects.filter(Q(search_title__contains=term) | Q(id__in=by_author))
+
+
+def _author_key():
+    keys = (bauthor.objects.filter(book=OuterRef("pk")).values("book")
+            .annotate(k=StringAgg(Cast("author_id", CharField()), ",", order_by="author_id"))
+            .values("k"))
+    return Subquery(keys, output_field=CharField())
+
+
+def _rows(query):
+    books = _matching_books(query)
+    if config.SOPDS_DOUBLES_HIDE:
+        # Doubles = same normalized title and same set of authors; newest id represents the group.
+        return (books.annotate(auth_key=_author_key())
+                .values("search_title", "auth_key")
+                .annotate(rep_id=Max("id"), rep_title=Max("title"), doubles=Count("id"))
+                .order_by("search_title", "auth_key"))
+    return books.values(rep_id=F("id"), rep_title=F("title")).order_by("search_title", "-docdate", "id")
+
+
+def authors_by_book(book_ids):
+    """``{book_id: "A, B"}`` for the given books in one query."""
+    names = {}
+    rows = (bauthor.objects.filter(book_id__in=book_ids)
+            .values_list("book_id", "author__full_name").order_by("author__full_name", "author_id"))
+    for book_id, name in rows:
+        names.setdefault(book_id, []).append(name)
+    return dict((k, ", ".join(v)) for k, v in names.items())
+
+
+def search_page(query, page, per_page):
+    """One page of books whose title or author matches ``query``; ``page`` is clamped to range."""
+    paginator = Paginator(_rows(query), per_page)
+    current = paginator.get_page(max(1, int(page)))
+    rows = list(current.object_list)
+    authors = authors_by_book([r["rep_id"] for r in rows])
+    items = [BookItem(id=r["rep_id"], title=r["rep_title"], authors=authors.get(r["rep_id"], ""),
+                      doubles=r.get("doubles", 1)) for r in rows]
+    return SearchPage(query=query, number=current.number, num_pages=paginator.num_pages,
+                      count=paginator.count, items=items)
+
+
+def variants_for(fmt):
+    """Download variants offered for a book format: orig, zip, epub, mobi."""
+    variants = ["orig"]
+    if fmt not in opds_settings.NOZIP_FORMATS:
+        variants.append("zip")
+    if fmt == "fb2":
+        if config.SOPDS_FB2TOEPUB:
+            variants.append("epub")
+        if config.SOPDS_FB2TOMOBI:
+            variants.append("mobi")
+    return variants
+
+
+def _clean_annotation(text):
+    if isinstance(text, bytes):
+        text = text.decode("utf-8", "replace")
+    return (text or "").strip(ANNOTATION_STRIP)
+
+
+def _inpx_annotation(book):
+    """INPX rows carry no annotation; read it from the book file once and store it."""
+    from book_tools.format import create_bookfile
+
+    from opds_catalog.services import book_files
+
+    try:
+        with book_files.open_stream(book) as stream:
+            parsed = create_bookfile(stream, book.filename)
+        annotation = _clean_annotation(parsed.description)
+    except Exception as exc:  # missing file or unparsable book: show the card without annotation
+        logger.warning("No annotation for book %s: %s", book.id, exc)
+        return ""
+    Book.objects.filter(id=book.id).update(annotation=annotation[:opdsdb.SIZE_BOOK_ANNOTATION])
+    return annotation
+
+
+def get_book(book_id):
+    return Book.objects.filter(id=book_id).first()
+
+
+def book_card(book_id):
+    book = get_book(book_id)
+    if book is None:
+        return None
+    annotation = book.annotation or ""
+    if annotation == INPX_PLACEHOLDER:
+        annotation = _inpx_annotation(book) if book.cat_type == opdsdb.CAT_INP else ""
+    return BookCard(id=book.id, title=book.title, authors=authors_by_book([book.id]).get(book.id, ""),
+                    annotation=annotation, format=book.format, variants=variants_for(book.format))
+
+
+def cached_file_id(book_id, variant):
+    from telebot.models import TelegramFileCache
+
+    return (TelegramFileCache.objects.filter(book_id=book_id, variant=variant)
+            .values_list("file_id", flat=True).first())
+
+
+def remember_file_id(book_id, variant, file_id):
+    from telebot.models import TelegramFileCache
+
+    TelegramFileCache.objects.update_or_create(book_id=book_id, variant=variant, defaults=dict(file_id=file_id))
+
+
+def forget_file_id(book_id, variant):
+    from telebot.models import TelegramFileCache
+
+    TelegramFileCache.objects.filter(book_id=book_id, variant=variant).delete()
