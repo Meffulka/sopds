@@ -15,8 +15,10 @@ from django.utils import translation
 
 from django.contrib.postgres.aggregates import StringAgg
 
+from opds_catalog.search import normalize_search
 from opds_catalog.models import Book
-from opds_catalog import settings, dl
+from opds_catalog import settings
+from opds_catalog.services import book_files
 from opds_catalog.opds_paginator import Paginator as OPDS_Paginator
 from sopds_web_backend.settings import HALF_PAGES_LINKS
 from constance import config
@@ -101,8 +103,8 @@ class Command(BaseCommand):
             else:
                 self.logger.info("Query '%s' is too old in query cache."%query)
         q_objects = Q()
-        q_objects.add(Q(search_title__contains=query.upper()), Q.OR)
-        q_objects.add( Q(authors__search_full_name__contains=query.upper()), Q.OR)
+        q_objects.add(Q(search_title__contains=normalize_search(query)), Q.OR)
+        q_objects.add( Q(authors__search_full_name__contains=normalize_search(query)), Q.OR)
         books = Book.objects.filter(q_objects).annotate(authors_set=StringAgg("authors__full_name", delimiter=", "))
         if config.SOPDS_DOUBLES_HIDE:
             books = books.values("title", "search_title", "authors_set").annotate(doubles=Count("filename"), id=Max("id")).order_by("search_title").distinct()
@@ -257,23 +259,27 @@ class Command(BaseCommand):
             self.logger.info("Not find download links: %s" % response)
             return
 
-        filename = dl.getFileName(book)
+        filename = book_files.file_name(book)
         document = None
 
-        if re.match(r'/getfileorig',query):
-            document = dl.getFileData(book)
+        try:
+            if re.match(r'/getfileorig',query):
+                document = book_files.open_stream(book)
 
-        if re.match(r'/getfilezip',query):
-            document = dl.getFileDataZip(book)
-            filename = filename + '.zip'
+            if re.match(r'/getfilezip',query):
+                document = book_files.zip_stream(book)
+                filename = filename + '.zip'
 
-        if re.match(r'/getfileepub',query):
-            document = dl.getFileDataEpub(book)
-            filename = filename.replace('.fb2', '.epub')
+            if re.match(r'/getfileepub',query):
+                document = book_files.convert(book, 'epub')
+                filename = filename.replace('.fb2', '.epub')
 
-        if re.match(r'/getfilemobi',query):
-            document = dl.getFileDataMobi(book)
-            filename = filename.replace('.fb2', '.mobi')
+            if re.match(r'/getfilemobi',query):
+                document = book_files.convert(book, 'mobi')
+                filename = filename.replace('.fb2', '.mobi')
+        except (book_files.BookFileNotFound, book_files.ConversionError, ValueError) as e:
+            self.logger.warning("Book %s not delivered: %s" % (book.id, e))
+            document = None
 
         if document:
             context.bot.send_document(chat_id=callback_query.message.chat_id,document=document,filename=filename)

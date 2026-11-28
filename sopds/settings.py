@@ -15,6 +15,7 @@ All deployment configuration comes from environment variables (see sopds/env.py)
 Defaults of runtime (constance) settings, used until changed in admin:
   SOPDS_ROOT_LIB        default "books/"
   SOPDS_TEMP_DIR        default $TMPDIR/sopds
+  SOPDS_CONVERT_TIMEOUT default 120 (seconds)
   TELEGRAM_BOT_TOKEN    telebot token; when set it overrides the constance value
 """
 
@@ -179,6 +180,7 @@ CONSTANCE_CONFIG = OrderedDict([
 
     ('SOPDS_FB2TOEPUB', ('',_('Path to FB2-EPUB converter program'))),
     ('SOPDS_FB2TOMOBI', ('',_('Path to FB2-MOBI converter program'))),
+    ('SOPDS_CONVERT_TIMEOUT', (env_int('SOPDS_CONVERT_TIMEOUT', 120),_('Converter timeout, seconds'))),
     ('SOPDS_TEMP_DIR', (env_str('SOPDS_TEMP_DIR', os.path.join(tempfile.gettempdir(), 'sopds')),_('Path to temporary files directory'))),
 
 
@@ -190,5 +192,5 @@ CONSTANCE_CONFIG_FIELDSETS = {
     '3. Scanner Options': ('SOPDS_FB2SAX','SOPDS_ZIPSCAN','SOPDS_ZIPCODEPAGE', 'SOPDS_INPX_ENABLE', 'SOPDS_INPX_SKIP_UNCHANGED', 'SOPDS_INPX_TEST_ZIP', 'SOPDS_INPX_TEST_FILES', 'SOPDS_DELETE_LOGICAL'),
     '4. Scanner Shedule': ('SOPDS_SCAN_SHED_MIN', 'SOPDS_SCAN_SHED_HOUR', 'SOPDS_SCAN_SHED_DAY','SOPDS_SCAN_SHED_DOW'),
     '5. Telegramm Bot Options': ('SOPDS_TELEBOT_API_TOKEN','SOPDS_TELEBOT_AUTH','SOPDS_TELEBOT_MAXITEMS'),
-    '6. Converters Options': ('SOPDS_FB2TOEPUB', 'SOPDS_FB2TOMOBI', 'SOPDS_TEMP_DIR'),
+    '6. Converters Options': ('SOPDS_FB2TOEPUB', 'SOPDS_FB2TOMOBI', 'SOPDS_CONVERT_TIMEOUT', 'SOPDS_TEMP_DIR'),
 }
