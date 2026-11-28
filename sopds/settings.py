@@ -17,6 +17,7 @@ Defaults of runtime (constance) settings, used until changed in admin:
   SOPDS_TEMP_DIR        default $TMPDIR/sopds
   SOPDS_CONVERT_TIMEOUT default 120 (seconds)
   TELEGRAM_BOT_TOKEN    telebot token; when set it overrides the constance value
+  SOPDS_SITE_URL        public base URL used by the bot for links to files too large for Telegram
 """
 
 import os
@@ -42,6 +43,7 @@ INSTALLED_APPS = [
     'django.contrib.messages',
     'opds_catalog',
     'sopds_web_backend',
+    'telebot',
     'django.contrib.admin',
     'django.contrib.staticfiles',
     'constance',
@@ -151,8 +153,9 @@ CONSTANCE_CONFIG = OrderedDict([
     ('SOPDS_CACHE_TIME', (1200, _('Pages cache time'))),
 
     ('SOPDS_TELEBOT_API_TOKEN', (env_str('TELEGRAM_BOT_TOKEN', ''), _('Telegramm API Token'))),
-    ('SOPDS_TELEBOT_AUTH', (True,_('Enable telebot authentication. Test presense telegram username in local users database (case insensetive).'))),
     ('SOPDS_TELEBOT_MAXITEMS', (10, _('Max items on page'))),
+    ('SOPDS_TELEBOT_FILES_PER_MIN', (10, _('Max files sent by the bot to one chat per minute'))),
+    ('SOPDS_TELEBOT_SITE_URL', (env_str('SOPDS_SITE_URL', ''), _('Public site URL for download links of files too large for Telegram'))),
 
     ('SOPDS_AUTH', (True,_('Enable authentication'))),
     ('SOPDS_ALPHABET_MENU', (True,_('Enable alphabet submenu'))),
@@ -191,6 +194,6 @@ CONSTANCE_CONFIG_FIELDSETS = {
     '2. Server Options': ('SOPDS_AUTH', 'SOPDS_ALPHABET_MENU', 'SOPDS_DOUBLES_HIDE', 'SOPDS_COVER_SHOW', 'SOPDS_SPLITITEMS', 'SOPDS_MAXITEMS', 'SOPDS_TITLE_AS_FILENAME', 'SOPDS_NOCOVER_PATH'),
     '3. Scanner Options': ('SOPDS_FB2SAX','SOPDS_ZIPSCAN','SOPDS_ZIPCODEPAGE', 'SOPDS_INPX_ENABLE', 'SOPDS_INPX_SKIP_UNCHANGED', 'SOPDS_INPX_TEST_ZIP', 'SOPDS_INPX_TEST_FILES', 'SOPDS_DELETE_LOGICAL'),
     '4. Scanner Shedule': ('SOPDS_SCAN_SHED_MIN', 'SOPDS_SCAN_SHED_HOUR', 'SOPDS_SCAN_SHED_DAY','SOPDS_SCAN_SHED_DOW'),
-    '5. Telegramm Bot Options': ('SOPDS_TELEBOT_API_TOKEN','SOPDS_TELEBOT_AUTH','SOPDS_TELEBOT_MAXITEMS'),
+    '5. Telegramm Bot Options': ('SOPDS_TELEBOT_API_TOKEN','SOPDS_TELEBOT_MAXITEMS','SOPDS_TELEBOT_FILES_PER_MIN','SOPDS_TELEBOT_SITE_URL'),
     '6. Converters Options': ('SOPDS_FB2TOEPUB', 'SOPDS_FB2TOMOBI', 'SOPDS_CONVERT_TIMEOUT', 'SOPDS_TEMP_DIR'),
 }

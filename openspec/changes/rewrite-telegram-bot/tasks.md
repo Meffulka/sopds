@@ -1,8 +1,8 @@
 ## 1. Каркас app
 
-- [ ] 1.1 App `telebot/` в `INSTALLED_APPS`, зависимость `python-telegram-bot[callback-data]` 22.x
-- [ ] 1.2 Тест: команда без токена → exit 1; токен из env приоритетнее constance
-- [ ] 1.3 `telebot/app.py` (`ApplicationBuilder`, `arbitrary_callback_data`, `concurrent_updates`) и команда `sopds_telebot` (foreground, `run_polling`); удалить старый `sopds_telebot.py`
+- [x] 1.1 App `telebot/` в `INSTALLED_APPS`, зависимость `python-telegram-bot[callback-data]` 22.x
+- [x] 1.2 Тест: команда без токена → exit 1; токен из env приоритетнее constance
+- [x] 1.3 `telebot/app.py` (`ApplicationBuilder`, `arbitrary_callback_data`, `concurrent_updates`) и команда `sopds_telebot` (foreground, `run_polling`); удалить старый `sopds_telebot.py`
 
 ## 2. Сервисы (sync, с БД)
 
