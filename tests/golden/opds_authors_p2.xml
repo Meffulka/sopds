@@ -1,0 +1,372 @@
+<?xml version="1.0" encoding="utf-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom" xmlns:dcterms="http://purl.org/dc/terms">
+<id>http://testserver/opds/search/authors/m/Author/</id><icon>/static/images/favicon.ico</icon>
+<link href="http://testserver/opds/search/authors/m/Author/" rel="self" type="application/atom+xml;profile=opds-catalog;kind=navigation"/>
+<link href="/opds/" rel="start" type="application/atom+xml;profile=opds-catalog;kind=navigation"/>
+<title>HomeLib | Authors found</title>
+<subtitle>Домашняя библиотека Version 0.47-devel.</subtitle>
+<updated/>
+<link href="/opds/search/authors/m/Author/1/" rel="prev" title="Previous Page" type="application/atom+xml;profile=opds-catalog"/>
+<link href="/opds/search/authors/m/Author/3/" rel="next" title="Next Page" type="application/atom+xml;profile=opds-catalog"/>
+<link href="/opds/search/{searchTerms}/" rel="search" type="application/atom+xml"/>
+<entry>
+<id>a:127</id>
+<title>Author A0069</title>
+<link href="http://testserver/opds/search/books/as/127/" rel="alternate"/>
+<link href="/opds/search/books/as/127/" rel="subsection" type="application/atom+xml;profile=opds-catalog;kind=navigation"/>
+<content type="text">Books count: 1</content>
+</entry><entry>
+<id>a:8</id>
+<title>Author B0000</title>
+<link href="http://testserver/opds/search/books/as/8/" rel="alternate"/>
+<link href="/opds/search/books/as/8/" rel="subsection" type="application/atom+xml;profile=opds-catalog;kind=navigation"/>
+<content type="text">Books count: 1</content>
+</entry><entry>
+<id>a:10</id>
+<title>Author B0001</title>
+<link href="http://testserver/opds/search/books/as/10/" rel="alternate"/>
+<link href="/opds/search/books/as/10/" rel="subsection" type="application/atom+xml;profile=opds-catalog;kind=navigation"/>
+<content type="text">Books count: 1</content>
+</entry><entry>
+<id>a:12</id>
+<title>Author B0002</title>
+<link href="http://testserver/opds/search/books/as/12/" rel="alternate"/>
+<link href="/opds/search/books/as/12/" rel="subsection" type="application/atom+xml;profile=opds-catalog;kind=navigation"/>
+<content type="text">Books count: 1</content>
+</entry><entry>
+<id>a:14</id>
+<title>Author B0003</title>
+<link href="http://testserver/opds/search/books/as/14/" rel="alternate"/>
+<link href="/opds/search/books/as/14/" rel="subsection" type="application/atom+xml;profile=opds-catalog;kind=navigation"/>
+<content type="text">Books count: 1</content>
+</entry><entry>
+<id>a:16</id>
+<title>Author B0004</title>
+<link href="http://testserver/opds/search/books/as/16/" rel="alternate"/>
+<link href="/opds/search/books/as/16/" rel="subsection" type="application/atom+xml;profile=opds-catalog;kind=navigation"/>
+<content type="text">Books count: 1</content>
+</entry><entry>
+<id>a:18</id>
+<title>Author B0005</title>
+<link href="http://testserver/opds/search/books/as/18/" rel="alternate"/>
+<link href="/opds/search/books/as/18/" rel="subsection" type="application/atom+xml;profile=opds-catalog;kind=navigation"/>
+<content type="text">Books count: 1</content>
+</entry><entry>
+<id>a:20</id>
+<title>Author B0006</title>
+<link href="http://testserver/opds/search/books/as/20/" rel="alternate"/>
+<link href="/opds/search/books/as/20/" rel="subsection" type="application/atom+xml;profile=opds-catalog;kind=navigation"/>
+<content type="text">Books count: 2</content>
+</entry><entry>
+<id>a:22</id>
+<title>Author B0008</title>
+<link href="http://testserver/opds/search/books/as/22/" rel="alternate"/>
+<link href="/opds/search/books/as/22/" rel="subsection" type="application/atom+xml;profile=opds-catalog;kind=navigation"/>
+<content type="text">Books count: 1</content>
+</entry><entry>
+<id>a:24</id>
+<title>Author B0009</title>
+<link href="http://testserver/opds/search/books/as/24/" rel="alternate"/>
+<link href="/opds/search/books/as/24/" rel="subsection" type="application/atom+xml;profile=opds-catalog;kind=navigation"/>
+<content type="text">Books count: 1</content>
+</entry><entry>
+<id>a:26</id>
+<title>Author B0010</title>
+<link href="http://testserver/opds/search/books/as/26/" rel="alternate"/>
+<link href="/opds/search/books/as/26/" rel="subsection" type="application/atom+xml;profile=opds-catalog;kind=navigation"/>
+<content type="text">Books count: 1</content>
+</entry><entry>
+<id>a:28</id>
+<title>Author B0011</title>
+<link href="http://testserver/opds/search/books/as/28/" rel="alternate"/>
+<link href="/opds/search/books/as/28/" rel="subsection" type="application/atom+xml;profile=opds-catalog;kind=navigation"/>
+<content type="text">Books count: 1</content>
+</entry><entry>
+<id>a:30</id>
+<title>Author B0012</title>
+<link href="http://testserver/opds/search/books/as/30/" rel="alternate"/>
+<link href="/opds/search/books/as/30/" rel="subsection" type="application/atom+xml;profile=opds-catalog;kind=navigation"/>
+<content type="text">Books count: 1</content>
+</entry><entry>
+<id>a:32</id>
+<title>Author B0013</title>
+<link href="http://testserver/opds/search/books/as/32/" rel="alternate"/>
+<link href="/opds/search/books/as/32/" rel="subsection" type="application/atom+xml;profile=opds-catalog;kind=navigation"/>
+<content type="text">Books count: 2</content>
+</entry><entry>
+<id>a:34</id>
+<title>Author B0015</title>
+<link href="http://testserver/opds/search/books/as/34/" rel="alternate"/>
+<link href="/opds/search/books/as/34/" rel="subsection" type="application/atom+xml;profile=opds-catalog;kind=navigation"/>
+<content type="text">Books count: 1</content>
+</entry><entry>
+<id>a:36</id>
+<title>Author B0016</title>
+<link href="http://testserver/opds/search/books/as/36/" rel="alternate"/>
+<link href="/opds/search/books/as/36/" rel="subsection" type="application/atom+xml;profile=opds-catalog;kind=navigation"/>
+<content type="text">Books count: 1</content>
+</entry><entry>
+<id>a:38</id>
+<title>Author B0017</title>
+<link href="http://testserver/opds/search/books/as/38/" rel="alternate"/>
+<link href="/opds/search/books/as/38/" rel="subsection" type="application/atom+xml;profile=opds-catalog;kind=navigation"/>
+<content type="text">Books count: 1</content>
+</entry><entry>
+<id>a:40</id>
+<title>Author B0018</title>
+<link href="http://testserver/opds/search/books/as/40/" rel="alternate"/>
+<link href="/opds/search/books/as/40/" rel="subsection" type="application/atom+xml;profile=opds-catalog;kind=navigation"/>
+<content type="text">Books count: 1</content>
+</entry><entry>
+<id>a:42</id>
+<title>Author B0019</title>
+<link href="http://testserver/opds/search/books/as/42/" rel="alternate"/>
+<link href="/opds/search/books/as/42/" rel="subsection" type="application/atom+xml;profile=opds-catalog;kind=navigation"/>
+<content type="text">Books count: 1</content>
+</entry><entry>
+<id>a:44</id>
+<title>Author B0020</title>
+<link href="http://testserver/opds/search/books/as/44/" rel="alternate"/>
+<link href="/opds/search/books/as/44/" rel="subsection" type="application/atom+xml;profile=opds-catalog;kind=navigation"/>
+<content type="text">Books count: 2</content>
+</entry><entry>
+<id>a:46</id>
+<title>Author B0022</title>
+<link href="http://testserver/opds/search/books/as/46/" rel="alternate"/>
+<link href="/opds/search/books/as/46/" rel="subsection" type="application/atom+xml;profile=opds-catalog;kind=navigation"/>
+<content type="text">Books count: 1</content>
+</entry><entry>
+<id>a:48</id>
+<title>Author B0023</title>
+<link href="http://testserver/opds/search/books/as/48/" rel="alternate"/>
+<link href="/opds/search/books/as/48/" rel="subsection" type="application/atom+xml;profile=opds-catalog;kind=navigation"/>
+<content type="text">Books count: 1</content>
+</entry><entry>
+<id>a:50</id>
+<title>Author B0024</title>
+<link href="http://testserver/opds/search/books/as/50/" rel="alternate"/>
+<link href="/opds/search/books/as/50/" rel="subsection" type="application/atom+xml;profile=opds-catalog;kind=navigation"/>
+<content type="text">Books count: 1</content>
+</entry><entry>
+<id>a:52</id>
+<title>Author B0025</title>
+<link href="http://testserver/opds/search/books/as/52/" rel="alternate"/>
+<link href="/opds/search/books/as/52/" rel="subsection" type="application/atom+xml;profile=opds-catalog;kind=navigation"/>
+<content type="text">Books count: 1</content>
+</entry><entry>
+<id>a:54</id>
+<title>Author B0026</title>
+<link href="http://testserver/opds/search/books/as/54/" rel="alternate"/>
+<link href="/opds/search/books/as/54/" rel="subsection" type="application/atom+xml;profile=opds-catalog;kind=navigation"/>
+<content type="text">Books count: 1</content>
+</entry><entry>
+<id>a:56</id>
+<title>Author B0027</title>
+<link href="http://testserver/opds/search/books/as/56/" rel="alternate"/>
+<link href="/opds/search/books/as/56/" rel="subsection" type="application/atom+xml;profile=opds-catalog;kind=navigation"/>
+<content type="text">Books count: 2</content>
+</entry><entry>
+<id>a:58</id>
+<title>Author B0029</title>
+<link href="http://testserver/opds/search/books/as/58/" rel="alternate"/>
+<link href="/opds/search/books/as/58/" rel="subsection" type="application/atom+xml;profile=opds-catalog;kind=navigation"/>
+<content type="text">Books count: 1</content>
+</entry><entry>
+<id>a:60</id>
+<title>Author B0030</title>
+<link href="http://testserver/opds/search/books/as/60/" rel="alternate"/>
+<link href="/opds/search/books/as/60/" rel="subsection" type="application/atom+xml;profile=opds-catalog;kind=navigation"/>
+<content type="text">Books count: 1</content>
+</entry><entry>
+<id>a:62</id>
+<title>Author B0031</title>
+<link href="http://testserver/opds/search/books/as/62/" rel="alternate"/>
+<link href="/opds/search/books/as/62/" rel="subsection" type="application/atom+xml;profile=opds-catalog;kind=navigation"/>
+<content type="text">Books count: 1</content>
+</entry><entry>
+<id>a:64</id>
+<title>Author B0032</title>
+<link href="http://testserver/opds/search/books/as/64/" rel="alternate"/>
+<link href="/opds/search/books/as/64/" rel="subsection" type="application/atom+xml;profile=opds-catalog;kind=navigation"/>
+<content type="text">Books count: 1</content>
+</entry><entry>
+<id>a:66</id>
+<title>Author B0033</title>
+<link href="http://testserver/opds/search/books/as/66/" rel="alternate"/>
+<link href="/opds/search/books/as/66/" rel="subsection" type="application/atom+xml;profile=opds-catalog;kind=navigation"/>
+<content type="text">Books count: 1</content>
+</entry><entry>
+<id>a:68</id>
+<title>Author B0034</title>
+<link href="http://testserver/opds/search/books/as/68/" rel="alternate"/>
+<link href="/opds/search/books/as/68/" rel="subsection" type="application/atom+xml;profile=opds-catalog;kind=navigation"/>
+<content type="text">Books count: 2</content>
+</entry><entry>
+<id>a:70</id>
+<title>Author B0036</title>
+<link href="http://testserver/opds/search/books/as/70/" rel="alternate"/>
+<link href="/opds/search/books/as/70/" rel="subsection" type="application/atom+xml;profile=opds-catalog;kind=navigation"/>
+<content type="text">Books count: 1</content>
+</entry><entry>
+<id>a:72</id>
+<title>Author B0037</title>
+<link href="http://testserver/opds/search/books/as/72/" rel="alternate"/>
+<link href="/opds/search/books/as/72/" rel="subsection" type="application/atom+xml;profile=opds-catalog;kind=navigation"/>
+<content type="text">Books count: 1</content>
+</entry><entry>
+<id>a:74</id>
+<title>Author B0038</title>
+<link href="http://testserver/opds/search/books/as/74/" rel="alternate"/>
+<link href="/opds/search/books/as/74/" rel="subsection" type="application/atom+xml;profile=opds-catalog;kind=navigation"/>
+<content type="text">Books count: 1</content>
+</entry><entry>
+<id>a:76</id>
+<title>Author B0039</title>
+<link href="http://testserver/opds/search/books/as/76/" rel="alternate"/>
+<link href="/opds/search/books/as/76/" rel="subsection" type="application/atom+xml;profile=opds-catalog;kind=navigation"/>
+<content type="text">Books count: 1</content>
+</entry><entry>
+<id>a:78</id>
+<title>Author B0040</title>
+<link href="http://testserver/opds/search/books/as/78/" rel="alternate"/>
+<link href="/opds/search/books/as/78/" rel="subsection" type="application/atom+xml;profile=opds-catalog;kind=navigation"/>
+<content type="text">Books count: 1</content>
+</entry><entry>
+<id>a:80</id>
+<title>Author B0041</title>
+<link href="http://testserver/opds/search/books/as/80/" rel="alternate"/>
+<link href="/opds/search/books/as/80/" rel="subsection" type="application/atom+xml;profile=opds-catalog;kind=navigation"/>
+<content type="text">Books count: 2</content>
+</entry><entry>
+<id>a:82</id>
+<title>Author B0043</title>
+<link href="http://testserver/opds/search/books/as/82/" rel="alternate"/>
+<link href="/opds/search/books/as/82/" rel="subsection" type="application/atom+xml;profile=opds-catalog;kind=navigation"/>
+<content type="text">Books count: 1</content>
+</entry><entry>
+<id>a:84</id>
+<title>Author B0044</title>
+<link href="http://testserver/opds/search/books/as/84/" rel="alternate"/>
+<link href="/opds/search/books/as/84/" rel="subsection" type="application/atom+xml;profile=opds-catalog;kind=navigation"/>
+<content type="text">Books count: 1</content>
+</entry><entry>
+<id>a:86</id>
+<title>Author B0045</title>
+<link href="http://testserver/opds/search/books/as/86/" rel="alternate"/>
+<link href="/opds/search/books/as/86/" rel="subsection" type="application/atom+xml;profile=opds-catalog;kind=navigation"/>
+<content type="text">Books count: 1</content>
+</entry><entry>
+<id>a:88</id>
+<title>Author B0046</title>
+<link href="http://testserver/opds/search/books/as/88/" rel="alternate"/>
+<link href="/opds/search/books/as/88/" rel="subsection" type="application/atom+xml;profile=opds-catalog;kind=navigation"/>
+<content type="text">Books count: 1</content>
+</entry><entry>
+<id>a:90</id>
+<title>Author B0047</title>
+<link href="http://testserver/opds/search/books/as/90/" rel="alternate"/>
+<link href="/opds/search/books/as/90/" rel="subsection" type="application/atom+xml;profile=opds-catalog;kind=navigation"/>
+<content type="text">Books count: 1</content>
+</entry><entry>
+<id>a:92</id>
+<title>Author B0048</title>
+<link href="http://testserver/opds/search/books/as/92/" rel="alternate"/>
+<link href="/opds/search/books/as/92/" rel="subsection" type="application/atom+xml;profile=opds-catalog;kind=navigation"/>
+<content type="text">Books count: 2</content>
+</entry><entry>
+<id>a:94</id>
+<title>Author B0050</title>
+<link href="http://testserver/opds/search/books/as/94/" rel="alternate"/>
+<link href="/opds/search/books/as/94/" rel="subsection" type="application/atom+xml;profile=opds-catalog;kind=navigation"/>
+<content type="text">Books count: 1</content>
+</entry><entry>
+<id>a:96</id>
+<title>Author B0051</title>
+<link href="http://testserver/opds/search/books/as/96/" rel="alternate"/>
+<link href="/opds/search/books/as/96/" rel="subsection" type="application/atom+xml;profile=opds-catalog;kind=navigation"/>
+<content type="text">Books count: 1</content>
+</entry><entry>
+<id>a:98</id>
+<title>Author B0052</title>
+<link href="http://testserver/opds/search/books/as/98/" rel="alternate"/>
+<link href="/opds/search/books/as/98/" rel="subsection" type="application/atom+xml;profile=opds-catalog;kind=navigation"/>
+<content type="text">Books count: 1</content>
+</entry><entry>
+<id>a:100</id>
+<title>Author B0053</title>
+<link href="http://testserver/opds/search/books/as/100/" rel="alternate"/>
+<link href="/opds/search/books/as/100/" rel="subsection" type="application/atom+xml;profile=opds-catalog;kind=navigation"/>
+<content type="text">Books count: 1</content>
+</entry><entry>
+<id>a:102</id>
+<title>Author B0054</title>
+<link href="http://testserver/opds/search/books/as/102/" rel="alternate"/>
+<link href="/opds/search/books/as/102/" rel="subsection" type="application/atom+xml;profile=opds-catalog;kind=navigation"/>
+<content type="text">Books count: 1</content>
+</entry><entry>
+<id>a:104</id>
+<title>Author B0055</title>
+<link href="http://testserver/opds/search/books/as/104/" rel="alternate"/>
+<link href="/opds/search/books/as/104/" rel="subsection" type="application/atom+xml;profile=opds-catalog;kind=navigation"/>
+<content type="text">Books count: 2</content>
+</entry><entry>
+<id>a:106</id>
+<title>Author B0057</title>
+<link href="http://testserver/opds/search/books/as/106/" rel="alternate"/>
+<link href="/opds/search/books/as/106/" rel="subsection" type="application/atom+xml;profile=opds-catalog;kind=navigation"/>
+<content type="text">Books count: 1</content>
+</entry><entry>
+<id>a:108</id>
+<title>Author B0058</title>
+<link href="http://testserver/opds/search/books/as/108/" rel="alternate"/>
+<link href="/opds/search/books/as/108/" rel="subsection" type="application/atom+xml;profile=opds-catalog;kind=navigation"/>
+<content type="text">Books count: 1</content>
+</entry><entry>
+<id>a:110</id>
+<title>Author B0059</title>
+<link href="http://testserver/opds/search/books/as/110/" rel="alternate"/>
+<link href="/opds/search/books/as/110/" rel="subsection" type="application/atom+xml;profile=opds-catalog;kind=navigation"/>
+<content type="text">Books count: 1</content>
+</entry><entry>
+<id>a:112</id>
+<title>Author B0060</title>
+<link href="http://testserver/opds/search/books/as/112/" rel="alternate"/>
+<link href="/opds/search/books/as/112/" rel="subsection" type="application/atom+xml;profile=opds-catalog;kind=navigation"/>
+<content type="text">Books count: 1</content>
+</entry><entry>
+<id>a:114</id>
+<title>Author B0061</title>
+<link href="http://testserver/opds/search/books/as/114/" rel="alternate"/>
+<link href="/opds/search/books/as/114/" rel="subsection" type="application/atom+xml;profile=opds-catalog;kind=navigation"/>
+<content type="text">Books count: 1</content>
+</entry><entry>
+<id>a:116</id>
+<title>Author B0062</title>
+<link href="http://testserver/opds/search/books/as/116/" rel="alternate"/>
+<link href="/opds/search/books/as/116/" rel="subsection" type="application/atom+xml;profile=opds-catalog;kind=navigation"/>
+<content type="text">Books count: 2</content>
+</entry><entry>
+<id>a:118</id>
+<title>Author B0064</title>
+<link href="http://testserver/opds/search/books/as/118/" rel="alternate"/>
+<link href="/opds/search/books/as/118/" rel="subsection" type="application/atom+xml;profile=opds-catalog;kind=navigation"/>
+<content type="text">Books count: 1</content>
+</entry><entry>
+<id>a:120</id>
+<title>Author B0065</title>
+<link href="http://testserver/opds/search/books/as/120/" rel="alternate"/>
+<link href="/opds/search/books/as/120/" rel="subsection" type="application/atom+xml;profile=opds-catalog;kind=navigation"/>
+<content type="text">Books count: 1</content>
+</entry><entry>
+<id>a:122</id>
+<title>Author B0066</title>
+<link href="http://testserver/opds/search/books/as/122/" rel="alternate"/>
+<link href="/opds/search/books/as/122/" rel="subsection" type="application/atom+xml;profile=opds-catalog;kind=navigation"/>
+<content type="text">Books count: 1</content>
+</entry><entry>
+<id>a:124</id>
+<title>Author B0067</title>
+<link href="http://testserver/opds/search/books/as/124/" rel="alternate"/>
+<link href="/opds/search/books/as/124/" rel="subsection" type="application/atom+xml;profile=opds-catalog;kind=navigation"/>
+<content type="text">Books count: 1</content>
+</entry></feed>

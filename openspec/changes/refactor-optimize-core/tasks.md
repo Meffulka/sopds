@@ -1,7 +1,7 @@
 ## 1. Пагинация
 
-- [ ] 1.1 Тесты: 120/60 → 2 полные страницы; смешанные каталоги+книги без повторов; web и OPDS
-- [ ] 1.2 Заменить `opds_paginator.py` на `django.core.paginator` в feeds, views
+- [x] 1.1 Тесты: 120/60 → 2 полные страницы; смешанные каталоги+книги без повторов; web и OPDS
+- [x] 1.2 Заменить `opds_paginator.py` на `django.core.paginator` в feeds, views
 
 ## 2. Запросы страниц
 

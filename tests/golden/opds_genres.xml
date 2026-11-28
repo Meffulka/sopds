@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom" xmlns:dcterms="http://purl.org/dc/terms">
+<id>http://testserver/opds/genres/</id><icon>/static/images/favicon.ico</icon>
+<link href="http://testserver/opds/genres/" rel="self" type="application/atom+xml;profile=opds-catalog;kind=navigation"/>
+<link href="/opds/" rel="start" type="application/atom+xml;profile=opds-catalog;kind=navigation"/>
+<title>HomeLib | Select genres (section)</title>
+<subtitle>Домашняя библиотека Version 0.47-devel.</subtitle>
+<updated/>
+<link href="/opds/search/{searchTerms}/" rel="search" type="application/atom+xml"/>
+<entry>
+<id>http://testserver/opds/genres/6/</id>
+<title>Fiction</title>
+<link href="http://testserver/opds/genres/6/" rel="alternate"/>
+<link href="/opds/genres/6/" rel="subsection" type="application/atom+xml;profile=opds-catalog;kind=navigation"/>
+<content type="text">Found: 70 books</content>
+</entry><entry>
+<id>http://testserver/opds/genres/1/</id>
+<title>Unknown genre</title>
+<link href="http://testserver/opds/genres/1/" rel="alternate"/>
+<link href="/opds/genres/1/" rel="subsection" type="application/atom+xml;profile=opds-catalog;kind=navigation"/>
+<content type="text">Found: 5 books</content>
+</entry></feed>

@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom" xmlns:dcterms="http://purl.org/dc/terms">
+<id>http://testserver/opds/search/books/a/4/</id><icon>/static/images/favicon.ico</icon>
+<link href="http://testserver/opds/search/books/a/4/" rel="self" type="application/atom+xml;profile=opds-catalog;kind=navigation"/>
+<link href="/opds/" rel="start" type="application/atom+xml;profile=opds-catalog;kind=navigation"/>
+<title>HomeLib | Books found (doubles hide)</title>
+<subtitle>Домашняя библиотека Version 0.47-devel.</subtitle>
+<updated/>
+<link href="/opds/search/{searchTerms}/" rel="search" type="application/atom+xml"/>
+<entry>
+<id>b:4</id>
+<title>Драконьи Услуги</title>
+<link href="http://testserver/opds/download/4/0/" rel="alternate"/>
+<link href="/opds/download/4/0/" rel="http://opds-spec.org/acquisition/open-access" type="application/fb2+xml"/>
+<link href="/opds/download/4/1/" rel="http://opds-spec.org/acquisition/open-access" type="application/fb2+zip"/>
+<link href="/opds/cover/4/" rel="http://opds-spec.org/image" type="image/jpeg"/>
+<link href="/opds/thumb/4/" rel="http://opds-spec.org/thumbnail" type="image/jpeg"/>
+<updated/>
+<content type="text/html">&lt;b&gt; Book name: &lt;/b&gt;Драконьи Услуги&lt;br/&gt;&lt;b&gt;Authors: &lt;/b&gt;Куприянов Денис&lt;br/&gt;&lt;b&gt;Genres: &lt;/b&gt;prose_contemporary&lt;br/&gt;&lt;b&gt;File: &lt;/b&gt;539273.fb2&lt;br/&gt;&lt;b&gt;File size: &lt;/b&gt;21&lt;br/&gt;&lt;b&gt;Changes date: &lt;/b&gt;2014-06-11&lt;br/&gt;&lt;p class='book'&gt;Очередная попытка изучить отношение драконов и принцесс. Ведь это настолько сложная тема, что можно представить всё что угодно. Например то, что драконы существуют для того, что бы принцессы поднимали свою самооценку&lt;/p&gt;</content>
+<author><name>Куприянов Денис</name></author><link href="/opds/search/books/a/4/" rel="related" title="All books by Куприянов Денис" type="application/atom+xml;profile=opds-catalog"/>
+<category label="prose_contemporary" term="prose_contemporary"/>
+</entry></feed>
