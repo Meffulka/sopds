@@ -49,6 +49,7 @@ INSTALLED_APPS = [
 
 MIDDLEWARE = [
     'sopds.health.HealthCheckMiddleware',  # /healthz, /readyz: before hosts/session/auth/locale
+    'sopds.constance_cache.ConstanceRequestCacheMiddleware',  # one constance query per request
     'django.middleware.security.SecurityMiddleware',
     'whitenoise.middleware.WhiteNoiseMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
@@ -134,7 +135,7 @@ LOGGING = {
     'root': {'handlers': ['console'], 'level': env_str("LOG_LEVEL", "INFO")},
 }
 
-CONSTANCE_BACKEND = 'constance.backends.database.DatabaseBackend'
+CONSTANCE_BACKEND = 'sopds.constance_cache.RequestCachedDatabaseBackend'  # DB backend + per-request memo
 
 CONSTANCE_ADDITIONAL_FIELDS = {
     'language_select': ['django.forms.fields.ChoiceField', {
