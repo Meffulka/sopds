@@ -1,122 +1,60 @@
-<a href="https://github.com/ichbinkirgiz/sopds" target="_blank">Основная информация тут.</a>
+# SOPDS container image
 
-Перед созданием контейнера рекомендую создать volume для хранения базы данных.
+Образ: `ghcr.io/meffulka/sopds` (linux/amd64, linux/arm64). Теги: `sha-<short>` на каждый коммит
+в `main`, `X.Y.Z` / `X.Y` на git-тег `vX.Y.Z`.
 
-```
-docker volume create mysopds_pgsql
-```
+Образ содержит только приложение (Python 3.13, gunicorn, whitenoise, fb2converter).
+PostgreSQL внутри образа **нет** — нужна внешняя БД (в compose/Helm — отдельный сервис).
+Каждый процесс — отдельный контейнер с одним и тем же образом, команда задаётся при запуске
+(`ENTRYPOINT` не задан):
 
-В принципе volume создаётся автоматически, но в имени будет какая-нибудь кракозябра типа acdd9b749659c351a1d2601a08fa784c9c4b. При большом количестве разных контейнеров говорящие названия удобней imho.
+| Компонент | Команда |
+|-----------|---------|
+| web (по умолчанию, порт 8001) | `gunicorn sopds.wsgi:application ...` (CMD образа) |
+| сканер библиотеки | `python manage.py sopds_scanner start` |
+| Telegram-бот | `python manage.py sopds_telebot start` |
+| инициализация БД (идемпотентно) | `python manage.py sopds_init` |
 
+Образ запускается от пользователя `sopds` (uid/gid 1000); библиотека монтируется в `/library` (read-only).
 
-Затем запускаем контейнер:
+## Переменные окружения
 
-```
-docker run -d --name mysopds \
-    --publish 8001:8001 \
-    --env TIME_ZONE="Europe/Berlin" \ 
-    --volume /path/to/library:/library:ro \
-    --volume mysopds_pgsql:/var/lib/pgsql \
-    ichbinkirgiz/sopds:latest
-```
-> [!WARNING]
-> При первом запуске контейнера, даже если у вас был свой volume с готовой коллекцией книг, эта коллекция будет стёрта.
+| Переменная | Обязательна | Назначение |
+|------------|-------------|------------|
+| `SECRET_KEY` | да | ключ Django; без него процесс не стартует. Должен быть одинаковым у всех реплик |
+| `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, `DB_PASS` | да (хост/имя/пользователь/пароль) | подключение к PostgreSQL (`DB_PORT` по умолчанию 5432) |
+| `TIME_ZONE` | нет | часовой пояс, по умолчанию `UTC` |
+| `ALLOWED_HOSTS`, `CSRF_TRUSTED_ORIGINS` | нет | списки через запятую |
+| `DEBUG` | нет | `true` только для отладки; по умолчанию выключен |
+| `SOPDS_SU_NAME`, `SOPDS_SU_EMAIL`, `SOPDS_SU_PASS` | для `sopds_init` | администратор создаётся, только если его ещё нет |
+| `SOPDS_ROOT_LIB`, `SOPDS_LANGUAGE`, `SOPDS_INPX_ENABLE` | для `sopds_init` | базовые настройки; применяются только если ключ ещё не задан |
 
-Иначе не будут работать русифицированные жанры и аннотации книг. Сканирование коллекции происходит быстро, так что не бойтесь.
+Логи пишутся в stdout/stderr. Статика собирается при сборке образа и отдаётся через whitenoise.
 
-Кроме того контейнер создаст свой уникальный SECRET_KEY, а то юзаем один ключ на всех.<br>
-К сожалению отключить DEBUG не получается.
+## Локальный запуск
 
-По умолчанию в контейнере устанавливается берлинское время. Если есть необходимость поменять, укажите желаемый часовой пояс в переменной TIME_ZONE.[Тётя Вика вам в помощь.](https://en.wikipedia.org/wiki/List_of_tz_database_time_zones#List)
-
-**===================================================================================**
-
-# Introduction
-
-Dockerfile to build a Simple OPDS server docker image.
-http://www.sopds.ru
-
-# Installation
-
-Pull the latest version of the image from the docker.
-
-```
-docker pull zveronline/sopds
-```
-
-Alternately you can build the image yourself.
-
-```
-docker build -t zveronline/sopds https://github.com/zveronline/docker-sopds.git
-```
-
-# Quick Start
-
-Run the image
-
-```
-docker run --name sopds -d \
-   --volume /path/to/library:/library:ro \
-   --publish 8001:8001 \
-   zveronline/sopds
-```
-
-This will start the sopds server and you should now be able to browse the content on port 8081.
-
-```
-docker run --name sopds -d \
-   --volume /path/to/library:/library:ro \
-   --volume /path/to/database:/var/lib/pgsql \
-   --publish 8001:8001 \
-   zveronline/sopds
-```
-
-Also you can store postgresql database on external storage.
-
-```
-docker run --name sopds -d \
-   --volume /path/to/library:/library:ro \
-   --env 'DB_USER=sopds' \
-   --env 'DB_NAME=sopds' \
-   --env 'DB_PASS=sopds' \
-   --env 'DB_HOST=""' \
-   --env 'DB_PORT=""' \
-   --env 'EXT_DB=True' \
-   --publish 8001:8001 \
-   zveronline/sopds
-```
-
-
-# Create superuser
-
-By default the superuser will be created with predefined name "admin" and password "admin". But you can manage it via appropriate environmental variables:
-```bash
-docker run --name sopds -d \
-   --volume /path/to/library:/library:ro \
-   --volume /path/to/database:/var/lib/pgsql \
-   --env 'SOPDS_SU_NAME="your_name_for_superuser"' \
-   --env 'SOPDS_SU_EMAIL='"your_mail_for_superuser@your_domain"' \
-   --env 'SOPDS_SU_PASS="your_password_for_superuser"' \
-   --publish 8001:8001 \
-   zveronline/sopds
-```
-
-# Scan library
+Из корня репозитория:
 
 ```bash
-docker exec -ti sopds bash
-python3 manage.py sopds_util setconf SOPDS_SCAN_START_DIRECTLY True
+export SECRET_KEY="$(python3 -c 'import secrets; print(secrets.token_urlsafe(50))')"
+export LIBRARY_PATH=/path/to/library
+docker compose up -d --build         # db -> init (sopds_init, one-shot) -> web + scanner
+open http://localhost:8001/
 ```
 
-# Autostart of the SOPDS Telegram-bot
+Миграция существующей базы: восстановить дамп в сервис `db`
+(`docker compose exec -T db psql -U sopds sopds < dump.sql`), затем `docker compose run --rm init` (применит недостающие миграции).
+Порт БД на хосте задаётся `DB_HOST_PORT` (по умолчанию 5432).
 
-By default the Telegram-bot isn't enabled. But you can configure it to be started with container start at any time. 
+## Сборка вручную
+
 ```bash
-docker run --name sopds -d \
-   --volume /path/to/library:/library:ro \
-   --volume /path/to/database:/var/lib/pgsql \
-   --env 'SOPDS_TMBOT_ENABLE="True"' \
-   --publish 8001:8001 \
-   zveronline/sopds
+docker buildx build -f docker/Dockerfile -t sopds:dev .
 ```
-Please don't forget to configure the bot itself via interface of SOPDS.
+
+Образ собирается по `pyproject.toml` + `uv.lock` (`uv sync --frozen`). fb2converter скачивается
+по закреплённой версии (`FB2C_VERSION`) и проверяется по sha256 для каждой архитектуры; при обновлении
+версии нужно обновить `FB2C_SHA256_AMD64` / `FB2C_SHA256_ARM64` в `docker/Dockerfile`.
+
+> Раньше образ запускал встроенный PostgreSQL через `start.sh` и пересоздавал каталог при первом запуске
+> (`sopds_util clear`). Этого больше нет: инициализация — `sopds_init`, данные никогда не удаляются.
