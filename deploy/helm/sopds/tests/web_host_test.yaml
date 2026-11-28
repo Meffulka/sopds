@@ -1,0 +1,19 @@
+suite: web host handling
+values:
+  - ../ci/test-values.yaml
+templates:
+  - web-deployment.yaml
+tests:
+  - it: probes send the public Host header
+    asserts:
+      - contains:
+          path: spec.template.spec.containers[0].readinessProbe.httpGet.httpHeaders
+          content: {name: Host, value: sopds.example.org}
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content: {name: ALLOWED_HOSTS, value: sopds.example.org}
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: CSRF_TRUSTED_ORIGINS
+            value: "https://sopds.example.org"
