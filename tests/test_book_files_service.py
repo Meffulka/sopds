@@ -6,6 +6,7 @@ import zipfile
 
 import pytest
 from constance import config
+from django.conf import settings as django_settings
 
 from opds_catalog import opdsdb
 from opds_catalog.models import Book
@@ -47,19 +48,19 @@ def _script(tmp_path, name, body):
 @pytest.fixture
 def temp_dir(tmp_path):
     d = tmp_path / "sopds-tmp"
-    old = config.SOPDS_TEMP_DIR
-    config.SOPDS_TEMP_DIR = str(d)
+    old = django_settings.SOPDS_TEMP_DIR
+    django_settings.SOPDS_TEMP_DIR = str(d)
     yield d
-    config.SOPDS_TEMP_DIR = old
+    django_settings.SOPDS_TEMP_DIR = old
 
 
 @pytest.fixture
 def converter(tmp_path, temp_dir):
     def _set(body, timeout=120):
-        config.SOPDS_FB2TOEPUB = _script(tmp_path, "conv", body)
+        django_settings.SOPDS_FB2TOEPUB = _script(tmp_path, "conv", body)
         config.SOPDS_CONVERT_TIMEOUT = timeout
     yield _set
-    config.SOPDS_FB2TOEPUB = ""
+    django_settings.SOPDS_FB2TOEPUB = ""
     config.SOPDS_CONVERT_TIMEOUT = 120
 
 

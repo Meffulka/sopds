@@ -33,8 +33,7 @@ def test_fresh_database(su_env):
     assert config.SOPDS_ROOT_LIB == "/library/"
     assert config.SOPDS_LANGUAGE == "ru-RU"
     assert config.SOPDS_INPX_ENABLE is True
-    assert config.SOPDS_FB2TOEPUB == "convert/fb2c/fb2epub"
-    assert config.SOPDS_FB2TOMOBI == "convert/fb2c/fb2mobi"
+    assert not Constance.objects.filter(key__in=("SOPDS_FB2TOEPUB", "SOPDS_FB2TOMOBI")).exists()
 
 
 def _snapshot():
@@ -58,7 +57,7 @@ def test_repeated_run_keeps_data(su_env):
     reader = User.objects.create_user("reader", password="pw")
     bookshelf.objects.create(user=reader, book=book)
     config.SOPDS_ROOT_LIB = "/changed/"
-    config.SOPDS_FB2TOEPUB = "/usr/local/bin/my-fb2epub"
+    config.SOPDS_ZIPCODEPAGE = "cp1251"
     User.objects.filter(username="admin").update(email="new@example.com")
     before = _snapshot()
 

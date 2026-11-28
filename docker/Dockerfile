@@ -80,7 +80,9 @@ RUN apt-get update \
 
 ENV PATH="/opt/venv/bin:${PATH}" \
     PYTHONUNBUFFERED=1 \
-    PYTHONDONTWRITEBYTECODE=1
+    PYTHONDONTWRITEBYTECODE=1 \
+    SOPDS_FB2TOEPUB=convert/fb2c/fb2epub \
+    SOPDS_FB2TOMOBI=convert/fb2c/fb2mobi
 
 COPY --from=deps /opt/venv /opt/venv
 

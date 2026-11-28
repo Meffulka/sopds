@@ -6,6 +6,7 @@ import zipfile
 
 import pytest
 from constance import config
+from django.conf import settings as django_settings
 from django.urls import reverse
 
 from opds_catalog import utils
@@ -45,11 +46,11 @@ def fake_converter(tmp_path):
     path = tmp_path / "fb2conv"
     path.write_text(FAKE_CONVERTER)
     path.chmod(path.stat().st_mode | stat.S_IEXEC)
-    config.SOPDS_FB2TOEPUB = str(path)
-    config.SOPDS_FB2TOMOBI = str(path)
+    django_settings.SOPDS_FB2TOEPUB = str(path)
+    django_settings.SOPDS_FB2TOMOBI = str(path)
     yield path
-    config.SOPDS_FB2TOEPUB = ""
-    config.SOPDS_FB2TOMOBI = ""
+    django_settings.SOPDS_FB2TOEPUB = ""
+    django_settings.SOPDS_FB2TOMOBI = ""
 
 
 @pytest.fixture(params=[True, False], ids=["title_name", "file_name"])

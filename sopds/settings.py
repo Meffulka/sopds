@@ -139,6 +139,12 @@ LOGGING = {
 # otherwise run `manage.py sopds_util fill_annotations` in the background.
 SOPDS_INPX_FILL_ANNOTATIONS = env_bool("SOPDS_INPX_FILL_ANNOTATIONS", False)
 
+# Deployment paths (env only, not editable in the admin). Relative converter paths are
+# resolved against BASE_DIR, so the app root is never stored in the database.
+SOPDS_FB2TOEPUB = env_str("SOPDS_FB2TOEPUB", "")
+SOPDS_FB2TOMOBI = env_str("SOPDS_FB2TOMOBI", "")
+SOPDS_TEMP_DIR = env_str("SOPDS_TEMP_DIR", os.path.join(tempfile.gettempdir(), "sopds"))
+
 CONSTANCE_BACKEND = 'sopds.constance_cache.RequestCachedDatabaseBackend'  # DB backend + per-request memo
 
 CONSTANCE_ADDITIONAL_FIELDS = {
@@ -183,10 +189,7 @@ CONSTANCE_CONFIG = OrderedDict([
     ('SOPDS_SCAN_SHED_DAY', ('10',_('sheduled day for sopds_scanner (cron syntax)'))),
     ('SOPDS_SCAN_SHED_DOW', ('*',_('sheduled day of weeks for sopds_scanner (cron syntax)'))),
 
-    ('SOPDS_FB2TOEPUB', ('',_('Path to FB2-EPUB converter program'))),
-    ('SOPDS_FB2TOMOBI', ('',_('Path to FB2-MOBI converter program'))),
     ('SOPDS_CONVERT_TIMEOUT', (env_int('SOPDS_CONVERT_TIMEOUT', 120),_('Converter timeout, seconds'))),
-    ('SOPDS_TEMP_DIR', (env_str('SOPDS_TEMP_DIR', os.path.join(tempfile.gettempdir(), 'sopds')),_('Path to temporary files directory'))),
 
 
 ])
@@ -197,5 +200,5 @@ CONSTANCE_CONFIG_FIELDSETS = {
     '3. Scanner Options': ('SOPDS_FB2SAX','SOPDS_ZIPSCAN','SOPDS_ZIPCODEPAGE', 'SOPDS_INPX_ENABLE', 'SOPDS_INPX_SKIP_UNCHANGED', 'SOPDS_INPX_TEST_ZIP', 'SOPDS_INPX_TEST_FILES', 'SOPDS_DELETE_LOGICAL'),
     '4. Scanner Shedule': ('SOPDS_SCAN_SHED_MIN', 'SOPDS_SCAN_SHED_HOUR', 'SOPDS_SCAN_SHED_DAY','SOPDS_SCAN_SHED_DOW'),
     '5. Telegramm Bot Options': ('SOPDS_TELEBOT_API_TOKEN','SOPDS_TELEBOT_AUTH','SOPDS_TELEBOT_MAXITEMS'),
-    '6. Converters Options': ('SOPDS_FB2TOEPUB', 'SOPDS_FB2TOMOBI', 'SOPDS_CONVERT_TIMEOUT', 'SOPDS_TEMP_DIR'),
+    '6. Converters Options': ('SOPDS_CONVERT_TIMEOUT',),
 }

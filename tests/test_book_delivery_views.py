@@ -3,7 +3,7 @@ import os
 import stat
 
 import pytest
-from constance import config
+from django.conf import settings as django_settings
 from django.urls import reverse
 
 from opds_catalog.models import Book
@@ -18,10 +18,10 @@ def _script(tmp_path, body):
 
 @pytest.fixture
 def temp_dir(tmp_path):
-    old = config.SOPDS_TEMP_DIR
-    config.SOPDS_TEMP_DIR = str(tmp_path / "sopds-tmp")
+    old = django_settings.SOPDS_TEMP_DIR
+    django_settings.SOPDS_TEMP_DIR = str(tmp_path / "sopds-tmp")
     yield tmp_path / "sopds-tmp"
-    config.SOPDS_TEMP_DIR = old
+    django_settings.SOPDS_TEMP_DIR = old
 
 
 def test_download_is_streamed(client, scanned_library):
@@ -54,7 +54,7 @@ def test_unknown_book_404(client, scanned_library):
 
 
 def test_convert_missing_file_404(client, scanned_library, tmp_path, temp_dir):
-    config.SOPDS_FB2TOEPUB = _script(tmp_path, "#!/bin/sh\ncp \"$1\" \"$2\"\n")
+    django_settings.SOPDS_FB2TOEPUB = _script(tmp_path, "#!/bin/sh\ncp \"$1\" \"$2\"\n")
     book = Book.objects.get(filename="262001.fb2")
     Book.objects.filter(id=book.id).update(filename="deleted.fb2")
     r = client.get(reverse("opds:convert", kwargs={"book_id": book.id, "convert_type": "epub"}))
@@ -62,7 +62,7 @@ def test_convert_missing_file_404(client, scanned_library, tmp_path, temp_dir):
 
 
 def test_convert_unconfigured_404(client, scanned_library):
-    config.SOPDS_FB2TOEPUB = ""
+    django_settings.SOPDS_FB2TOEPUB = ""
     book = Book.objects.get(filename="262001.fb2")
     r = client.get(reverse("opds:convert", kwargs={"book_id": book.id, "convert_type": "epub"}))
     assert r.status_code == 404
@@ -75,12 +75,12 @@ def test_convert_unknown_type_404(client, scanned_library):
 
 
 def test_convert_failure_is_error_and_clean(client, scanned_library, tmp_path, temp_dir):
-    config.SOPDS_FB2TOEPUB = _script(tmp_path, "#!/bin/sh\nexit 1\n")
+    django_settings.SOPDS_FB2TOEPUB = _script(tmp_path, "#!/bin/sh\nexit 1\n")
     book = Book.objects.get(filename="262001.fb2")
     r = client.get(reverse("opds:convert", kwargs={"book_id": book.id, "convert_type": "epub"}))
     assert r.status_code == 500
     assert not temp_dir.exists() or os.listdir(temp_dir) == []
-    config.SOPDS_FB2TOEPUB = ""
+    django_settings.SOPDS_FB2TOEPUB = ""
 
 
 def test_view_html_fb2(client, scanned_library, temp_dir):

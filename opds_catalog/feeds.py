@@ -12,6 +12,7 @@ from opds_catalog import settings
 from opds_catalog import search
 from opds_catalog.search import normalize_search
 from opds_catalog.middleware import BasicAuthMiddleware
+from opds_catalog.services import book_files
 from opds_catalog.pagination import PageWindow
 from opds_catalog.book_rows import book_item, book_page, with_relations
 
@@ -303,9 +304,9 @@ class CatalogsFeed(AuthFeed):
             enclosure += [opdsEnclosure(reverse("opds_catalog:cover", kwargs={"book_id": item['id']}), "image/jpeg","http://opds-spec.org/image"),
                           opdsEnclosure(reverse("opds_catalog:thumb", kwargs={"book_id": item['id']}), "image/jpeg","http://opds-spec.org/thumbnail"),
                           ]
-            if (config.SOPDS_FB2TOEPUB != "") and (item['format'] == 'fb2'):
+            if book_files.converter_available('epub') and (item['format'] == 'fb2'):
                 enclosure += [opdsEnclosure(reverse("opds_catalog:convert", kwargs={"book_id": item['id'], "convert_type": "epub"}),Mimetype.EPUB, "http://opds-spec.org/acquisition/open-access")]
-            if (config.SOPDS_FB2TOMOBI != "") and (item['format'] == 'fb2'):
+            if book_files.converter_available('mobi') and (item['format'] == 'fb2'):
                 enclosure += [opdsEnclosure(reverse("opds_catalog:convert", kwargs={"book_id": item['id'], "convert_type": "mobi"}),Mimetype.MOBI, "http://opds-spec.org/acquisition/open-access")]
 
             return enclosure
@@ -506,10 +507,10 @@ class SearchBooksFeed(AuthFeed):
         enclosure += [opdsEnclosure(reverse("opds_catalog:cover", kwargs={"book_id": item['id']}), "image/jpeg", "http://opds-spec.org/image"),
                       opdsEnclosure(reverse("opds_catalog:thumb", kwargs={"book_id": item['id']}), "image/jpeg", "http://opds-spec.org/thumbnail"),
                       ]
-        if (config.SOPDS_FB2TOEPUB != "") and (item['format'] == 'fb2'):
+        if book_files.converter_available('epub') and (item['format'] == 'fb2'):
             enclosure += [
                 opdsEnclosure(reverse("opds_catalog:convert", kwargs={"book_id": item['id'], "convert_type": "epub"}), Mimetype.EPUB, "http://opds-spec.org/acquisition/open-access")]
-        if (config.SOPDS_FB2TOMOBI != "") and (item['format'] == 'fb2'):
+        if book_files.converter_available('mobi') and (item['format'] == 'fb2'):
             enclosure += [
                 opdsEnclosure(reverse("opds_catalog:convert", kwargs={"book_id": item['id'], "convert_type": "mobi"}), Mimetype.MOBI, "http://opds-spec.org/acquisition/open-access")]
 
