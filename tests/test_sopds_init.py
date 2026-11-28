@@ -81,3 +81,10 @@ def test_existing_genres_not_reloaded(su_env):
     Genre.objects.create(genre="custom", section="s", subsection="ss")
     call_command("sopds_init", verbosity=0)
     assert list(Genre.objects.values_list("genre", flat=True)) == ["custom"]
+
+
+def test_skips_system_checks_so_empty_database_can_bootstrap():
+    """URL checks import opds_catalog.dl which reads constance (DB) at import time."""
+    from opds_catalog.management.commands.sopds_init import Command
+
+    assert Command.requires_system_checks == []
