@@ -42,7 +42,7 @@ Python 3.13, только PostgreSQL, настройка через переме
 
 Все компоненты работают с одной базой **PostgreSQL** (16 и новее; в compose используется 18) с расширением
 `pg_trgm` (создаётся миграцией). Библиотека книг монтируется в `/library` только на чтение. Образ работает
-от uid/gid 1000. PostgreSQL в образ **не** входит.
+от uid/gid 1000. PostgreSQL в образ **не** входит (Helm-чарт может поднять встроенный).
 
 Настройки времени выполнения (расписание скана, язык, авторизация, лимиты и т. п.) хранятся в БД и
 меняются в `/admin/` (Constance) или командой `python manage.py sopds_util setconf KEY VALUE`.
@@ -100,7 +100,9 @@ docker compose exec scanner python manage.py sopds_util setconf SOPDS_SCAN_START
 ## Руководства по развёртыванию
 
 - Docker Compose: [docs/deploy/compose.ru.md](docs/deploy/compose.ru.md)
-- Kubernetes (Helm-чарт `deploy/helm/sopds`): [docs/deploy/kubernetes.ru.md](docs/deploy/kubernetes.ru.md)
+- Kubernetes (Helm-чарт `deploy/helm/sopds`): [docs/deploy/kubernetes.ru.md](docs/deploy/kubernetes.ru.md).
+  Нет PostgreSQL? `postgresql.enabled=true` поднимет встроенную однорепличную БД; либо существующая /
+  управляемая БД, либо CloudNativePG ([варианты БД](docs/deploy/kubernetes.ru.md#база-данных)).
 - Миграция со старого однопода: [docs/runbooks/cutover.md](docs/runbooks/cutover.md)
 - Детали образа: [docker/README.md](docker/README.md)
 

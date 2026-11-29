@@ -1,0 +1,10 @@
+# Встроенный PostgreSQL для lint/kubeconform в CI (никаких секретов).
+image:
+  tag: "0000000"
+existingSecret: sopds-secrets
+ingress:
+  host: sopds.example.org
+database:
+  host: ""
+postgresql:
+  enabled: true

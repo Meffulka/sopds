@@ -1,0 +1,161 @@
+suite: bundled postgresql
+values:
+  - ../ci/test-values.yaml
+templates:
+  - postgresql-statefulset.yaml
+  - postgresql-service.yaml
+  - web-deployment.yaml
+  - init-job.yaml
+tests:
+  - it: disabled by default renders no StatefulSet
+    template: postgresql-statefulset.yaml
+    asserts:
+      - hasDocuments:
+          count: 0
+
+  - it: disabled by default renders no Service
+    template: postgresql-service.yaml
+    asserts:
+      - hasDocuments:
+          count: 0
+
+  - it: disabled keeps external host and pre-install hook
+    template: init-job.yaml
+    asserts:
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content: {name: DB_HOST, value: pg.example.svc}
+      - equal:
+          path: metadata.annotations["helm.sh/hook"]
+          value: pre-install,pre-upgrade
+
+  - it: enabled renders a single-replica StatefulSet with pinned image and PVC template
+    template: postgresql-statefulset.yaml
+    set: &on
+      database.host: ""
+      postgresql.enabled: true
+    asserts:
+      - isKind:
+          of: StatefulSet
+      - equal:
+          path: metadata.name
+          value: RELEASE-NAME-sopds-postgresql
+      - equal:
+          path: spec.replicas
+          value: 1
+      - matchRegex:
+          path: spec.template.spec.containers[0].image
+          pattern: ^docker\.io/library/postgres:18\.\d+
+      - equal:
+          path: spec.volumeClaimTemplates[0].spec.resources.requests.storage
+          value: 10Gi
+      - notExists:
+          path: spec.volumeClaimTemplates[0].spec.storageClassName
+      - equal:
+          path: spec.template.spec.securityContext.runAsUser
+          value: 999
+      - equal:
+          path: spec.template.spec.securityContext.fsGroup
+          value: 999
+      - equal:
+          path: spec.template.spec.containers[0].readinessProbe.exec.command[2]
+          value: pg_isready -h 127.0.0.1 -U "$POSTGRES_USER" -d "$POSTGRES_DB"
+
+  - it: enabled sets init env with password from existingSecret and C.UTF-8 initdb args
+    template: postgresql-statefulset.yaml
+    set: *on
+    asserts:
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content: {name: POSTGRES_DB, value: sopds}
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content: {name: POSTGRES_USER, value: sopds}
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: POSTGRES_PASSWORD
+            valueFrom: {secretKeyRef: {name: sopds-secrets, key: DB_PASS}}
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: POSTGRES_INITDB_ARGS
+            value: --encoding=UTF8 --lc-collate=C --lc-ctype=C.UTF-8
+
+  - it: storageClass, size and image override are applied
+    template: postgresql-statefulset.yaml
+    set:
+      database.host: ""
+      postgresql.enabled: true
+      postgresql.persistence.size: 5Gi
+      postgresql.persistence.storageClass: fast
+      postgresql.image.repository: mirror.example/postgres
+      postgresql.image.tag: "18.7"
+    asserts:
+      - equal:
+          path: spec.volumeClaimTemplates[0].spec.storageClassName
+          value: fast
+      - equal:
+          path: spec.volumeClaimTemplates[0].spec.resources.requests.storage
+          value: 5Gi
+      - equal:
+          path: spec.template.spec.containers[0].image
+          value: mirror.example/postgres:18.7
+
+  - it: existingClaim replaces volumeClaimTemplates
+    template: postgresql-statefulset.yaml
+    set:
+      database.host: ""
+      postgresql.enabled: true
+      postgresql.persistence.existingClaim: pg-data
+    asserts:
+      - notExists:
+          path: spec.volumeClaimTemplates
+      - contains:
+          path: spec.template.spec.volumes
+          content: {name: data, persistentVolumeClaim: {claimName: pg-data}}
+
+  - it: enabled renders the Service
+    template: postgresql-service.yaml
+    set: *on
+    asserts:
+      - isKind:
+          of: Service
+      - equal:
+          path: metadata.name
+          value: RELEASE-NAME-sopds-postgresql
+      - equal:
+          path: spec.ports[0].port
+          value: 5432
+      - equal:
+          path: spec.selector["app.kubernetes.io/component"]
+          value: postgresql
+
+  - it: app DB_HOST points to the bundled Service
+    template: web-deployment.yaml
+    set: *on
+    asserts:
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content: {name: DB_HOST, value: RELEASE-NAME-sopds-postgresql}
+
+  - it: init becomes post-install hook and waits for the database
+    template: init-job.yaml
+    set: *on
+    asserts:
+      - equal:
+          path: metadata.annotations["helm.sh/hook"]
+          value: post-install,pre-upgrade
+      - equal:
+          path: spec.template.spec.initContainers[0].name
+          value: wait-for-db
+      - contains:
+          path: spec.template.spec.initContainers[0].env
+          content: {name: DB_HOST, value: RELEASE-NAME-sopds-postgresql}
+
+  - it: bundled postgresql and database.host conflict fails
+    template: web-deployment.yaml
+    set:
+      postgresql.enabled: true
+    asserts:
+      - failedTemplate: {}

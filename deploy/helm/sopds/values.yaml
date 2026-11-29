@@ -11,6 +11,7 @@ imagePullSecrets: []
 # Чарт секреты не создаёт и не рендерит.
 existingSecret: ""
 
+# Внешняя БД. При postgresql.enabled=true host должен быть пустым (DB_HOST = сервис встроенной БД).
 database:
   host: ""
   port: 5432
@@ -87,6 +88,10 @@ telebot:
     limits: {memory: 256Mi}
 
 init:
+  # initContainer ждёт, пока БД примет подключение (и для внешней, и для встроенной БД).
+  waitForDatabase:
+    enabled: true
+    timeoutSeconds: 300
   backoffLimit: 2
   activeDeadlineSeconds: 1800
   resources:
@@ -107,3 +112,36 @@ ingress:
   certManagerIssuer: ""            # напр. letsencrypt-prod
   httpsRedirectMiddleware: ""      # напр. default-https-redirect@kubernetescrd
   annotations: {}
+
+# Встроенный PostgreSQL (одна реплика, без HA). По умолчанию выключен: используется внешняя БД.
+# БД/роль = database.name/database.user, пароль = ключ DB_PASS из existingSecret.
+postgresql:
+  enabled: false
+  image:
+    repository: docker.io/library/postgres
+    tag: "18.7-bookworm"
+    pullPolicy: IfNotPresent
+  # ctype C.UTF-8 обязателен для pg_trgm по кириллице.
+  initdbArgs: "--encoding=UTF8 --lc-collate=C --lc-ctype=C.UTF-8"
+  persistence:
+    size: 10Gi
+    storageClass: ""       # пусто = StorageClass по умолчанию
+    existingClaim: ""      # готовый PVC вместо volumeClaimTemplates
+  podSecurityContext:
+    runAsNonRoot: true
+    runAsUser: 999
+    runAsGroup: 999
+    fsGroup: 999
+    seccompProfile:
+      type: RuntimeDefault
+  containerSecurityContext:
+    allowPrivilegeEscalation: false
+    readOnlyRootFilesystem: true
+    capabilities:
+      drop: [ALL]
+  resources:
+    requests: {cpu: 100m, memory: 256Mi}
+    limits: {memory: 1Gi}
+  nodeSelector: {}
+  tolerations: []
+  affinity: {}

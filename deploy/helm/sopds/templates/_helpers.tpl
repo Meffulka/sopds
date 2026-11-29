@@ -43,7 +43,7 @@ app.kubernetes.io/component: {{ .component }}
 {{/* Common env of every component. Secrets only via secretKeyRef. */}}
 {{- define "sopds.env" -}}
 - name: DB_HOST
-  value: {{ required "database.host is required" .Values.database.host | quote }}
+  value: {{ include "sopds.dbHost" . | quote }}
 - name: DB_PORT
   value: {{ .Values.database.port | toString | quote }}
 - name: DB_NAME
@@ -131,4 +131,20 @@ affinity:
 {{- end }}
 volumes:
 {{- include "sopds.volumes" . | nindent 2 }}
+{{- end -}}
+
+{{- define "sopds.postgresql.fullname" -}}
+{{- printf "%s-postgresql" (include "sopds.fullname" .) | trunc 63 | trimSuffix "-" -}}
+{{- end -}}
+
+{{/* DB host: the bundled PostgreSQL Service when postgresql.enabled, else database.host. */}}
+{{- define "sopds.dbHost" -}}
+{{- if .Values.postgresql.enabled -}}
+{{- if .Values.database.host -}}
+{{- fail "postgresql.enabled=true and database.host are mutually exclusive: clear database.host to use the bundled PostgreSQL" -}}
+{{- end -}}
+{{- include "sopds.postgresql.fullname" . -}}
+{{- else -}}
+{{- required "database.host is required (or set postgresql.enabled=true for the bundled PostgreSQL)" .Values.database.host -}}
+{{- end -}}
 {{- end -}}

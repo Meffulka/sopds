@@ -42,7 +42,7 @@ One container image, several processes, each started with its own command:
 
 All components share one **PostgreSQL** database (16 or newer; the compose file uses 18) with the `pg_trgm`
 extension (created by a migration). The book library is mounted read-only at `/library`. The image runs as
-uid/gid 1000. PostgreSQL is **not** part of the image.
+uid/gid 1000. PostgreSQL is **not** part of the image (the Helm chart can optionally bundle one).
 
 Runtime settings (scan schedule, language, auth, limits, ...) live in the database and are edited in
 `/admin/` (Constance) or with `python manage.py sopds_util setconf KEY VALUE`. Deployment settings
@@ -100,7 +100,9 @@ Useful management commands: `sopds_util info | getconf | setconf KEY VALUE | fil
 ## Deployment guides
 
 - Docker Compose: [docs/deploy/compose.md](docs/deploy/compose.md)
-- Kubernetes (Helm chart `deploy/helm/sopds`): [docs/deploy/kubernetes.md](docs/deploy/kubernetes.md)
+- Kubernetes (Helm chart `deploy/helm/sopds`): [docs/deploy/kubernetes.md](docs/deploy/kubernetes.md).
+  No PostgreSQL yet? Set `postgresql.enabled=true` for a bundled single-replica database; or use an existing /
+  managed one, or CloudNativePG ([Database options](docs/deploy/kubernetes.md#database)).
 - Migration from the legacy single-pod chart: [docs/runbooks/cutover.md](docs/runbooks/cutover.md)
 - Container image details: [docker/README.md](docker/README.md)
 
