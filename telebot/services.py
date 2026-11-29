@@ -5,8 +5,7 @@ from dataclasses import dataclass, field
 from constance import config
 from django.contrib.postgres.aggregates import StringAgg
 from django.core.paginator import Paginator
-from django.db.models import CharField, Count, F, Max, OuterRef, Q, Subquery
-from django.db.models.functions import Cast
+from django.db.models import CharField, Count, F, Func, Max, OuterRef, Q, Subquery, Value
 
 from opds_catalog import opdsdb
 from opds_catalog import settings as opds_settings
@@ -54,8 +53,16 @@ def _matching_books(query):
 
 
 def _author_key():
+    """Sorted distinct author surnames of a book (first word of the normalized name).
+
+    Grouping by author ids split doubles: the library stores one author as several rows
+    ("Name" / "Name "), and names with/without patronymic. Surnames are what the old bot's
+    name-based grouping effectively compared.
+    """
+    surname = Func(Func(F("author__search_full_name"), function="btrim"), Value(" "), Value(1),
+                   function="split_part", output_field=CharField())
     keys = (bauthor.objects.filter(book=OuterRef("pk")).values("book")
-            .annotate(k=StringAgg(Cast("author_id", CharField()), ",", order_by="author_id"))
+            .annotate(k=StringAgg(surname, ",", distinct=True, order_by=surname))
             .values("k"))
     return Subquery(keys, output_field=CharField())
 

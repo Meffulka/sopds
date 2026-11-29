@@ -224,6 +224,7 @@ def addbook(name, path, cat, exten, title, annotation, docdate, lang, size=0, ar
     return book
 
 def addauthor(full_name):
+    full_name = " ".join(full_name.split())  # "Name " / "Name  X" must not become separate authors
     author, created = Author.objects.get_or_create(full_name=full_name[:SIZE_AUTHOR_NAME], defaults={'search_full_name':normalize_search(full_name)[:SIZE_AUTHOR_NAME], 
                                                                                                      'lang_code':getlangcode(full_name)})
     return author
