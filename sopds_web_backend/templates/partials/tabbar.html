@@ -1,0 +1,11 @@
+{% load i18n %}<nav class="tabbar" aria-label="{% trans "Sections" %}">
+  <a href="{% url "web:catalog" %}" {% if current == "catalog" %}aria-current="page"{% endif %}><span class="ico" aria-hidden="true">▤</span>{% trans "Catalog" %}</a>
+  <a href="{% url "web:searchbooks" %}" {% if current == "search" and not isbookshelf %}aria-current="page"{% endif %}><span class="ico" aria-hidden="true">⌕</span>{% trans "Search" context "noun" %}</a>
+  <a href="{% url "web:author" %}?lang=0" {% if current == "author" %}aria-current="page"{% endif %}><span class="ico" aria-hidden="true">А</span>{% trans "Authors" %}</a>
+  <a href="{% url "web:series" %}?lang=0" {% if current == "series" %}aria-current="page"{% endif %}><span class="ico" aria-hidden="true">≡</span>{% trans "Series" %}</a>
+  {% if sopds_auth %}
+  <a href="{% url "web:searchbooks" %}?searchtype=u" {% if isbookshelf %}aria-current="page"{% endif %}><span class="ico" aria-hidden="true">★</span>{% trans "Shelf" %}</a>
+  {% else %}
+  <a href="{% url "web:genre" %}" {% if current == "genre" %}aria-current="page"{% endif %}><span class="ico" aria-hidden="true">♫</span>{% trans "Genres" %}</a>
+  {% endif %}
+</nav>

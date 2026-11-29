@@ -1,4044 +1,860 @@
-
-
-
 <!DOCTYPE html>
 
-<html lang="ru">
+<html lang="en-us">
 <head>
-    <meta charset="UTF-8"/>
-    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-	<link rel="shortcut icon" type="image/icon" href="/static/images/favicon.ico"/>    
-    <title>HomeLib  / Books </title>
-    <link rel="stylesheet" type="text/css" href="/static/css/sopds.css">
-    <link rel="stylesheet" type="text/css" href="/static/foundation-icons/foundation-icons.css">   
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <link rel="icon" href="/static/images/favicon.ico">
+  <title>HomeLib / Books</title>
+  <link rel="stylesheet" href="/static/vendor/pico.min.css">
+  <link rel="stylesheet" href="/static/css/app.css">
+  <script src="/static/vendor/htmx.min.js" defer></script>
 </head>
-
 <body>
-<div class="row"><div class="large-12 column">
-     
-
-<div class="top-bar">
-
-    <div class="top-bar-title">
-        <span data-responsive-toggle="main_menu" data-hide-for="medium">
-          <button class="menu-icon" type="button" data-toggle></button>
-        </span>
-       <div class="title-bar-title">
-           <div class="show-for-small-only">SOPDS</div>
-           <div class="show-for-medium">SIMPLE OPDS CATALOG</div>
-      </div>    
-    </div>
+<header class="top">
+  <div class="top-row">
+    <a class="brand" href="/web/"><span class="brand-mark" aria-hidden="true">S</span>SOPDS</a>
+    <form class="search" role="search" method="get" action="/web/search/books/"
+          hx-get="/web/search/books/" hx-target="#content" hx-push-url="true" hx-sync="this:replace"
+          hx-indicator="#search-spinner"
+          hx-trigger="input[this.searchterms.value.trim().length >= 3] delay:300ms, change[this.searchterms.value.trim().length >= 3 &amp;&amp; event.target.type == 'radio'], submit">
+      <label class="search-field">
+        <span aria-hidden="true">⌕</span>
+        <span class="visually-hidden">Search query</span>
+        <input type="search" name="searchterms" value="" minlength="3" required
+               autocomplete="off" placeholder="Title, author or series">
+        <span id="search-spinner" class="spinner htmx-indicator" role="status" aria-label="Searching"></span>
+        <button type="submit" class="btn primary">Search</button>
+      </label>
+      <fieldset class="seg">
+        <legend>Search in</legend>
+        <label><input type="radio" name="scope" value="all" checked><span>All</span></label>
+        <label><input type="radio" name="scope" value="title" ><span>Title</span></label>
+        <label><input type="radio" name="scope" value="author" ><span>Author</span></label>
+        <label><input type="radio" name="scope" value="series" ><span>Series</span></label>
+      </fieldset>
+    </form>
     
-    <div class="top-bar-right">
-        
-    </div>
-
-</div>
-
-
-</div></div>
-
-<div class="row"><div class="large-12 column">
-     
-
-
-  <div class="show-for-medium medium-4 large-2 column" style="padding:0;"> <a id="HomeLink" href="https://"><img src="/static/images/Mejnkun.jpeg"></div></a>
-       <script>
-            var findlink = document.getElementById("HomeLink");
-            if (window.location.protocol != "https:") {
-                    findlink.href = "http://";
-            }
-       </script>
-  <div class="small-12 medium-8 large-10 column" style="padding:0;">
-  <form method="get" action="/web/search/books/" id="searchform" data-abide>
-  <input type="hidden" name="csrfmiddlewaretoken" value="X">
- 
-    <div class="input-group">  
-		<input class="input-group-field" type="search" name="searchterms" placeholder="" id="main_searchbox" data-validator="check_search" required>
-
-		<div class="input-group-button">
-		      <button class="button" type="submit" data-close="search-dropdown" name="submit">Search</button>	   
-		</div>   
-		
-		<div class="input-group-button">
-		      <a class="dropdown button arrow-only float-right" data-toggle="search-dropdown"></a>    
-		</div> 	
-		<input type="hidden" name="page" value="0">		
-	</div>
-			
-	<div class="dropdown-pane bottom" id="search-dropdown" data-dropdown>
-	  <div class="row">
-	  <fieldset class="large-12 columns">
-	    <legend>Choose Search Type:</legend>
-	    <input type="radio" name="searchtype" value="m" id="title" onClick="SetSearch()" ><label for="title">Title</label>
-	    <input type="radio" name="searchtype" value="m" id="author" onClick="SetSearch()" ><label for="author">Author</label>
-	    <input type="radio" name="searchtype" value="m" id="series" onClick="SetSearch()" checked><label for="series">Series</label>
-	  </fieldset>
-	  </div>
-	</div>	
-	 		    
-  </form>
-  
   </div>
+  <nav class="nav" aria-label="Sections">
+    <a href="/web/catalog/" >Catalogs</a>
+    <a href="/web/book/?lang=0" >Books</a>
+    <a href="/web/author/?lang=0" >Authors</a>
+    <a href="/web/series/?lang=0" >Series</a>
+    <a href="/web/genre/" >Genres</a>
+  </nav>
+</header>
 
-       <div class="show-for-medium" align="center">Life should be filled with books that are filled with life. </div>
-      
-  <script>    	
-
-	function SetSearch() {
-	        var searchtype = $("input[name='searchtype']:radio:checked").attr("id");
-			document.getElementsByName('searchterms')[0].placeholder = "Выберите тип поиска рядом с кнопкой 'Найти'";
-			if (searchtype == "title") {
-			    document.getElementsByName('searchterms')[0].placeholder = "Поиск по названию книги";
-				$('#searchform').attr( "action","/web/search/books/");
-				}
-			if (searchtype == "author") {
-			    document.getElementsByName('searchterms')[0].placeholder = "Поиск по Ф.И.О. автора";
-				$('#searchform').attr( "action","/web/search/authors/");
-				}
-			if (searchtype == "series") {
-			    document.getElementsByName('searchterms')[0].placeholder = "Поиск по серии";
-				$('#searchform').attr( "action","/web/search/series/");
-			    }
-	        $('#search-dropdown').foundation('close');         
-	}	   
-
-  </script>
-
-</div></div>
-
-<div class="row"><div class="large-12 column">
-     
+<main id="content" class="content">
+<p class="crumbs">Books › Поиск по серии › Saga</p>
 
 
-	<div id="main_menu">
-	  <ul class="dropdown menu sopdsmenu" style="font-size:100%;" data-dropdown-menu data-close-on-click-inside="false">
-	    <li ><a href="/web/catalog/">Catalogs</a></li>
-	    <li  ><a href="#">Books</a>
-	        <ul class="menu sopdsmenu">
-	        
-	            <li><a href="/web/book/?lang=1">Cyrillic</a></li>
-	        
-	            <li><a href="/web/book/?lang=2">Latin</a></li>
-	        
-	            <li><a href="/web/book/?lang=3">Digits</a></li>
-	        
-	            <li><a href="/web/book/?lang=9">Other symbols</a></li>
-	        
-	            <li><a href="/web/book/?lang=0">Show all</a></li>
-	            
-	        </ul>
-	    </li>
-	    <li ><a href="#">Authors</a>	    
-	        <ul class="menu sopdsmenu">
-	        
-	            <li><a href="/web/author/?lang=1">Cyrillic</a></li>
-	        
-	            <li><a href="/web/author/?lang=2">Latin</a></li>
-	        
-	            <li><a href="/web/author/?lang=3">Digits</a></li>
-	        
-	            <li><a href="/web/author/?lang=9">Other symbols</a></li>
-	        
-	            <li><a href="/web/author/?lang=0">Show all</a></li>
-	          
-	        </ul>	    
-	    </li>
-	    <li ><a href="/web/genre/">Genres</a>    
-	    </li>
-	    <li ><a href="#">Series</a>
-	        <ul class="menu sopdsmenu">
-	        
-	            <li><a href="/web/series/?lang=1">Cyrillic</a></li>
-	        
-	            <li><a href="/web/series/?lang=2">Latin</a></li>
-	        
-	            <li><a href="/web/series/?lang=3">Digits</a></li>
-	        
-	            <li><a href="/web/series/?lang=9">Other symbols</a></li>
-	        
-	            <li><a href="/web/series/?lang=0">Show all</a></li>
-	          
-	        </ul>	    
-	    </li>
-	  </ul>
-	</div>
 
 
-</div></div>
 
-<div class="row"><div class="large-12 column">
-     
 
-<nav aria-label="You are here:" role="navigation">
-  <ul class="breadcrumbs">
-    
-    <li>Books</li>
-    
-    <li>Поиск по серии</li>
-    
-    <li>Saga</li>
-    
-    
+<p class="meta-line">Found 70 books</p>
+<div class="cards">
+
+  <article class="card">
+    <a href="/web/search/books/?searchtype=i&amp;searchterms=7" tabindex="-1"><img class="cover" src="/opds/thumb/7/" alt="Cover: Golden 0000" loading="lazy" width="64" height="96"></a>
+    <div>
+      <h2><a href="/web/search/books/?searchtype=i&amp;searchterms=7">Golden 0000</a></h2>
+      <div class="byline"><a href="/web/search/books/?searchtype=a&amp;searchterms=7">Author A0000</a>, <a href="/web/search/books/?searchtype=a&amp;searchterms=8">Author B0000</a></div>
+      <div class="chips">
+        <span class="chip">fb2 · 12.1 KB</span>
+        <a class="chip" href="/web/search/books/?searchtype=s&amp;searchterms=2">Saga</a>
         
-  </ul>
+      </div>
+      <div class="card-actions"><a class="btn primary" href="/opds/download/7/1/" download>fb2.zip</a>
+</div>
+    </div>
+  </article>
+
+  <article class="card">
+    <a href="/web/search/books/?searchtype=i&amp;searchterms=8" tabindex="-1"><img class="cover" src="/opds/thumb/8/" alt="Cover: Golden 0001" loading="lazy" width="64" height="96"></a>
+    <div>
+      <h2><a href="/web/search/books/?searchtype=i&amp;searchterms=8">Golden 0001</a></h2>
+      <div class="byline"><a href="/web/search/books/?searchtype=a&amp;searchterms=9">Author A0001</a>, <a href="/web/search/books/?searchtype=a&amp;searchterms=10">Author B0001</a></div>
+      <div class="chips">
+        <span class="chip">fb2 · 12.1 KB</span>
+        <a class="chip" href="/web/search/books/?searchtype=s&amp;searchterms=2">Saga</a>
+        
+      </div>
+      <div class="card-actions"><a class="btn primary" href="/opds/download/8/1/" download>fb2.zip</a>
+</div>
+    </div>
+  </article>
+
+  <article class="card">
+    <a href="/web/search/books/?searchtype=i&amp;searchterms=9" tabindex="-1"><img class="cover" src="/opds/thumb/9/" alt="Cover: Golden 0002" loading="lazy" width="64" height="96"></a>
+    <div>
+      <h2><a href="/web/search/books/?searchtype=i&amp;searchterms=9">Golden 0002</a></h2>
+      <div class="byline"><a href="/web/search/books/?searchtype=a&amp;searchterms=11">Author A0002</a>, <a href="/web/search/books/?searchtype=a&amp;searchterms=12">Author B0002</a></div>
+      <div class="chips">
+        <span class="chip">fb2 · 12.1 KB</span>
+        <a class="chip" href="/web/search/books/?searchtype=s&amp;searchterms=2">Saga</a>
+        
+      </div>
+      <div class="card-actions"><a class="btn primary" href="/opds/download/9/1/" download>fb2.zip</a>
+</div>
+    </div>
+  </article>
+
+  <article class="card">
+    <a href="/web/search/books/?searchtype=i&amp;searchterms=10" tabindex="-1"><img class="cover" src="/opds/thumb/10/" alt="Cover: Golden 0003" loading="lazy" width="64" height="96"></a>
+    <div>
+      <h2><a href="/web/search/books/?searchtype=i&amp;searchterms=10">Golden 0003</a></h2>
+      <div class="byline"><a href="/web/search/books/?searchtype=a&amp;searchterms=13">Author A0003</a>, <a href="/web/search/books/?searchtype=a&amp;searchterms=14">Author B0003</a></div>
+      <div class="chips">
+        <span class="chip">fb2 · 12.1 KB</span>
+        <a class="chip" href="/web/search/books/?searchtype=s&amp;searchterms=2">Saga</a>
+        
+      </div>
+      <div class="card-actions"><a class="btn primary" href="/opds/download/10/1/" download>fb2.zip</a>
+</div>
+    </div>
+  </article>
+
+  <article class="card">
+    <a href="/web/search/books/?searchtype=i&amp;searchterms=11" tabindex="-1"><img class="cover" src="/opds/thumb/11/" alt="Cover: Golden 0004" loading="lazy" width="64" height="96"></a>
+    <div>
+      <h2><a href="/web/search/books/?searchtype=i&amp;searchterms=11">Golden 0004</a></h2>
+      <div class="byline"><a href="/web/search/books/?searchtype=a&amp;searchterms=15">Author A0004</a>, <a href="/web/search/books/?searchtype=a&amp;searchterms=16">Author B0004</a></div>
+      <div class="chips">
+        <span class="chip">fb2 · 12.1 KB</span>
+        <a class="chip" href="/web/search/books/?searchtype=s&amp;searchterms=2">Saga</a>
+        
+      </div>
+      <div class="card-actions"><a class="btn primary" href="/opds/download/11/1/" download>fb2.zip</a>
+</div>
+    </div>
+  </article>
+
+  <article class="card">
+    <a href="/web/search/books/?searchtype=i&amp;searchterms=12" tabindex="-1"><img class="cover" src="/opds/thumb/12/" alt="Cover: Golden 0005" loading="lazy" width="64" height="96"></a>
+    <div>
+      <h2><a href="/web/search/books/?searchtype=i&amp;searchterms=12">Golden 0005</a></h2>
+      <div class="byline"><a href="/web/search/books/?searchtype=a&amp;searchterms=17">Author A0005</a>, <a href="/web/search/books/?searchtype=a&amp;searchterms=18">Author B0005</a></div>
+      <div class="chips">
+        <span class="chip">fb2 · 12.1 KB</span>
+        <a class="chip" href="/web/search/books/?searchtype=s&amp;searchterms=2">Saga</a>
+        
+      </div>
+      <div class="card-actions"><a class="btn primary" href="/opds/download/12/1/" download>fb2.zip</a>
+</div>
+    </div>
+  </article>
+
+  <article class="card">
+    <a href="/web/search/books/?searchtype=i&amp;searchterms=13" tabindex="-1"><img class="cover" src="/opds/thumb/13/" alt="Cover: Golden 0006" loading="lazy" width="64" height="96"></a>
+    <div>
+      <h2><a href="/web/search/books/?searchtype=i&amp;searchterms=13">Golden 0006</a></h2>
+      <div class="byline"><a href="/web/search/books/?searchtype=a&amp;searchterms=19">Author A0006</a>, <a href="/web/search/books/?searchtype=a&amp;searchterms=20">Author B0006</a></div>
+      <div class="chips">
+        <span class="chip">fb2 · 12.1 KB</span>
+        <a class="chip" href="/web/search/books/?searchtype=s&amp;searchterms=2">Saga</a>
+        <a class="chip dup" href="/web/search/books/?searchtype=d&amp;searchterms=13">2 editions</a>
+      </div>
+      <div class="card-actions"><a class="btn primary" href="/opds/download/13/1/" download>fb2.zip</a>
+</div>
+    </div>
+  </article>
+
+  <article class="card">
+    <a href="/web/search/books/?searchtype=i&amp;searchterms=15" tabindex="-1"><img class="cover" src="/opds/thumb/15/" alt="Cover: Golden 0008" loading="lazy" width="64" height="96"></a>
+    <div>
+      <h2><a href="/web/search/books/?searchtype=i&amp;searchterms=15">Golden 0008</a></h2>
+      <div class="byline"><a href="/web/search/books/?searchtype=a&amp;searchterms=21">Author A0008</a>, <a href="/web/search/books/?searchtype=a&amp;searchterms=22">Author B0008</a></div>
+      <div class="chips">
+        <span class="chip">fb2 · 12.1 KB</span>
+        <a class="chip" href="/web/search/books/?searchtype=s&amp;searchterms=2">Saga</a>
+        
+      </div>
+      <div class="card-actions"><a class="btn primary" href="/opds/download/15/1/" download>fb2.zip</a>
+</div>
+    </div>
+  </article>
+
+  <article class="card">
+    <a href="/web/search/books/?searchtype=i&amp;searchterms=16" tabindex="-1"><img class="cover" src="/opds/thumb/16/" alt="Cover: Golden 0009" loading="lazy" width="64" height="96"></a>
+    <div>
+      <h2><a href="/web/search/books/?searchtype=i&amp;searchterms=16">Golden 0009</a></h2>
+      <div class="byline"><a href="/web/search/books/?searchtype=a&amp;searchterms=23">Author A0009</a>, <a href="/web/search/books/?searchtype=a&amp;searchterms=24">Author B0009</a></div>
+      <div class="chips">
+        <span class="chip">fb2 · 12.1 KB</span>
+        <a class="chip" href="/web/search/books/?searchtype=s&amp;searchterms=2">Saga</a>
+        
+      </div>
+      <div class="card-actions"><a class="btn primary" href="/opds/download/16/1/" download>fb2.zip</a>
+</div>
+    </div>
+  </article>
+
+  <article class="card">
+    <a href="/web/search/books/?searchtype=i&amp;searchterms=17" tabindex="-1"><img class="cover" src="/opds/thumb/17/" alt="Cover: Golden 0010" loading="lazy" width="64" height="96"></a>
+    <div>
+      <h2><a href="/web/search/books/?searchtype=i&amp;searchterms=17">Golden 0010</a></h2>
+      <div class="byline"><a href="/web/search/books/?searchtype=a&amp;searchterms=25">Author A0010</a>, <a href="/web/search/books/?searchtype=a&amp;searchterms=26">Author B0010</a></div>
+      <div class="chips">
+        <span class="chip">fb2 · 12.1 KB</span>
+        <a class="chip" href="/web/search/books/?searchtype=s&amp;searchterms=2">Saga</a>
+        
+      </div>
+      <div class="card-actions"><a class="btn primary" href="/opds/download/17/1/" download>fb2.zip</a>
+</div>
+    </div>
+  </article>
+
+  <article class="card">
+    <a href="/web/search/books/?searchtype=i&amp;searchterms=18" tabindex="-1"><img class="cover" src="/opds/thumb/18/" alt="Cover: Golden 0011" loading="lazy" width="64" height="96"></a>
+    <div>
+      <h2><a href="/web/search/books/?searchtype=i&amp;searchterms=18">Golden 0011</a></h2>
+      <div class="byline"><a href="/web/search/books/?searchtype=a&amp;searchterms=27">Author A0011</a>, <a href="/web/search/books/?searchtype=a&amp;searchterms=28">Author B0011</a></div>
+      <div class="chips">
+        <span class="chip">fb2 · 12.1 KB</span>
+        <a class="chip" href="/web/search/books/?searchtype=s&amp;searchterms=2">Saga</a>
+        
+      </div>
+      <div class="card-actions"><a class="btn primary" href="/opds/download/18/1/" download>fb2.zip</a>
+</div>
+    </div>
+  </article>
+
+  <article class="card">
+    <a href="/web/search/books/?searchtype=i&amp;searchterms=19" tabindex="-1"><img class="cover" src="/opds/thumb/19/" alt="Cover: Golden 0012" loading="lazy" width="64" height="96"></a>
+    <div>
+      <h2><a href="/web/search/books/?searchtype=i&amp;searchterms=19">Golden 0012</a></h2>
+      <div class="byline"><a href="/web/search/books/?searchtype=a&amp;searchterms=29">Author A0012</a>, <a href="/web/search/books/?searchtype=a&amp;searchterms=30">Author B0012</a></div>
+      <div class="chips">
+        <span class="chip">fb2 · 12.1 KB</span>
+        <a class="chip" href="/web/search/books/?searchtype=s&amp;searchterms=2">Saga</a>
+        
+      </div>
+      <div class="card-actions"><a class="btn primary" href="/opds/download/19/1/" download>fb2.zip</a>
+</div>
+    </div>
+  </article>
+
+  <article class="card">
+    <a href="/web/search/books/?searchtype=i&amp;searchterms=20" tabindex="-1"><img class="cover" src="/opds/thumb/20/" alt="Cover: Golden 0013" loading="lazy" width="64" height="96"></a>
+    <div>
+      <h2><a href="/web/search/books/?searchtype=i&amp;searchterms=20">Golden 0013</a></h2>
+      <div class="byline"><a href="/web/search/books/?searchtype=a&amp;searchterms=31">Author A0013</a>, <a href="/web/search/books/?searchtype=a&amp;searchterms=32">Author B0013</a></div>
+      <div class="chips">
+        <span class="chip">fb2 · 12.1 KB</span>
+        <a class="chip" href="/web/search/books/?searchtype=s&amp;searchterms=2">Saga</a>
+        <a class="chip dup" href="/web/search/books/?searchtype=d&amp;searchterms=20">2 editions</a>
+      </div>
+      <div class="card-actions"><a class="btn primary" href="/opds/download/20/1/" download>fb2.zip</a>
+</div>
+    </div>
+  </article>
+
+  <article class="card">
+    <a href="/web/search/books/?searchtype=i&amp;searchterms=22" tabindex="-1"><img class="cover" src="/opds/thumb/22/" alt="Cover: Golden 0015" loading="lazy" width="64" height="96"></a>
+    <div>
+      <h2><a href="/web/search/books/?searchtype=i&amp;searchterms=22">Golden 0015</a></h2>
+      <div class="byline"><a href="/web/search/books/?searchtype=a&amp;searchterms=33">Author A0015</a>, <a href="/web/search/books/?searchtype=a&amp;searchterms=34">Author B0015</a></div>
+      <div class="chips">
+        <span class="chip">fb2 · 12.1 KB</span>
+        <a class="chip" href="/web/search/books/?searchtype=s&amp;searchterms=2">Saga</a>
+        
+      </div>
+      <div class="card-actions"><a class="btn primary" href="/opds/download/22/1/" download>fb2.zip</a>
+</div>
+    </div>
+  </article>
+
+  <article class="card">
+    <a href="/web/search/books/?searchtype=i&amp;searchterms=23" tabindex="-1"><img class="cover" src="/opds/thumb/23/" alt="Cover: Golden 0016" loading="lazy" width="64" height="96"></a>
+    <div>
+      <h2><a href="/web/search/books/?searchtype=i&amp;searchterms=23">Golden 0016</a></h2>
+      <div class="byline"><a href="/web/search/books/?searchtype=a&amp;searchterms=35">Author A0016</a>, <a href="/web/search/books/?searchtype=a&amp;searchterms=36">Author B0016</a></div>
+      <div class="chips">
+        <span class="chip">fb2 · 12.1 KB</span>
+        <a class="chip" href="/web/search/books/?searchtype=s&amp;searchterms=2">Saga</a>
+        
+      </div>
+      <div class="card-actions"><a class="btn primary" href="/opds/download/23/1/" download>fb2.zip</a>
+</div>
+    </div>
+  </article>
+
+  <article class="card">
+    <a href="/web/search/books/?searchtype=i&amp;searchterms=24" tabindex="-1"><img class="cover" src="/opds/thumb/24/" alt="Cover: Golden 0017" loading="lazy" width="64" height="96"></a>
+    <div>
+      <h2><a href="/web/search/books/?searchtype=i&amp;searchterms=24">Golden 0017</a></h2>
+      <div class="byline"><a href="/web/search/books/?searchtype=a&amp;searchterms=37">Author A0017</a>, <a href="/web/search/books/?searchtype=a&amp;searchterms=38">Author B0017</a></div>
+      <div class="chips">
+        <span class="chip">fb2 · 12.1 KB</span>
+        <a class="chip" href="/web/search/books/?searchtype=s&amp;searchterms=2">Saga</a>
+        
+      </div>
+      <div class="card-actions"><a class="btn primary" href="/opds/download/24/1/" download>fb2.zip</a>
+</div>
+    </div>
+  </article>
+
+  <article class="card">
+    <a href="/web/search/books/?searchtype=i&amp;searchterms=25" tabindex="-1"><img class="cover" src="/opds/thumb/25/" alt="Cover: Golden 0018" loading="lazy" width="64" height="96"></a>
+    <div>
+      <h2><a href="/web/search/books/?searchtype=i&amp;searchterms=25">Golden 0018</a></h2>
+      <div class="byline"><a href="/web/search/books/?searchtype=a&amp;searchterms=39">Author A0018</a>, <a href="/web/search/books/?searchtype=a&amp;searchterms=40">Author B0018</a></div>
+      <div class="chips">
+        <span class="chip">fb2 · 12.1 KB</span>
+        <a class="chip" href="/web/search/books/?searchtype=s&amp;searchterms=2">Saga</a>
+        
+      </div>
+      <div class="card-actions"><a class="btn primary" href="/opds/download/25/1/" download>fb2.zip</a>
+</div>
+    </div>
+  </article>
+
+  <article class="card">
+    <a href="/web/search/books/?searchtype=i&amp;searchterms=26" tabindex="-1"><img class="cover" src="/opds/thumb/26/" alt="Cover: Golden 0019" loading="lazy" width="64" height="96"></a>
+    <div>
+      <h2><a href="/web/search/books/?searchtype=i&amp;searchterms=26">Golden 0019</a></h2>
+      <div class="byline"><a href="/web/search/books/?searchtype=a&amp;searchterms=41">Author A0019</a>, <a href="/web/search/books/?searchtype=a&amp;searchterms=42">Author B0019</a></div>
+      <div class="chips">
+        <span class="chip">fb2 · 12.1 KB</span>
+        <a class="chip" href="/web/search/books/?searchtype=s&amp;searchterms=2">Saga</a>
+        
+      </div>
+      <div class="card-actions"><a class="btn primary" href="/opds/download/26/1/" download>fb2.zip</a>
+</div>
+    </div>
+  </article>
+
+  <article class="card">
+    <a href="/web/search/books/?searchtype=i&amp;searchterms=27" tabindex="-1"><img class="cover" src="/opds/thumb/27/" alt="Cover: Golden 0020" loading="lazy" width="64" height="96"></a>
+    <div>
+      <h2><a href="/web/search/books/?searchtype=i&amp;searchterms=27">Golden 0020</a></h2>
+      <div class="byline"><a href="/web/search/books/?searchtype=a&amp;searchterms=43">Author A0020</a>, <a href="/web/search/books/?searchtype=a&amp;searchterms=44">Author B0020</a></div>
+      <div class="chips">
+        <span class="chip">fb2 · 12.1 KB</span>
+        <a class="chip" href="/web/search/books/?searchtype=s&amp;searchterms=2">Saga</a>
+        <a class="chip dup" href="/web/search/books/?searchtype=d&amp;searchterms=27">2 editions</a>
+      </div>
+      <div class="card-actions"><a class="btn primary" href="/opds/download/27/1/" download>fb2.zip</a>
+</div>
+    </div>
+  </article>
+
+  <article class="card">
+    <a href="/web/search/books/?searchtype=i&amp;searchterms=29" tabindex="-1"><img class="cover" src="/opds/thumb/29/" alt="Cover: Golden 0022" loading="lazy" width="64" height="96"></a>
+    <div>
+      <h2><a href="/web/search/books/?searchtype=i&amp;searchterms=29">Golden 0022</a></h2>
+      <div class="byline"><a href="/web/search/books/?searchtype=a&amp;searchterms=45">Author A0022</a>, <a href="/web/search/books/?searchtype=a&amp;searchterms=46">Author B0022</a></div>
+      <div class="chips">
+        <span class="chip">fb2 · 12.1 KB</span>
+        <a class="chip" href="/web/search/books/?searchtype=s&amp;searchterms=2">Saga</a>
+        
+      </div>
+      <div class="card-actions"><a class="btn primary" href="/opds/download/29/1/" download>fb2.zip</a>
+</div>
+    </div>
+  </article>
+
+  <article class="card">
+    <a href="/web/search/books/?searchtype=i&amp;searchterms=30" tabindex="-1"><img class="cover" src="/opds/thumb/30/" alt="Cover: Golden 0023" loading="lazy" width="64" height="96"></a>
+    <div>
+      <h2><a href="/web/search/books/?searchtype=i&amp;searchterms=30">Golden 0023</a></h2>
+      <div class="byline"><a href="/web/search/books/?searchtype=a&amp;searchterms=47">Author A0023</a>, <a href="/web/search/books/?searchtype=a&amp;searchterms=48">Author B0023</a></div>
+      <div class="chips">
+        <span class="chip">fb2 · 12.1 KB</span>
+        <a class="chip" href="/web/search/books/?searchtype=s&amp;searchterms=2">Saga</a>
+        
+      </div>
+      <div class="card-actions"><a class="btn primary" href="/opds/download/30/1/" download>fb2.zip</a>
+</div>
+    </div>
+  </article>
+
+  <article class="card">
+    <a href="/web/search/books/?searchtype=i&amp;searchterms=31" tabindex="-1"><img class="cover" src="/opds/thumb/31/" alt="Cover: Golden 0024" loading="lazy" width="64" height="96"></a>
+    <div>
+      <h2><a href="/web/search/books/?searchtype=i&amp;searchterms=31">Golden 0024</a></h2>
+      <div class="byline"><a href="/web/search/books/?searchtype=a&amp;searchterms=49">Author A0024</a>, <a href="/web/search/books/?searchtype=a&amp;searchterms=50">Author B0024</a></div>
+      <div class="chips">
+        <span class="chip">fb2 · 12.1 KB</span>
+        <a class="chip" href="/web/search/books/?searchtype=s&amp;searchterms=2">Saga</a>
+        
+      </div>
+      <div class="card-actions"><a class="btn primary" href="/opds/download/31/1/" download>fb2.zip</a>
+</div>
+    </div>
+  </article>
+
+  <article class="card">
+    <a href="/web/search/books/?searchtype=i&amp;searchterms=32" tabindex="-1"><img class="cover" src="/opds/thumb/32/" alt="Cover: Golden 0025" loading="lazy" width="64" height="96"></a>
+    <div>
+      <h2><a href="/web/search/books/?searchtype=i&amp;searchterms=32">Golden 0025</a></h2>
+      <div class="byline"><a href="/web/search/books/?searchtype=a&amp;searchterms=51">Author A0025</a>, <a href="/web/search/books/?searchtype=a&amp;searchterms=52">Author B0025</a></div>
+      <div class="chips">
+        <span class="chip">fb2 · 12.1 KB</span>
+        <a class="chip" href="/web/search/books/?searchtype=s&amp;searchterms=2">Saga</a>
+        
+      </div>
+      <div class="card-actions"><a class="btn primary" href="/opds/download/32/1/" download>fb2.zip</a>
+</div>
+    </div>
+  </article>
+
+  <article class="card">
+    <a href="/web/search/books/?searchtype=i&amp;searchterms=33" tabindex="-1"><img class="cover" src="/opds/thumb/33/" alt="Cover: Golden 0026" loading="lazy" width="64" height="96"></a>
+    <div>
+      <h2><a href="/web/search/books/?searchtype=i&amp;searchterms=33">Golden 0026</a></h2>
+      <div class="byline"><a href="/web/search/books/?searchtype=a&amp;searchterms=53">Author A0026</a>, <a href="/web/search/books/?searchtype=a&amp;searchterms=54">Author B0026</a></div>
+      <div class="chips">
+        <span class="chip">fb2 · 12.1 KB</span>
+        <a class="chip" href="/web/search/books/?searchtype=s&amp;searchterms=2">Saga</a>
+        
+      </div>
+      <div class="card-actions"><a class="btn primary" href="/opds/download/33/1/" download>fb2.zip</a>
+</div>
+    </div>
+  </article>
+
+  <article class="card">
+    <a href="/web/search/books/?searchtype=i&amp;searchterms=34" tabindex="-1"><img class="cover" src="/opds/thumb/34/" alt="Cover: Golden 0027" loading="lazy" width="64" height="96"></a>
+    <div>
+      <h2><a href="/web/search/books/?searchtype=i&amp;searchterms=34">Golden 0027</a></h2>
+      <div class="byline"><a href="/web/search/books/?searchtype=a&amp;searchterms=55">Author A0027</a>, <a href="/web/search/books/?searchtype=a&amp;searchterms=56">Author B0027</a></div>
+      <div class="chips">
+        <span class="chip">fb2 · 12.1 KB</span>
+        <a class="chip" href="/web/search/books/?searchtype=s&amp;searchterms=2">Saga</a>
+        <a class="chip dup" href="/web/search/books/?searchtype=d&amp;searchterms=34">2 editions</a>
+      </div>
+      <div class="card-actions"><a class="btn primary" href="/opds/download/34/1/" download>fb2.zip</a>
+</div>
+    </div>
+  </article>
+
+  <article class="card">
+    <a href="/web/search/books/?searchtype=i&amp;searchterms=36" tabindex="-1"><img class="cover" src="/opds/thumb/36/" alt="Cover: Golden 0029" loading="lazy" width="64" height="96"></a>
+    <div>
+      <h2><a href="/web/search/books/?searchtype=i&amp;searchterms=36">Golden 0029</a></h2>
+      <div class="byline"><a href="/web/search/books/?searchtype=a&amp;searchterms=57">Author A0029</a>, <a href="/web/search/books/?searchtype=a&amp;searchterms=58">Author B0029</a></div>
+      <div class="chips">
+        <span class="chip">fb2 · 12.1 KB</span>
+        <a class="chip" href="/web/search/books/?searchtype=s&amp;searchterms=2">Saga</a>
+        
+      </div>
+      <div class="card-actions"><a class="btn primary" href="/opds/download/36/1/" download>fb2.zip</a>
+</div>
+    </div>
+  </article>
+
+  <article class="card">
+    <a href="/web/search/books/?searchtype=i&amp;searchterms=37" tabindex="-1"><img class="cover" src="/opds/thumb/37/" alt="Cover: Golden 0030" loading="lazy" width="64" height="96"></a>
+    <div>
+      <h2><a href="/web/search/books/?searchtype=i&amp;searchterms=37">Golden 0030</a></h2>
+      <div class="byline"><a href="/web/search/books/?searchtype=a&amp;searchterms=59">Author A0030</a>, <a href="/web/search/books/?searchtype=a&amp;searchterms=60">Author B0030</a></div>
+      <div class="chips">
+        <span class="chip">fb2 · 12.1 KB</span>
+        <a class="chip" href="/web/search/books/?searchtype=s&amp;searchterms=2">Saga</a>
+        
+      </div>
+      <div class="card-actions"><a class="btn primary" href="/opds/download/37/1/" download>fb2.zip</a>
+</div>
+    </div>
+  </article>
+
+  <article class="card">
+    <a href="/web/search/books/?searchtype=i&amp;searchterms=38" tabindex="-1"><img class="cover" src="/opds/thumb/38/" alt="Cover: Golden 0031" loading="lazy" width="64" height="96"></a>
+    <div>
+      <h2><a href="/web/search/books/?searchtype=i&amp;searchterms=38">Golden 0031</a></h2>
+      <div class="byline"><a href="/web/search/books/?searchtype=a&amp;searchterms=61">Author A0031</a>, <a href="/web/search/books/?searchtype=a&amp;searchterms=62">Author B0031</a></div>
+      <div class="chips">
+        <span class="chip">fb2 · 12.1 KB</span>
+        <a class="chip" href="/web/search/books/?searchtype=s&amp;searchterms=2">Saga</a>
+        
+      </div>
+      <div class="card-actions"><a class="btn primary" href="/opds/download/38/1/" download>fb2.zip</a>
+</div>
+    </div>
+  </article>
+
+  <article class="card">
+    <a href="/web/search/books/?searchtype=i&amp;searchterms=39" tabindex="-1"><img class="cover" src="/opds/thumb/39/" alt="Cover: Golden 0032" loading="lazy" width="64" height="96"></a>
+    <div>
+      <h2><a href="/web/search/books/?searchtype=i&amp;searchterms=39">Golden 0032</a></h2>
+      <div class="byline"><a href="/web/search/books/?searchtype=a&amp;searchterms=63">Author A0032</a>, <a href="/web/search/books/?searchtype=a&amp;searchterms=64">Author B0032</a></div>
+      <div class="chips">
+        <span class="chip">fb2 · 12.1 KB</span>
+        <a class="chip" href="/web/search/books/?searchtype=s&amp;searchterms=2">Saga</a>
+        
+      </div>
+      <div class="card-actions"><a class="btn primary" href="/opds/download/39/1/" download>fb2.zip</a>
+</div>
+    </div>
+  </article>
+
+  <article class="card">
+    <a href="/web/search/books/?searchtype=i&amp;searchterms=40" tabindex="-1"><img class="cover" src="/opds/thumb/40/" alt="Cover: Golden 0033" loading="lazy" width="64" height="96"></a>
+    <div>
+      <h2><a href="/web/search/books/?searchtype=i&amp;searchterms=40">Golden 0033</a></h2>
+      <div class="byline"><a href="/web/search/books/?searchtype=a&amp;searchterms=65">Author A0033</a>, <a href="/web/search/books/?searchtype=a&amp;searchterms=66">Author B0033</a></div>
+      <div class="chips">
+        <span class="chip">fb2 · 12.1 KB</span>
+        <a class="chip" href="/web/search/books/?searchtype=s&amp;searchterms=2">Saga</a>
+        
+      </div>
+      <div class="card-actions"><a class="btn primary" href="/opds/download/40/1/" download>fb2.zip</a>
+</div>
+    </div>
+  </article>
+
+  <article class="card">
+    <a href="/web/search/books/?searchtype=i&amp;searchterms=41" tabindex="-1"><img class="cover" src="/opds/thumb/41/" alt="Cover: Golden 0034" loading="lazy" width="64" height="96"></a>
+    <div>
+      <h2><a href="/web/search/books/?searchtype=i&amp;searchterms=41">Golden 0034</a></h2>
+      <div class="byline"><a href="/web/search/books/?searchtype=a&amp;searchterms=67">Author A0034</a>, <a href="/web/search/books/?searchtype=a&amp;searchterms=68">Author B0034</a></div>
+      <div class="chips">
+        <span class="chip">fb2 · 12.1 KB</span>
+        <a class="chip" href="/web/search/books/?searchtype=s&amp;searchterms=2">Saga</a>
+        <a class="chip dup" href="/web/search/books/?searchtype=d&amp;searchterms=41">2 editions</a>
+      </div>
+      <div class="card-actions"><a class="btn primary" href="/opds/download/41/1/" download>fb2.zip</a>
+</div>
+    </div>
+  </article>
+
+  <article class="card">
+    <a href="/web/search/books/?searchtype=i&amp;searchterms=43" tabindex="-1"><img class="cover" src="/opds/thumb/43/" alt="Cover: Golden 0036" loading="lazy" width="64" height="96"></a>
+    <div>
+      <h2><a href="/web/search/books/?searchtype=i&amp;searchterms=43">Golden 0036</a></h2>
+      <div class="byline"><a href="/web/search/books/?searchtype=a&amp;searchterms=69">Author A0036</a>, <a href="/web/search/books/?searchtype=a&amp;searchterms=70">Author B0036</a></div>
+      <div class="chips">
+        <span class="chip">fb2 · 12.1 KB</span>
+        <a class="chip" href="/web/search/books/?searchtype=s&amp;searchterms=2">Saga</a>
+        
+      </div>
+      <div class="card-actions"><a class="btn primary" href="/opds/download/43/1/" download>fb2.zip</a>
+</div>
+    </div>
+  </article>
+
+  <article class="card">
+    <a href="/web/search/books/?searchtype=i&amp;searchterms=44" tabindex="-1"><img class="cover" src="/opds/thumb/44/" alt="Cover: Golden 0037" loading="lazy" width="64" height="96"></a>
+    <div>
+      <h2><a href="/web/search/books/?searchtype=i&amp;searchterms=44">Golden 0037</a></h2>
+      <div class="byline"><a href="/web/search/books/?searchtype=a&amp;searchterms=71">Author A0037</a>, <a href="/web/search/books/?searchtype=a&amp;searchterms=72">Author B0037</a></div>
+      <div class="chips">
+        <span class="chip">fb2 · 12.1 KB</span>
+        <a class="chip" href="/web/search/books/?searchtype=s&amp;searchterms=2">Saga</a>
+        
+      </div>
+      <div class="card-actions"><a class="btn primary" href="/opds/download/44/1/" download>fb2.zip</a>
+</div>
+    </div>
+  </article>
+
+  <article class="card">
+    <a href="/web/search/books/?searchtype=i&amp;searchterms=45" tabindex="-1"><img class="cover" src="/opds/thumb/45/" alt="Cover: Golden 0038" loading="lazy" width="64" height="96"></a>
+    <div>
+      <h2><a href="/web/search/books/?searchtype=i&amp;searchterms=45">Golden 0038</a></h2>
+      <div class="byline"><a href="/web/search/books/?searchtype=a&amp;searchterms=73">Author A0038</a>, <a href="/web/search/books/?searchtype=a&amp;searchterms=74">Author B0038</a></div>
+      <div class="chips">
+        <span class="chip">fb2 · 12.1 KB</span>
+        <a class="chip" href="/web/search/books/?searchtype=s&amp;searchterms=2">Saga</a>
+        
+      </div>
+      <div class="card-actions"><a class="btn primary" href="/opds/download/45/1/" download>fb2.zip</a>
+</div>
+    </div>
+  </article>
+
+  <article class="card">
+    <a href="/web/search/books/?searchtype=i&amp;searchterms=46" tabindex="-1"><img class="cover" src="/opds/thumb/46/" alt="Cover: Golden 0039" loading="lazy" width="64" height="96"></a>
+    <div>
+      <h2><a href="/web/search/books/?searchtype=i&amp;searchterms=46">Golden 0039</a></h2>
+      <div class="byline"><a href="/web/search/books/?searchtype=a&amp;searchterms=75">Author A0039</a>, <a href="/web/search/books/?searchtype=a&amp;searchterms=76">Author B0039</a></div>
+      <div class="chips">
+        <span class="chip">fb2 · 12.1 KB</span>
+        <a class="chip" href="/web/search/books/?searchtype=s&amp;searchterms=2">Saga</a>
+        
+      </div>
+      <div class="card-actions"><a class="btn primary" href="/opds/download/46/1/" download>fb2.zip</a>
+</div>
+    </div>
+  </article>
+
+  <article class="card">
+    <a href="/web/search/books/?searchtype=i&amp;searchterms=47" tabindex="-1"><img class="cover" src="/opds/thumb/47/" alt="Cover: Golden 0040" loading="lazy" width="64" height="96"></a>
+    <div>
+      <h2><a href="/web/search/books/?searchtype=i&amp;searchterms=47">Golden 0040</a></h2>
+      <div class="byline"><a href="/web/search/books/?searchtype=a&amp;searchterms=77">Author A0040</a>, <a href="/web/search/books/?searchtype=a&amp;searchterms=78">Author B0040</a></div>
+      <div class="chips">
+        <span class="chip">fb2 · 12.1 KB</span>
+        <a class="chip" href="/web/search/books/?searchtype=s&amp;searchterms=2">Saga</a>
+        
+      </div>
+      <div class="card-actions"><a class="btn primary" href="/opds/download/47/1/" download>fb2.zip</a>
+</div>
+    </div>
+  </article>
+
+  <article class="card">
+    <a href="/web/search/books/?searchtype=i&amp;searchterms=48" tabindex="-1"><img class="cover" src="/opds/thumb/48/" alt="Cover: Golden 0041" loading="lazy" width="64" height="96"></a>
+    <div>
+      <h2><a href="/web/search/books/?searchtype=i&amp;searchterms=48">Golden 0041</a></h2>
+      <div class="byline"><a href="/web/search/books/?searchtype=a&amp;searchterms=79">Author A0041</a>, <a href="/web/search/books/?searchtype=a&amp;searchterms=80">Author B0041</a></div>
+      <div class="chips">
+        <span class="chip">fb2 · 12.1 KB</span>
+        <a class="chip" href="/web/search/books/?searchtype=s&amp;searchterms=2">Saga</a>
+        <a class="chip dup" href="/web/search/books/?searchtype=d&amp;searchterms=48">2 editions</a>
+      </div>
+      <div class="card-actions"><a class="btn primary" href="/opds/download/48/1/" download>fb2.zip</a>
+</div>
+    </div>
+  </article>
+
+  <article class="card">
+    <a href="/web/search/books/?searchtype=i&amp;searchterms=50" tabindex="-1"><img class="cover" src="/opds/thumb/50/" alt="Cover: Golden 0043" loading="lazy" width="64" height="96"></a>
+    <div>
+      <h2><a href="/web/search/books/?searchtype=i&amp;searchterms=50">Golden 0043</a></h2>
+      <div class="byline"><a href="/web/search/books/?searchtype=a&amp;searchterms=81">Author A0043</a>, <a href="/web/search/books/?searchtype=a&amp;searchterms=82">Author B0043</a></div>
+      <div class="chips">
+        <span class="chip">fb2 · 12.1 KB</span>
+        <a class="chip" href="/web/search/books/?searchtype=s&amp;searchterms=2">Saga</a>
+        
+      </div>
+      <div class="card-actions"><a class="btn primary" href="/opds/download/50/1/" download>fb2.zip</a>
+</div>
+    </div>
+  </article>
+
+  <article class="card">
+    <a href="/web/search/books/?searchtype=i&amp;searchterms=51" tabindex="-1"><img class="cover" src="/opds/thumb/51/" alt="Cover: Golden 0044" loading="lazy" width="64" height="96"></a>
+    <div>
+      <h2><a href="/web/search/books/?searchtype=i&amp;searchterms=51">Golden 0044</a></h2>
+      <div class="byline"><a href="/web/search/books/?searchtype=a&amp;searchterms=83">Author A0044</a>, <a href="/web/search/books/?searchtype=a&amp;searchterms=84">Author B0044</a></div>
+      <div class="chips">
+        <span class="chip">fb2 · 12.1 KB</span>
+        <a class="chip" href="/web/search/books/?searchtype=s&amp;searchterms=2">Saga</a>
+        
+      </div>
+      <div class="card-actions"><a class="btn primary" href="/opds/download/51/1/" download>fb2.zip</a>
+</div>
+    </div>
+  </article>
+
+  <article class="card">
+    <a href="/web/search/books/?searchtype=i&amp;searchterms=52" tabindex="-1"><img class="cover" src="/opds/thumb/52/" alt="Cover: Golden 0045" loading="lazy" width="64" height="96"></a>
+    <div>
+      <h2><a href="/web/search/books/?searchtype=i&amp;searchterms=52">Golden 0045</a></h2>
+      <div class="byline"><a href="/web/search/books/?searchtype=a&amp;searchterms=85">Author A0045</a>, <a href="/web/search/books/?searchtype=a&amp;searchterms=86">Author B0045</a></div>
+      <div class="chips">
+        <span class="chip">fb2 · 12.1 KB</span>
+        <a class="chip" href="/web/search/books/?searchtype=s&amp;searchterms=2">Saga</a>
+        
+      </div>
+      <div class="card-actions"><a class="btn primary" href="/opds/download/52/1/" download>fb2.zip</a>
+</div>
+    </div>
+  </article>
+
+  <article class="card">
+    <a href="/web/search/books/?searchtype=i&amp;searchterms=53" tabindex="-1"><img class="cover" src="/opds/thumb/53/" alt="Cover: Golden 0046" loading="lazy" width="64" height="96"></a>
+    <div>
+      <h2><a href="/web/search/books/?searchtype=i&amp;searchterms=53">Golden 0046</a></h2>
+      <div class="byline"><a href="/web/search/books/?searchtype=a&amp;searchterms=87">Author A0046</a>, <a href="/web/search/books/?searchtype=a&amp;searchterms=88">Author B0046</a></div>
+      <div class="chips">
+        <span class="chip">fb2 · 12.1 KB</span>
+        <a class="chip" href="/web/search/books/?searchtype=s&amp;searchterms=2">Saga</a>
+        
+      </div>
+      <div class="card-actions"><a class="btn primary" href="/opds/download/53/1/" download>fb2.zip</a>
+</div>
+    </div>
+  </article>
+
+  <article class="card">
+    <a href="/web/search/books/?searchtype=i&amp;searchterms=54" tabindex="-1"><img class="cover" src="/opds/thumb/54/" alt="Cover: Golden 0047" loading="lazy" width="64" height="96"></a>
+    <div>
+      <h2><a href="/web/search/books/?searchtype=i&amp;searchterms=54">Golden 0047</a></h2>
+      <div class="byline"><a href="/web/search/books/?searchtype=a&amp;searchterms=89">Author A0047</a>, <a href="/web/search/books/?searchtype=a&amp;searchterms=90">Author B0047</a></div>
+      <div class="chips">
+        <span class="chip">fb2 · 12.1 KB</span>
+        <a class="chip" href="/web/search/books/?searchtype=s&amp;searchterms=2">Saga</a>
+        
+      </div>
+      <div class="card-actions"><a class="btn primary" href="/opds/download/54/1/" download>fb2.zip</a>
+</div>
+    </div>
+  </article>
+
+  <article class="card">
+    <a href="/web/search/books/?searchtype=i&amp;searchterms=55" tabindex="-1"><img class="cover" src="/opds/thumb/55/" alt="Cover: Golden 0048" loading="lazy" width="64" height="96"></a>
+    <div>
+      <h2><a href="/web/search/books/?searchtype=i&amp;searchterms=55">Golden 0048</a></h2>
+      <div class="byline"><a href="/web/search/books/?searchtype=a&amp;searchterms=91">Author A0048</a>, <a href="/web/search/books/?searchtype=a&amp;searchterms=92">Author B0048</a></div>
+      <div class="chips">
+        <span class="chip">fb2 · 12.1 KB</span>
+        <a class="chip" href="/web/search/books/?searchtype=s&amp;searchterms=2">Saga</a>
+        <a class="chip dup" href="/web/search/books/?searchtype=d&amp;searchterms=55">2 editions</a>
+      </div>
+      <div class="card-actions"><a class="btn primary" href="/opds/download/55/1/" download>fb2.zip</a>
+</div>
+    </div>
+  </article>
+
+  <article class="card">
+    <a href="/web/search/books/?searchtype=i&amp;searchterms=57" tabindex="-1"><img class="cover" src="/opds/thumb/57/" alt="Cover: Golden 0050" loading="lazy" width="64" height="96"></a>
+    <div>
+      <h2><a href="/web/search/books/?searchtype=i&amp;searchterms=57">Golden 0050</a></h2>
+      <div class="byline"><a href="/web/search/books/?searchtype=a&amp;searchterms=93">Author A0050</a>, <a href="/web/search/books/?searchtype=a&amp;searchterms=94">Author B0050</a></div>
+      <div class="chips">
+        <span class="chip">fb2 · 12.1 KB</span>
+        <a class="chip" href="/web/search/books/?searchtype=s&amp;searchterms=2">Saga</a>
+        
+      </div>
+      <div class="card-actions"><a class="btn primary" href="/opds/download/57/1/" download>fb2.zip</a>
+</div>
+    </div>
+  </article>
+
+  <article class="card">
+    <a href="/web/search/books/?searchtype=i&amp;searchterms=58" tabindex="-1"><img class="cover" src="/opds/thumb/58/" alt="Cover: Golden 0051" loading="lazy" width="64" height="96"></a>
+    <div>
+      <h2><a href="/web/search/books/?searchtype=i&amp;searchterms=58">Golden 0051</a></h2>
+      <div class="byline"><a href="/web/search/books/?searchtype=a&amp;searchterms=95">Author A0051</a>, <a href="/web/search/books/?searchtype=a&amp;searchterms=96">Author B0051</a></div>
+      <div class="chips">
+        <span class="chip">fb2 · 12.1 KB</span>
+        <a class="chip" href="/web/search/books/?searchtype=s&amp;searchterms=2">Saga</a>
+        
+      </div>
+      <div class="card-actions"><a class="btn primary" href="/opds/download/58/1/" download>fb2.zip</a>
+</div>
+    </div>
+  </article>
+
+  <article class="card">
+    <a href="/web/search/books/?searchtype=i&amp;searchterms=59" tabindex="-1"><img class="cover" src="/opds/thumb/59/" alt="Cover: Golden 0052" loading="lazy" width="64" height="96"></a>
+    <div>
+      <h2><a href="/web/search/books/?searchtype=i&amp;searchterms=59">Golden 0052</a></h2>
+      <div class="byline"><a href="/web/search/books/?searchtype=a&amp;searchterms=97">Author A0052</a>, <a href="/web/search/books/?searchtype=a&amp;searchterms=98">Author B0052</a></div>
+      <div class="chips">
+        <span class="chip">fb2 · 12.1 KB</span>
+        <a class="chip" href="/web/search/books/?searchtype=s&amp;searchterms=2">Saga</a>
+        
+      </div>
+      <div class="card-actions"><a class="btn primary" href="/opds/download/59/1/" download>fb2.zip</a>
+</div>
+    </div>
+  </article>
+
+  <article class="card">
+    <a href="/web/search/books/?searchtype=i&amp;searchterms=60" tabindex="-1"><img class="cover" src="/opds/thumb/60/" alt="Cover: Golden 0053" loading="lazy" width="64" height="96"></a>
+    <div>
+      <h2><a href="/web/search/books/?searchtype=i&amp;searchterms=60">Golden 0053</a></h2>
+      <div class="byline"><a href="/web/search/books/?searchtype=a&amp;searchterms=99">Author A0053</a>, <a href="/web/search/books/?searchtype=a&amp;searchterms=100">Author B0053</a></div>
+      <div class="chips">
+        <span class="chip">fb2 · 12.1 KB</span>
+        <a class="chip" href="/web/search/books/?searchtype=s&amp;searchterms=2">Saga</a>
+        
+      </div>
+      <div class="card-actions"><a class="btn primary" href="/opds/download/60/1/" download>fb2.zip</a>
+</div>
+    </div>
+  </article>
+
+  <article class="card">
+    <a href="/web/search/books/?searchtype=i&amp;searchterms=61" tabindex="-1"><img class="cover" src="/opds/thumb/61/" alt="Cover: Golden 0054" loading="lazy" width="64" height="96"></a>
+    <div>
+      <h2><a href="/web/search/books/?searchtype=i&amp;searchterms=61">Golden 0054</a></h2>
+      <div class="byline"><a href="/web/search/books/?searchtype=a&amp;searchterms=101">Author A0054</a>, <a href="/web/search/books/?searchtype=a&amp;searchterms=102">Author B0054</a></div>
+      <div class="chips">
+        <span class="chip">fb2 · 12.1 KB</span>
+        <a class="chip" href="/web/search/books/?searchtype=s&amp;searchterms=2">Saga</a>
+        
+      </div>
+      <div class="card-actions"><a class="btn primary" href="/opds/download/61/1/" download>fb2.zip</a>
+</div>
+    </div>
+  </article>
+
+  <article class="card">
+    <a href="/web/search/books/?searchtype=i&amp;searchterms=62" tabindex="-1"><img class="cover" src="/opds/thumb/62/" alt="Cover: Golden 0055" loading="lazy" width="64" height="96"></a>
+    <div>
+      <h2><a href="/web/search/books/?searchtype=i&amp;searchterms=62">Golden 0055</a></h2>
+      <div class="byline"><a href="/web/search/books/?searchtype=a&amp;searchterms=103">Author A0055</a>, <a href="/web/search/books/?searchtype=a&amp;searchterms=104">Author B0055</a></div>
+      <div class="chips">
+        <span class="chip">fb2 · 12.1 KB</span>
+        <a class="chip" href="/web/search/books/?searchtype=s&amp;searchterms=2">Saga</a>
+        <a class="chip dup" href="/web/search/books/?searchtype=d&amp;searchterms=62">2 editions</a>
+      </div>
+      <div class="card-actions"><a class="btn primary" href="/opds/download/62/1/" download>fb2.zip</a>
+</div>
+    </div>
+  </article>
+
+  <article class="card">
+    <a href="/web/search/books/?searchtype=i&amp;searchterms=64" tabindex="-1"><img class="cover" src="/opds/thumb/64/" alt="Cover: Golden 0057" loading="lazy" width="64" height="96"></a>
+    <div>
+      <h2><a href="/web/search/books/?searchtype=i&amp;searchterms=64">Golden 0057</a></h2>
+      <div class="byline"><a href="/web/search/books/?searchtype=a&amp;searchterms=105">Author A0057</a>, <a href="/web/search/books/?searchtype=a&amp;searchterms=106">Author B0057</a></div>
+      <div class="chips">
+        <span class="chip">fb2 · 12.1 KB</span>
+        <a class="chip" href="/web/search/books/?searchtype=s&amp;searchterms=2">Saga</a>
+        
+      </div>
+      <div class="card-actions"><a class="btn primary" href="/opds/download/64/1/" download>fb2.zip</a>
+</div>
+    </div>
+  </article>
+
+  <article class="card">
+    <a href="/web/search/books/?searchtype=i&amp;searchterms=65" tabindex="-1"><img class="cover" src="/opds/thumb/65/" alt="Cover: Golden 0058" loading="lazy" width="64" height="96"></a>
+    <div>
+      <h2><a href="/web/search/books/?searchtype=i&amp;searchterms=65">Golden 0058</a></h2>
+      <div class="byline"><a href="/web/search/books/?searchtype=a&amp;searchterms=107">Author A0058</a>, <a href="/web/search/books/?searchtype=a&amp;searchterms=108">Author B0058</a></div>
+      <div class="chips">
+        <span class="chip">fb2 · 12.1 KB</span>
+        <a class="chip" href="/web/search/books/?searchtype=s&amp;searchterms=2">Saga</a>
+        
+      </div>
+      <div class="card-actions"><a class="btn primary" href="/opds/download/65/1/" download>fb2.zip</a>
+</div>
+    </div>
+  </article>
+
+  <article class="card">
+    <a href="/web/search/books/?searchtype=i&amp;searchterms=66" tabindex="-1"><img class="cover" src="/opds/thumb/66/" alt="Cover: Golden 0059" loading="lazy" width="64" height="96"></a>
+    <div>
+      <h2><a href="/web/search/books/?searchtype=i&amp;searchterms=66">Golden 0059</a></h2>
+      <div class="byline"><a href="/web/search/books/?searchtype=a&amp;searchterms=109">Author A0059</a>, <a href="/web/search/books/?searchtype=a&amp;searchterms=110">Author B0059</a></div>
+      <div class="chips">
+        <span class="chip">fb2 · 12.1 KB</span>
+        <a class="chip" href="/web/search/books/?searchtype=s&amp;searchterms=2">Saga</a>
+        
+      </div>
+      <div class="card-actions"><a class="btn primary" href="/opds/download/66/1/" download>fb2.zip</a>
+</div>
+    </div>
+  </article>
+
+
+<div class="load-more">
+  <a class="btn" href="/web/search/books/?searchtype=s&amp;searchterms=2&amp;page=2" hx-get="/web/search/books/?searchtype=s&amp;searchterms=2&amp;page=2" hx-trigger="click, revealed"
+     hx-target="closest .load-more" hx-swap="outerHTML" hx-select=".cards > *" hx-push-url="false">Show more</a>
+</div>
+
+</div>
+
+
+</main>
+<nav class="tabbar" aria-label="Sections">
+  <a href="/web/catalog/" ><span class="ico" aria-hidden="true">▤</span>Catalog</a>
+  <a href="/web/search/books/" aria-current="page"><span class="ico" aria-hidden="true">⌕</span>Search</a>
+  <a href="/web/author/?lang=0" ><span class="ico" aria-hidden="true">А</span>Authors</a>
+  <a href="/web/series/?lang=0" ><span class="ico" aria-hidden="true">≡</span>Series</a>
+  
+  <a href="/web/genre/" ><span class="ico" aria-hidden="true">♫</span>Genres</a>
+  
 </nav>
-</div></div>
 
-
-
-
-<div class="row"><div class="large-12 column">
-    
-</div></div>
-
-
-
-<div class="row"><div class="large-12 column">
-       
-
-    
-<script>
-    function openCoverModal(link) {
-        var img = $('#CoverModalImage');
-        img.off('load').on('load', function () {
-            $('#CoverModal').foundation('open');
-        });
-        img.attr('src', link.href);
-    }
-    function openBookModal(url) {
-       $('#BookFrame').attr('src', url);
-       $('#BookModal').foundation('open');
-    }
-    function del_bsbook(b_id, b_t) {
-       $('#DeleteBook_btnYes').attr("href","/web/bs/delete/?book="+b_id);
-       $('#DeleteBook_image').attr("src","/opds/thumb/"+b_id+"/");
-       $('#DeleteBook_title').text(b_t);
-       $('#DeleteBookModal').foundation('open');
-    }
-</script>
-           
-<div id="DeleteBookModal" class="reveal tiny text-center" data-reveal>
-  <h5 id="DeleteBookModalTitle">Confirm the deletion of the book to your bookshelf.</h5>
-  <table><tr>
-  <td width="100px" style="padding:0rem 0rem;">
-      <img src="" id="DeleteBook_image" style="max-height: 100px; max-width: 100px">
-  </td> 
-  <td style="font-size:100%; padding:3px">
-      <p id="DeleteBook_title"></p>
-  </td>
-  </tr>
-  </table>
-  <p class="text-center"><a href="#" class="secondary button" id="DeleteBook_btnYes">Delete</a>
-                         &nbsp;&nbsp;&nbsp;<a class="close button" data-close>Cancel</a></p>
-  <button class="close-button" data-close aria-label="Close modal" type="button">
-    <span aria-hidden="true">&times;</span>
-  </button>
-</div>
-
- 
-
- <div id="CoverModal"
-     class="reveal text-center"
-     data-reveal
-     style="width:auto; max-width:90vw; background:transparent; border:none;">
-    <img id="CoverModalImage"
-         src=""
-         alt=""
-         style="display:block;
-                max-width:90vw;
-                max-height:90vh;
-                width:auto;
-                height:auto;
-                margin:auto;">
-
-    <button class="close-button"
-            data-close
-            aria-label="Close modal"
-            type="button">
-        <span aria-hidden="true">&times;</span>
-    </button>
- </div>
-
-<div id="BookModal"
-     class="reveal"
-     data-reveal
-     style="width:98%;height:98%;">
-    <iframe id="BookFrame"
-            style="width:100%;height:85vh;border:none;">
-    </iframe>
-    <button class="close-button"
-            data-close
-            aria-label="Close modal"
-            type="button">
-        <span aria-hidden="true">&times;</span>
-    </button>
-</div>
-
-
-    <div class="large-12 column">
-        <b>Golden 0000</b> &nbsp;&nbsp;&nbsp;&nbsp;
-        
-    </div>
-
-    <div class="large-12 column">
-        <table>
-        <tr>
-            <td rowspan="6" width="130px" style="padding:0rem 0rem;">
-                <a href="/opds/cover/7/" onclick="openCoverModal(this); return false;">
-                    <img src="/opds/thumb/7/" alt=""
-                    style="width: 37rem;max-width: 100%;height: auto;vertical-align: middle;border-style: none;">
-                </a>
-            </td>
-            <td rowspan="6" style="font-size:100%; padding:1rem 1rem;">
-            Book title: <b> Golden 0000 </b> <br>
-            
-                Authors: <b>  <a href="/web/search/books/?searchtype=a&searchterms=7" >Author A0000</a>,  <a href="/web/search/books/?searchtype=a&searchterms=8" >Author B0000</a>  </b> <br>
-            
-            
-                Genres: <b>  <a href="/web/search/books/?searchtype=g&searchterms=6">Science fiction</a>  </b> <br>
-            
-            
-                Series: <b>  <a href="/web/search/books/?searchtype=s&searchterms=2">Saga</a>  </b> <br>
-                No in Series:<b>0 </b>
-<br>
-            
-            File: <b> synthetic/golden_0000.fb2 </b> <br>
-            File size: <b> 12.1 KB </b> <br>
-            Language: <b> en </b> <br>
-            
-            </td>
-            <td>
-                <a href="#"onclick="openBookModal('/opds/view_html/7/'); return false;">
-                <b><u>Полистать</u></b>
-                </a>
-            </td>
-        </tr>
-        <tr>
-            <td>
-			    <b>Download:</b>
-			</td>
-        </tr>
-        <tr>
-            <td>
-			    <a href="/opds/download/7/0/"><b><u>fb2</u><b></a>
-			</td>
-        </tr>
-        <tr>
-            <td>
-			    <a href="/opds/download/7/1/"><b><u>fb2+zip</u><b></a>
-			</td>
-        </tr>
-        <tr>
-            <td>
-			    
-			</td>
-        </tr>
-        <tr>
-            <td>
-			    
-			</td>
-        </tr>
-        <tr>
-            <td colspan="3">
-                <p style="font-size:90%;">Annotation 0</p>
-            </td>
-        </tr>
-		</table>
-    </div>
-
-    <div class="large-12 column">
-        <b>Golden 0001</b> &nbsp;&nbsp;&nbsp;&nbsp;
-        
-    </div>
-
-    <div class="large-12 column">
-        <table>
-        <tr>
-            <td rowspan="6" width="130px" style="padding:0rem 0rem;">
-                <a href="/opds/cover/8/" onclick="openCoverModal(this); return false;">
-                    <img src="/opds/thumb/8/" alt=""
-                    style="width: 37rem;max-width: 100%;height: auto;vertical-align: middle;border-style: none;">
-                </a>
-            </td>
-            <td rowspan="6" style="font-size:100%; padding:1rem 1rem;">
-            Book title: <b> Golden 0001 </b> <br>
-            
-                Authors: <b>  <a href="/web/search/books/?searchtype=a&searchterms=9" >Author A0001</a>,  <a href="/web/search/books/?searchtype=a&searchterms=10" >Author B0001</a>  </b> <br>
-            
-            
-                Genres: <b>  <a href="/web/search/books/?searchtype=g&searchterms=6">Science fiction</a>  </b> <br>
-            
-            
-                Series: <b>  <a href="/web/search/books/?searchtype=s&searchterms=2">Saga</a>  </b> <br>
-                No in Series:<b>1 </b>
-<br>
-            
-            File: <b> synthetic/golden_0001.fb2 </b> <br>
-            File size: <b> 12.1 KB </b> <br>
-            Language: <b> en </b> <br>
-            
-            </td>
-            <td>
-                <a href="#"onclick="openBookModal('/opds/view_html/8/'); return false;">
-                <b><u>Полистать</u></b>
-                </a>
-            </td>
-        </tr>
-        <tr>
-            <td>
-			    <b>Download:</b>
-			</td>
-        </tr>
-        <tr>
-            <td>
-			    <a href="/opds/download/8/0/"><b><u>fb2</u><b></a>
-			</td>
-        </tr>
-        <tr>
-            <td>
-			    <a href="/opds/download/8/1/"><b><u>fb2+zip</u><b></a>
-			</td>
-        </tr>
-        <tr>
-            <td>
-			    
-			</td>
-        </tr>
-        <tr>
-            <td>
-			    
-			</td>
-        </tr>
-        <tr>
-            <td colspan="3">
-                <p style="font-size:90%;">Annotation 1</p>
-            </td>
-        </tr>
-		</table>
-    </div>
-
-    <div class="large-12 column">
-        <b>Golden 0002</b> &nbsp;&nbsp;&nbsp;&nbsp;
-        
-    </div>
-
-    <div class="large-12 column">
-        <table>
-        <tr>
-            <td rowspan="6" width="130px" style="padding:0rem 0rem;">
-                <a href="/opds/cover/9/" onclick="openCoverModal(this); return false;">
-                    <img src="/opds/thumb/9/" alt=""
-                    style="width: 37rem;max-width: 100%;height: auto;vertical-align: middle;border-style: none;">
-                </a>
-            </td>
-            <td rowspan="6" style="font-size:100%; padding:1rem 1rem;">
-            Book title: <b> Golden 0002 </b> <br>
-            
-                Authors: <b>  <a href="/web/search/books/?searchtype=a&searchterms=11" >Author A0002</a>,  <a href="/web/search/books/?searchtype=a&searchterms=12" >Author B0002</a>  </b> <br>
-            
-            
-                Genres: <b>  <a href="/web/search/books/?searchtype=g&searchterms=6">Science fiction</a>  </b> <br>
-            
-            
-                Series: <b>  <a href="/web/search/books/?searchtype=s&searchterms=2">Saga</a>  </b> <br>
-                No in Series:<b>2 </b>
-<br>
-            
-            File: <b> synthetic/golden_0002.fb2 </b> <br>
-            File size: <b> 12.1 KB </b> <br>
-            Language: <b> en </b> <br>
-            
-            </td>
-            <td>
-                <a href="#"onclick="openBookModal('/opds/view_html/9/'); return false;">
-                <b><u>Полистать</u></b>
-                </a>
-            </td>
-        </tr>
-        <tr>
-            <td>
-			    <b>Download:</b>
-			</td>
-        </tr>
-        <tr>
-            <td>
-			    <a href="/opds/download/9/0/"><b><u>fb2</u><b></a>
-			</td>
-        </tr>
-        <tr>
-            <td>
-			    <a href="/opds/download/9/1/"><b><u>fb2+zip</u><b></a>
-			</td>
-        </tr>
-        <tr>
-            <td>
-			    
-			</td>
-        </tr>
-        <tr>
-            <td>
-			    
-			</td>
-        </tr>
-        <tr>
-            <td colspan="3">
-                <p style="font-size:90%;">Annotation 2</p>
-            </td>
-        </tr>
-		</table>
-    </div>
-
-    <div class="large-12 column">
-        <b>Golden 0003</b> &nbsp;&nbsp;&nbsp;&nbsp;
-        
-    </div>
-
-    <div class="large-12 column">
-        <table>
-        <tr>
-            <td rowspan="6" width="130px" style="padding:0rem 0rem;">
-                <a href="/opds/cover/10/" onclick="openCoverModal(this); return false;">
-                    <img src="/opds/thumb/10/" alt=""
-                    style="width: 37rem;max-width: 100%;height: auto;vertical-align: middle;border-style: none;">
-                </a>
-            </td>
-            <td rowspan="6" style="font-size:100%; padding:1rem 1rem;">
-            Book title: <b> Golden 0003 </b> <br>
-            
-                Authors: <b>  <a href="/web/search/books/?searchtype=a&searchterms=13" >Author A0003</a>,  <a href="/web/search/books/?searchtype=a&searchterms=14" >Author B0003</a>  </b> <br>
-            
-            
-                Genres: <b>  <a href="/web/search/books/?searchtype=g&searchterms=6">Science fiction</a>  </b> <br>
-            
-            
-                Series: <b>  <a href="/web/search/books/?searchtype=s&searchterms=2">Saga</a>  </b> <br>
-                No in Series:<b>3 </b>
-<br>
-            
-            File: <b> synthetic/golden_0003.fb2 </b> <br>
-            File size: <b> 12.1 KB </b> <br>
-            Language: <b> en </b> <br>
-            
-            </td>
-            <td>
-                <a href="#"onclick="openBookModal('/opds/view_html/10/'); return false;">
-                <b><u>Полистать</u></b>
-                </a>
-            </td>
-        </tr>
-        <tr>
-            <td>
-			    <b>Download:</b>
-			</td>
-        </tr>
-        <tr>
-            <td>
-			    <a href="/opds/download/10/0/"><b><u>fb2</u><b></a>
-			</td>
-        </tr>
-        <tr>
-            <td>
-			    <a href="/opds/download/10/1/"><b><u>fb2+zip</u><b></a>
-			</td>
-        </tr>
-        <tr>
-            <td>
-			    
-			</td>
-        </tr>
-        <tr>
-            <td>
-			    
-			</td>
-        </tr>
-        <tr>
-            <td colspan="3">
-                <p style="font-size:90%;">Annotation 3</p>
-            </td>
-        </tr>
-		</table>
-    </div>
-
-    <div class="large-12 column">
-        <b>Golden 0004</b> &nbsp;&nbsp;&nbsp;&nbsp;
-        
-    </div>
-
-    <div class="large-12 column">
-        <table>
-        <tr>
-            <td rowspan="6" width="130px" style="padding:0rem 0rem;">
-                <a href="/opds/cover/11/" onclick="openCoverModal(this); return false;">
-                    <img src="/opds/thumb/11/" alt=""
-                    style="width: 37rem;max-width: 100%;height: auto;vertical-align: middle;border-style: none;">
-                </a>
-            </td>
-            <td rowspan="6" style="font-size:100%; padding:1rem 1rem;">
-            Book title: <b> Golden 0004 </b> <br>
-            
-                Authors: <b>  <a href="/web/search/books/?searchtype=a&searchterms=15" >Author A0004</a>,  <a href="/web/search/books/?searchtype=a&searchterms=16" >Author B0004</a>  </b> <br>
-            
-            
-                Genres: <b>  <a href="/web/search/books/?searchtype=g&searchterms=6">Science fiction</a>  </b> <br>
-            
-            
-                Series: <b>  <a href="/web/search/books/?searchtype=s&searchterms=2">Saga</a>  </b> <br>
-                No in Series:<b>4 </b>
-<br>
-            
-            File: <b> synthetic/golden_0004.fb2 </b> <br>
-            File size: <b> 12.1 KB </b> <br>
-            Language: <b> en </b> <br>
-            
-            </td>
-            <td>
-                <a href="#"onclick="openBookModal('/opds/view_html/11/'); return false;">
-                <b><u>Полистать</u></b>
-                </a>
-            </td>
-        </tr>
-        <tr>
-            <td>
-			    <b>Download:</b>
-			</td>
-        </tr>
-        <tr>
-            <td>
-			    <a href="/opds/download/11/0/"><b><u>fb2</u><b></a>
-			</td>
-        </tr>
-        <tr>
-            <td>
-			    <a href="/opds/download/11/1/"><b><u>fb2+zip</u><b></a>
-			</td>
-        </tr>
-        <tr>
-            <td>
-			    
-			</td>
-        </tr>
-        <tr>
-            <td>
-			    
-			</td>
-        </tr>
-        <tr>
-            <td colspan="3">
-                <p style="font-size:90%;">Annotation 4</p>
-            </td>
-        </tr>
-		</table>
-    </div>
-
-    <div class="large-12 column">
-        <b>Golden 0005</b> &nbsp;&nbsp;&nbsp;&nbsp;
-        
-    </div>
-
-    <div class="large-12 column">
-        <table>
-        <tr>
-            <td rowspan="6" width="130px" style="padding:0rem 0rem;">
-                <a href="/opds/cover/12/" onclick="openCoverModal(this); return false;">
-                    <img src="/opds/thumb/12/" alt=""
-                    style="width: 37rem;max-width: 100%;height: auto;vertical-align: middle;border-style: none;">
-                </a>
-            </td>
-            <td rowspan="6" style="font-size:100%; padding:1rem 1rem;">
-            Book title: <b> Golden 0005 </b> <br>
-            
-                Authors: <b>  <a href="/web/search/books/?searchtype=a&searchterms=17" >Author A0005</a>,  <a href="/web/search/books/?searchtype=a&searchterms=18" >Author B0005</a>  </b> <br>
-            
-            
-                Genres: <b>  <a href="/web/search/books/?searchtype=g&searchterms=6">Science fiction</a>  </b> <br>
-            
-            
-                Series: <b>  <a href="/web/search/books/?searchtype=s&searchterms=2">Saga</a>  </b> <br>
-                No in Series:<b>5 </b>
-<br>
-            
-            File: <b> synthetic/golden_0005.fb2 </b> <br>
-            File size: <b> 12.1 KB </b> <br>
-            Language: <b> en </b> <br>
-            
-            </td>
-            <td>
-                <a href="#"onclick="openBookModal('/opds/view_html/12/'); return false;">
-                <b><u>Полистать</u></b>
-                </a>
-            </td>
-        </tr>
-        <tr>
-            <td>
-			    <b>Download:</b>
-			</td>
-        </tr>
-        <tr>
-            <td>
-			    <a href="/opds/download/12/0/"><b><u>fb2</u><b></a>
-			</td>
-        </tr>
-        <tr>
-            <td>
-			    <a href="/opds/download/12/1/"><b><u>fb2+zip</u><b></a>
-			</td>
-        </tr>
-        <tr>
-            <td>
-			    
-			</td>
-        </tr>
-        <tr>
-            <td>
-			    
-			</td>
-        </tr>
-        <tr>
-            <td colspan="3">
-                <p style="font-size:90%;">Annotation 5</p>
-            </td>
-        </tr>
-		</table>
-    </div>
-
-    <div class="large-12 column">
-        <b>Golden 0006</b> &nbsp;&nbsp;&nbsp;&nbsp;
-        
-    </div>
-
-    <div class="large-12 column">
-        <table>
-        <tr>
-            <td rowspan="6" width="130px" style="padding:0rem 0rem;">
-                <a href="/opds/cover/13/" onclick="openCoverModal(this); return false;">
-                    <img src="/opds/thumb/13/" alt=""
-                    style="width: 37rem;max-width: 100%;height: auto;vertical-align: middle;border-style: none;">
-                </a>
-            </td>
-            <td rowspan="6" style="font-size:100%; padding:1rem 1rem;">
-            Book title: <b> Golden 0006 </b> <br>
-            
-                Authors: <b>  <a href="/web/search/books/?searchtype=a&searchterms=19" >Author A0006</a>,  <a href="/web/search/books/?searchtype=a&searchterms=20" >Author B0006</a>  </b> <br>
-            
-            
-                Genres: <b>  <a href="/web/search/books/?searchtype=g&searchterms=6">Science fiction</a>  </b> <br>
-            
-            
-                Series: <b>  <a href="/web/search/books/?searchtype=s&searchterms=2">Saga</a>  </b> <br>
-                No in Series:<b>6 </b>
-<br>
-            
-            File: <b> synthetic/golden_0006.fb2 </b> <br>
-            File size: <b> 12.1 KB </b> <br>
-            Language: <b> en </b> <br>
-            
-                Doubles for book: <b> <a href="/web/search/books/?searchtype=d&searchterms={
-{b.id}}">Golden 0006 ( 1 itm. ) </b> </a>
-            
-            </td>
-            <td>
-                <a href="#"onclick="openBookModal('/opds/view_html/13/'); return false;">
-                <b><u>Полистать</u></b>
-                </a>
-            </td>
-        </tr>
-        <tr>
-            <td>
-			    <b>Download:</b>
-			</td>
-        </tr>
-        <tr>
-            <td>
-			    <a href="/opds/download/13/0/"><b><u>fb2</u><b></a>
-			</td>
-        </tr>
-        <tr>
-            <td>
-			    <a href="/opds/download/13/1/"><b><u>fb2+zip</u><b></a>
-			</td>
-        </tr>
-        <tr>
-            <td>
-			    
-			</td>
-        </tr>
-        <tr>
-            <td>
-			    
-			</td>
-        </tr>
-        <tr>
-            <td colspan="3">
-                <p style="font-size:90%;">Annotation 6</p>
-            </td>
-        </tr>
-		</table>
-    </div>
-
-    <div class="large-12 column">
-        <b>Golden 0008</b> &nbsp;&nbsp;&nbsp;&nbsp;
-        
-    </div>
-
-    <div class="large-12 column">
-        <table>
-        <tr>
-            <td rowspan="6" width="130px" style="padding:0rem 0rem;">
-                <a href="/opds/cover/15/" onclick="openCoverModal(this); return false;">
-                    <img src="/opds/thumb/15/" alt=""
-                    style="width: 37rem;max-width: 100%;height: auto;vertical-align: middle;border-style: none;">
-                </a>
-            </td>
-            <td rowspan="6" style="font-size:100%; padding:1rem 1rem;">
-            Book title: <b> Golden 0008 </b> <br>
-            
-                Authors: <b>  <a href="/web/search/books/?searchtype=a&searchterms=21" >Author A0008</a>,  <a href="/web/search/books/?searchtype=a&searchterms=22" >Author B0008</a>  </b> <br>
-            
-            
-                Genres: <b>  <a href="/web/search/books/?searchtype=g&searchterms=6">Science fiction</a>  </b> <br>
-            
-            
-                Series: <b>  <a href="/web/search/books/?searchtype=s&searchterms=2">Saga</a>  </b> <br>
-                No in Series:<b>8 </b>
-<br>
-            
-            File: <b> synthetic/golden_0008.fb2 </b> <br>
-            File size: <b> 12.1 KB </b> <br>
-            Language: <b> en </b> <br>
-            
-            </td>
-            <td>
-                <a href="#"onclick="openBookModal('/opds/view_html/15/'); return false;">
-                <b><u>Полистать</u></b>
-                </a>
-            </td>
-        </tr>
-        <tr>
-            <td>
-			    <b>Download:</b>
-			</td>
-        </tr>
-        <tr>
-            <td>
-			    <a href="/opds/download/15/0/"><b><u>fb2</u><b></a>
-			</td>
-        </tr>
-        <tr>
-            <td>
-			    <a href="/opds/download/15/1/"><b><u>fb2+zip</u><b></a>
-			</td>
-        </tr>
-        <tr>
-            <td>
-			    
-			</td>
-        </tr>
-        <tr>
-            <td>
-			    
-			</td>
-        </tr>
-        <tr>
-            <td colspan="3">
-                <p style="font-size:90%;">Annotation 8</p>
-            </td>
-        </tr>
-		</table>
-    </div>
-
-    <div class="large-12 column">
-        <b>Golden 0009</b> &nbsp;&nbsp;&nbsp;&nbsp;
-        
-    </div>
-
-    <div class="large-12 column">
-        <table>
-        <tr>
-            <td rowspan="6" width="130px" style="padding:0rem 0rem;">
-                <a href="/opds/cover/16/" onclick="openCoverModal(this); return false;">
-                    <img src="/opds/thumb/16/" alt=""
-                    style="width: 37rem;max-width: 100%;height: auto;vertical-align: middle;border-style: none;">
-                </a>
-            </td>
-            <td rowspan="6" style="font-size:100%; padding:1rem 1rem;">
-            Book title: <b> Golden 0009 </b> <br>
-            
-                Authors: <b>  <a href="/web/search/books/?searchtype=a&searchterms=23" >Author A0009</a>,  <a href="/web/search/books/?searchtype=a&searchterms=24" >Author B0009</a>  </b> <br>
-            
-            
-                Genres: <b>  <a href="/web/search/books/?searchtype=g&searchterms=6">Science fiction</a>  </b> <br>
-            
-            
-                Series: <b>  <a href="/web/search/books/?searchtype=s&searchterms=2">Saga</a>  </b> <br>
-                No in Series:<b>9 </b>
-<br>
-            
-            File: <b> synthetic/golden_0009.fb2 </b> <br>
-            File size: <b> 12.1 KB </b> <br>
-            Language: <b> en </b> <br>
-            
-            </td>
-            <td>
-                <a href="#"onclick="openBookModal('/opds/view_html/16/'); return false;">
-                <b><u>Полистать</u></b>
-                </a>
-            </td>
-        </tr>
-        <tr>
-            <td>
-			    <b>Download:</b>
-			</td>
-        </tr>
-        <tr>
-            <td>
-			    <a href="/opds/download/16/0/"><b><u>fb2</u><b></a>
-			</td>
-        </tr>
-        <tr>
-            <td>
-			    <a href="/opds/download/16/1/"><b><u>fb2+zip</u><b></a>
-			</td>
-        </tr>
-        <tr>
-            <td>
-			    
-			</td>
-        </tr>
-        <tr>
-            <td>
-			    
-			</td>
-        </tr>
-        <tr>
-            <td colspan="3">
-                <p style="font-size:90%;">Annotation 9</p>
-            </td>
-        </tr>
-		</table>
-    </div>
-
-    <div class="large-12 column">
-        <b>Golden 0010</b> &nbsp;&nbsp;&nbsp;&nbsp;
-        
-    </div>
-
-    <div class="large-12 column">
-        <table>
-        <tr>
-            <td rowspan="6" width="130px" style="padding:0rem 0rem;">
-                <a href="/opds/cover/17/" onclick="openCoverModal(this); return false;">
-                    <img src="/opds/thumb/17/" alt=""
-                    style="width: 37rem;max-width: 100%;height: auto;vertical-align: middle;border-style: none;">
-                </a>
-            </td>
-            <td rowspan="6" style="font-size:100%; padding:1rem 1rem;">
-            Book title: <b> Golden 0010 </b> <br>
-            
-                Authors: <b>  <a href="/web/search/books/?searchtype=a&searchterms=25" >Author A0010</a>,  <a href="/web/search/books/?searchtype=a&searchterms=26" >Author B0010</a>  </b> <br>
-            
-            
-                Genres: <b>  <a href="/web/search/books/?searchtype=g&searchterms=6">Science fiction</a>  </b> <br>
-            
-            
-                Series: <b>  <a href="/web/search/books/?searchtype=s&searchterms=2">Saga</a>  </b> <br>
-                No in Series:<b>10 </b>
-<br>
-            
-            File: <b> synthetic/golden_0010.fb2 </b> <br>
-            File size: <b> 12.1 KB </b> <br>
-            Language: <b> en </b> <br>
-            
-            </td>
-            <td>
-                <a href="#"onclick="openBookModal('/opds/view_html/17/'); return false;">
-                <b><u>Полистать</u></b>
-                </a>
-            </td>
-        </tr>
-        <tr>
-            <td>
-			    <b>Download:</b>
-			</td>
-        </tr>
-        <tr>
-            <td>
-			    <a href="/opds/download/17/0/"><b><u>fb2</u><b></a>
-			</td>
-        </tr>
-        <tr>
-            <td>
-			    <a href="/opds/download/17/1/"><b><u>fb2+zip</u><b></a>
-			</td>
-        </tr>
-        <tr>
-            <td>
-			    
-			</td>
-        </tr>
-        <tr>
-            <td>
-			    
-			</td>
-        </tr>
-        <tr>
-            <td colspan="3">
-                <p style="font-size:90%;">Annotation 10</p>
-            </td>
-        </tr>
-		</table>
-    </div>
-
-    <div class="large-12 column">
-        <b>Golden 0011</b> &nbsp;&nbsp;&nbsp;&nbsp;
-        
-    </div>
-
-    <div class="large-12 column">
-        <table>
-        <tr>
-            <td rowspan="6" width="130px" style="padding:0rem 0rem;">
-                <a href="/opds/cover/18/" onclick="openCoverModal(this); return false;">
-                    <img src="/opds/thumb/18/" alt=""
-                    style="width: 37rem;max-width: 100%;height: auto;vertical-align: middle;border-style: none;">
-                </a>
-            </td>
-            <td rowspan="6" style="font-size:100%; padding:1rem 1rem;">
-            Book title: <b> Golden 0011 </b> <br>
-            
-                Authors: <b>  <a href="/web/search/books/?searchtype=a&searchterms=27" >Author A0011</a>,  <a href="/web/search/books/?searchtype=a&searchterms=28" >Author B0011</a>  </b> <br>
-            
-            
-                Genres: <b>  <a href="/web/search/books/?searchtype=g&searchterms=6">Science fiction</a>  </b> <br>
-            
-            
-                Series: <b>  <a href="/web/search/books/?searchtype=s&searchterms=2">Saga</a>  </b> <br>
-                No in Series:<b>11 </b>
-<br>
-            
-            File: <b> synthetic/golden_0011.fb2 </b> <br>
-            File size: <b> 12.1 KB </b> <br>
-            Language: <b> en </b> <br>
-            
-            </td>
-            <td>
-                <a href="#"onclick="openBookModal('/opds/view_html/18/'); return false;">
-                <b><u>Полистать</u></b>
-                </a>
-            </td>
-        </tr>
-        <tr>
-            <td>
-			    <b>Download:</b>
-			</td>
-        </tr>
-        <tr>
-            <td>
-			    <a href="/opds/download/18/0/"><b><u>fb2</u><b></a>
-			</td>
-        </tr>
-        <tr>
-            <td>
-			    <a href="/opds/download/18/1/"><b><u>fb2+zip</u><b></a>
-			</td>
-        </tr>
-        <tr>
-            <td>
-			    
-			</td>
-        </tr>
-        <tr>
-            <td>
-			    
-			</td>
-        </tr>
-        <tr>
-            <td colspan="3">
-                <p style="font-size:90%;">Annotation 11</p>
-            </td>
-        </tr>
-		</table>
-    </div>
-
-    <div class="large-12 column">
-        <b>Golden 0012</b> &nbsp;&nbsp;&nbsp;&nbsp;
-        
-    </div>
-
-    <div class="large-12 column">
-        <table>
-        <tr>
-            <td rowspan="6" width="130px" style="padding:0rem 0rem;">
-                <a href="/opds/cover/19/" onclick="openCoverModal(this); return false;">
-                    <img src="/opds/thumb/19/" alt=""
-                    style="width: 37rem;max-width: 100%;height: auto;vertical-align: middle;border-style: none;">
-                </a>
-            </td>
-            <td rowspan="6" style="font-size:100%; padding:1rem 1rem;">
-            Book title: <b> Golden 0012 </b> <br>
-            
-                Authors: <b>  <a href="/web/search/books/?searchtype=a&searchterms=29" >Author A0012</a>,  <a href="/web/search/books/?searchtype=a&searchterms=30" >Author B0012</a>  </b> <br>
-            
-            
-                Genres: <b>  <a href="/web/search/books/?searchtype=g&searchterms=6">Science fiction</a>  </b> <br>
-            
-            
-                Series: <b>  <a href="/web/search/books/?searchtype=s&searchterms=2">Saga</a>  </b> <br>
-                No in Series:<b>12 </b>
-<br>
-            
-            File: <b> synthetic/golden_0012.fb2 </b> <br>
-            File size: <b> 12.1 KB </b> <br>
-            Language: <b> en </b> <br>
-            
-            </td>
-            <td>
-                <a href="#"onclick="openBookModal('/opds/view_html/19/'); return false;">
-                <b><u>Полистать</u></b>
-                </a>
-            </td>
-        </tr>
-        <tr>
-            <td>
-			    <b>Download:</b>
-			</td>
-        </tr>
-        <tr>
-            <td>
-			    <a href="/opds/download/19/0/"><b><u>fb2</u><b></a>
-			</td>
-        </tr>
-        <tr>
-            <td>
-			    <a href="/opds/download/19/1/"><b><u>fb2+zip</u><b></a>
-			</td>
-        </tr>
-        <tr>
-            <td>
-			    
-			</td>
-        </tr>
-        <tr>
-            <td>
-			    
-			</td>
-        </tr>
-        <tr>
-            <td colspan="3">
-                <p style="font-size:90%;">Annotation 12</p>
-            </td>
-        </tr>
-		</table>
-    </div>
-
-    <div class="large-12 column">
-        <b>Golden 0013</b> &nbsp;&nbsp;&nbsp;&nbsp;
-        
-    </div>
-
-    <div class="large-12 column">
-        <table>
-        <tr>
-            <td rowspan="6" width="130px" style="padding:0rem 0rem;">
-                <a href="/opds/cover/20/" onclick="openCoverModal(this); return false;">
-                    <img src="/opds/thumb/20/" alt=""
-                    style="width: 37rem;max-width: 100%;height: auto;vertical-align: middle;border-style: none;">
-                </a>
-            </td>
-            <td rowspan="6" style="font-size:100%; padding:1rem 1rem;">
-            Book title: <b> Golden 0013 </b> <br>
-            
-                Authors: <b>  <a href="/web/search/books/?searchtype=a&searchterms=31" >Author A0013</a>,  <a href="/web/search/books/?searchtype=a&searchterms=32" >Author B0013</a>  </b> <br>
-            
-            
-                Genres: <b>  <a href="/web/search/books/?searchtype=g&searchterms=6">Science fiction</a>  </b> <br>
-            
-            
-                Series: <b>  <a href="/web/search/books/?searchtype=s&searchterms=2">Saga</a>  </b> <br>
-                No in Series:<b>13 </b>
-<br>
-            
-            File: <b> synthetic/golden_0013.fb2 </b> <br>
-            File size: <b> 12.1 KB </b> <br>
-            Language: <b> en </b> <br>
-            
-                Doubles for book: <b> <a href="/web/search/books/?searchtype=d&searchterms={
-{b.id}}">Golden 0013 ( 1 itm. ) </b> </a>
-            
-            </td>
-            <td>
-                <a href="#"onclick="openBookModal('/opds/view_html/20/'); return false;">
-                <b><u>Полистать</u></b>
-                </a>
-            </td>
-        </tr>
-        <tr>
-            <td>
-			    <b>Download:</b>
-			</td>
-        </tr>
-        <tr>
-            <td>
-			    <a href="/opds/download/20/0/"><b><u>fb2</u><b></a>
-			</td>
-        </tr>
-        <tr>
-            <td>
-			    <a href="/opds/download/20/1/"><b><u>fb2+zip</u><b></a>
-			</td>
-        </tr>
-        <tr>
-            <td>
-			    
-			</td>
-        </tr>
-        <tr>
-            <td>
-			    
-			</td>
-        </tr>
-        <tr>
-            <td colspan="3">
-                <p style="font-size:90%;">Annotation 13</p>
-            </td>
-        </tr>
-		</table>
-    </div>
-
-    <div class="large-12 column">
-        <b>Golden 0015</b> &nbsp;&nbsp;&nbsp;&nbsp;
-        
-    </div>
-
-    <div class="large-12 column">
-        <table>
-        <tr>
-            <td rowspan="6" width="130px" style="padding:0rem 0rem;">
-                <a href="/opds/cover/22/" onclick="openCoverModal(this); return false;">
-                    <img src="/opds/thumb/22/" alt=""
-                    style="width: 37rem;max-width: 100%;height: auto;vertical-align: middle;border-style: none;">
-                </a>
-            </td>
-            <td rowspan="6" style="font-size:100%; padding:1rem 1rem;">
-            Book title: <b> Golden 0015 </b> <br>
-            
-                Authors: <b>  <a href="/web/search/books/?searchtype=a&searchterms=33" >Author A0015</a>,  <a href="/web/search/books/?searchtype=a&searchterms=34" >Author B0015</a>  </b> <br>
-            
-            
-                Genres: <b>  <a href="/web/search/books/?searchtype=g&searchterms=6">Science fiction</a>  </b> <br>
-            
-            
-                Series: <b>  <a href="/web/search/books/?searchtype=s&searchterms=2">Saga</a>  </b> <br>
-                No in Series:<b>15 </b>
-<br>
-            
-            File: <b> synthetic/golden_0015.fb2 </b> <br>
-            File size: <b> 12.1 KB </b> <br>
-            Language: <b> en </b> <br>
-            
-            </td>
-            <td>
-                <a href="#"onclick="openBookModal('/opds/view_html/22/'); return false;">
-                <b><u>Полистать</u></b>
-                </a>
-            </td>
-        </tr>
-        <tr>
-            <td>
-			    <b>Download:</b>
-			</td>
-        </tr>
-        <tr>
-            <td>
-			    <a href="/opds/download/22/0/"><b><u>fb2</u><b></a>
-			</td>
-        </tr>
-        <tr>
-            <td>
-			    <a href="/opds/download/22/1/"><b><u>fb2+zip</u><b></a>
-			</td>
-        </tr>
-        <tr>
-            <td>
-			    
-			</td>
-        </tr>
-        <tr>
-            <td>
-			    
-			</td>
-        </tr>
-        <tr>
-            <td colspan="3">
-                <p style="font-size:90%;">Annotation 15</p>
-            </td>
-        </tr>
-		</table>
-    </div>
-
-    <div class="large-12 column">
-        <b>Golden 0016</b> &nbsp;&nbsp;&nbsp;&nbsp;
-        
-    </div>
-
-    <div class="large-12 column">
-        <table>
-        <tr>
-            <td rowspan="6" width="130px" style="padding:0rem 0rem;">
-                <a href="/opds/cover/23/" onclick="openCoverModal(this); return false;">
-                    <img src="/opds/thumb/23/" alt=""
-                    style="width: 37rem;max-width: 100%;height: auto;vertical-align: middle;border-style: none;">
-                </a>
-            </td>
-            <td rowspan="6" style="font-size:100%; padding:1rem 1rem;">
-            Book title: <b> Golden 0016 </b> <br>
-            
-                Authors: <b>  <a href="/web/search/books/?searchtype=a&searchterms=35" >Author A0016</a>,  <a href="/web/search/books/?searchtype=a&searchterms=36" >Author B0016</a>  </b> <br>
-            
-            
-                Genres: <b>  <a href="/web/search/books/?searchtype=g&searchterms=6">Science fiction</a>  </b> <br>
-            
-            
-                Series: <b>  <a href="/web/search/books/?searchtype=s&searchterms=2">Saga</a>  </b> <br>
-                No in Series:<b>16 </b>
-<br>
-            
-            File: <b> synthetic/golden_0016.fb2 </b> <br>
-            File size: <b> 12.1 KB </b> <br>
-            Language: <b> en </b> <br>
-            
-            </td>
-            <td>
-                <a href="#"onclick="openBookModal('/opds/view_html/23/'); return false;">
-                <b><u>Полистать</u></b>
-                </a>
-            </td>
-        </tr>
-        <tr>
-            <td>
-			    <b>Download:</b>
-			</td>
-        </tr>
-        <tr>
-            <td>
-			    <a href="/opds/download/23/0/"><b><u>fb2</u><b></a>
-			</td>
-        </tr>
-        <tr>
-            <td>
-			    <a href="/opds/download/23/1/"><b><u>fb2+zip</u><b></a>
-			</td>
-        </tr>
-        <tr>
-            <td>
-			    
-			</td>
-        </tr>
-        <tr>
-            <td>
-			    
-			</td>
-        </tr>
-        <tr>
-            <td colspan="3">
-                <p style="font-size:90%;">Annotation 16</p>
-            </td>
-        </tr>
-		</table>
-    </div>
-
-    <div class="large-12 column">
-        <b>Golden 0017</b> &nbsp;&nbsp;&nbsp;&nbsp;
-        
-    </div>
-
-    <div class="large-12 column">
-        <table>
-        <tr>
-            <td rowspan="6" width="130px" style="padding:0rem 0rem;">
-                <a href="/opds/cover/24/" onclick="openCoverModal(this); return false;">
-                    <img src="/opds/thumb/24/" alt=""
-                    style="width: 37rem;max-width: 100%;height: auto;vertical-align: middle;border-style: none;">
-                </a>
-            </td>
-            <td rowspan="6" style="font-size:100%; padding:1rem 1rem;">
-            Book title: <b> Golden 0017 </b> <br>
-            
-                Authors: <b>  <a href="/web/search/books/?searchtype=a&searchterms=37" >Author A0017</a>,  <a href="/web/search/books/?searchtype=a&searchterms=38" >Author B0017</a>  </b> <br>
-            
-            
-                Genres: <b>  <a href="/web/search/books/?searchtype=g&searchterms=6">Science fiction</a>  </b> <br>
-            
-            
-                Series: <b>  <a href="/web/search/books/?searchtype=s&searchterms=2">Saga</a>  </b> <br>
-                No in Series:<b>17 </b>
-<br>
-            
-            File: <b> synthetic/golden_0017.fb2 </b> <br>
-            File size: <b> 12.1 KB </b> <br>
-            Language: <b> en </b> <br>
-            
-            </td>
-            <td>
-                <a href="#"onclick="openBookModal('/opds/view_html/24/'); return false;">
-                <b><u>Полистать</u></b>
-                </a>
-            </td>
-        </tr>
-        <tr>
-            <td>
-			    <b>Download:</b>
-			</td>
-        </tr>
-        <tr>
-            <td>
-			    <a href="/opds/download/24/0/"><b><u>fb2</u><b></a>
-			</td>
-        </tr>
-        <tr>
-            <td>
-			    <a href="/opds/download/24/1/"><b><u>fb2+zip</u><b></a>
-			</td>
-        </tr>
-        <tr>
-            <td>
-			    
-			</td>
-        </tr>
-        <tr>
-            <td>
-			    
-			</td>
-        </tr>
-        <tr>
-            <td colspan="3">
-                <p style="font-size:90%;">Annotation 17</p>
-            </td>
-        </tr>
-		</table>
-    </div>
-
-    <div class="large-12 column">
-        <b>Golden 0018</b> &nbsp;&nbsp;&nbsp;&nbsp;
-        
-    </div>
-
-    <div class="large-12 column">
-        <table>
-        <tr>
-            <td rowspan="6" width="130px" style="padding:0rem 0rem;">
-                <a href="/opds/cover/25/" onclick="openCoverModal(this); return false;">
-                    <img src="/opds/thumb/25/" alt=""
-                    style="width: 37rem;max-width: 100%;height: auto;vertical-align: middle;border-style: none;">
-                </a>
-            </td>
-            <td rowspan="6" style="font-size:100%; padding:1rem 1rem;">
-            Book title: <b> Golden 0018 </b> <br>
-            
-                Authors: <b>  <a href="/web/search/books/?searchtype=a&searchterms=39" >Author A0018</a>,  <a href="/web/search/books/?searchtype=a&searchterms=40" >Author B0018</a>  </b> <br>
-            
-            
-                Genres: <b>  <a href="/web/search/books/?searchtype=g&searchterms=6">Science fiction</a>  </b> <br>
-            
-            
-                Series: <b>  <a href="/web/search/books/?searchtype=s&searchterms=2">Saga</a>  </b> <br>
-                No in Series:<b>18 </b>
-<br>
-            
-            File: <b> synthetic/golden_0018.fb2 </b> <br>
-            File size: <b> 12.1 KB </b> <br>
-            Language: <b> en </b> <br>
-            
-            </td>
-            <td>
-                <a href="#"onclick="openBookModal('/opds/view_html/25/'); return false;">
-                <b><u>Полистать</u></b>
-                </a>
-            </td>
-        </tr>
-        <tr>
-            <td>
-			    <b>Download:</b>
-			</td>
-        </tr>
-        <tr>
-            <td>
-			    <a href="/opds/download/25/0/"><b><u>fb2</u><b></a>
-			</td>
-        </tr>
-        <tr>
-            <td>
-			    <a href="/opds/download/25/1/"><b><u>fb2+zip</u><b></a>
-			</td>
-        </tr>
-        <tr>
-            <td>
-			    
-			</td>
-        </tr>
-        <tr>
-            <td>
-			    
-			</td>
-        </tr>
-        <tr>
-            <td colspan="3">
-                <p style="font-size:90%;">Annotation 18</p>
-            </td>
-        </tr>
-		</table>
-    </div>
-
-    <div class="large-12 column">
-        <b>Golden 0019</b> &nbsp;&nbsp;&nbsp;&nbsp;
-        
-    </div>
-
-    <div class="large-12 column">
-        <table>
-        <tr>
-            <td rowspan="6" width="130px" style="padding:0rem 0rem;">
-                <a href="/opds/cover/26/" onclick="openCoverModal(this); return false;">
-                    <img src="/opds/thumb/26/" alt=""
-                    style="width: 37rem;max-width: 100%;height: auto;vertical-align: middle;border-style: none;">
-                </a>
-            </td>
-            <td rowspan="6" style="font-size:100%; padding:1rem 1rem;">
-            Book title: <b> Golden 0019 </b> <br>
-            
-                Authors: <b>  <a href="/web/search/books/?searchtype=a&searchterms=41" >Author A0019</a>,  <a href="/web/search/books/?searchtype=a&searchterms=42" >Author B0019</a>  </b> <br>
-            
-            
-                Genres: <b>  <a href="/web/search/books/?searchtype=g&searchterms=6">Science fiction</a>  </b> <br>
-            
-            
-                Series: <b>  <a href="/web/search/books/?searchtype=s&searchterms=2">Saga</a>  </b> <br>
-                No in Series:<b>19 </b>
-<br>
-            
-            File: <b> synthetic/golden_0019.fb2 </b> <br>
-            File size: <b> 12.1 KB </b> <br>
-            Language: <b> en </b> <br>
-            
-            </td>
-            <td>
-                <a href="#"onclick="openBookModal('/opds/view_html/26/'); return false;">
-                <b><u>Полистать</u></b>
-                </a>
-            </td>
-        </tr>
-        <tr>
-            <td>
-			    <b>Download:</b>
-			</td>
-        </tr>
-        <tr>
-            <td>
-			    <a href="/opds/download/26/0/"><b><u>fb2</u><b></a>
-			</td>
-        </tr>
-        <tr>
-            <td>
-			    <a href="/opds/download/26/1/"><b><u>fb2+zip</u><b></a>
-			</td>
-        </tr>
-        <tr>
-            <td>
-			    
-			</td>
-        </tr>
-        <tr>
-            <td>
-			    
-			</td>
-        </tr>
-        <tr>
-            <td colspan="3">
-                <p style="font-size:90%;">Annotation 19</p>
-            </td>
-        </tr>
-		</table>
-    </div>
-
-    <div class="large-12 column">
-        <b>Golden 0020</b> &nbsp;&nbsp;&nbsp;&nbsp;
-        
-    </div>
-
-    <div class="large-12 column">
-        <table>
-        <tr>
-            <td rowspan="6" width="130px" style="padding:0rem 0rem;">
-                <a href="/opds/cover/27/" onclick="openCoverModal(this); return false;">
-                    <img src="/opds/thumb/27/" alt=""
-                    style="width: 37rem;max-width: 100%;height: auto;vertical-align: middle;border-style: none;">
-                </a>
-            </td>
-            <td rowspan="6" style="font-size:100%; padding:1rem 1rem;">
-            Book title: <b> Golden 0020 </b> <br>
-            
-                Authors: <b>  <a href="/web/search/books/?searchtype=a&searchterms=43" >Author A0020</a>,  <a href="/web/search/books/?searchtype=a&searchterms=44" >Author B0020</a>  </b> <br>
-            
-            
-                Genres: <b>  <a href="/web/search/books/?searchtype=g&searchterms=6">Science fiction</a>  </b> <br>
-            
-            
-                Series: <b>  <a href="/web/search/books/?searchtype=s&searchterms=2">Saga</a>  </b> <br>
-                No in Series:<b>20 </b>
-<br>
-            
-            File: <b> synthetic/golden_0020.fb2 </b> <br>
-            File size: <b> 12.1 KB </b> <br>
-            Language: <b> en </b> <br>
-            
-                Doubles for book: <b> <a href="/web/search/books/?searchtype=d&searchterms={
-{b.id}}">Golden 0020 ( 1 itm. ) </b> </a>
-            
-            </td>
-            <td>
-                <a href="#"onclick="openBookModal('/opds/view_html/27/'); return false;">
-                <b><u>Полистать</u></b>
-                </a>
-            </td>
-        </tr>
-        <tr>
-            <td>
-			    <b>Download:</b>
-			</td>
-        </tr>
-        <tr>
-            <td>
-			    <a href="/opds/download/27/0/"><b><u>fb2</u><b></a>
-			</td>
-        </tr>
-        <tr>
-            <td>
-			    <a href="/opds/download/27/1/"><b><u>fb2+zip</u><b></a>
-			</td>
-        </tr>
-        <tr>
-            <td>
-			    
-			</td>
-        </tr>
-        <tr>
-            <td>
-			    
-			</td>
-        </tr>
-        <tr>
-            <td colspan="3">
-                <p style="font-size:90%;">Annotation 20</p>
-            </td>
-        </tr>
-		</table>
-    </div>
-
-    <div class="large-12 column">
-        <b>Golden 0022</b> &nbsp;&nbsp;&nbsp;&nbsp;
-        
-    </div>
-
-    <div class="large-12 column">
-        <table>
-        <tr>
-            <td rowspan="6" width="130px" style="padding:0rem 0rem;">
-                <a href="/opds/cover/29/" onclick="openCoverModal(this); return false;">
-                    <img src="/opds/thumb/29/" alt=""
-                    style="width: 37rem;max-width: 100%;height: auto;vertical-align: middle;border-style: none;">
-                </a>
-            </td>
-            <td rowspan="6" style="font-size:100%; padding:1rem 1rem;">
-            Book title: <b> Golden 0022 </b> <br>
-            
-                Authors: <b>  <a href="/web/search/books/?searchtype=a&searchterms=45" >Author A0022</a>,  <a href="/web/search/books/?searchtype=a&searchterms=46" >Author B0022</a>  </b> <br>
-            
-            
-                Genres: <b>  <a href="/web/search/books/?searchtype=g&searchterms=6">Science fiction</a>  </b> <br>
-            
-            
-                Series: <b>  <a href="/web/search/books/?searchtype=s&searchterms=2">Saga</a>  </b> <br>
-                No in Series:<b>22 </b>
-<br>
-            
-            File: <b> synthetic/golden_0022.fb2 </b> <br>
-            File size: <b> 12.1 KB </b> <br>
-            Language: <b> en </b> <br>
-            
-            </td>
-            <td>
-                <a href="#"onclick="openBookModal('/opds/view_html/29/'); return false;">
-                <b><u>Полистать</u></b>
-                </a>
-            </td>
-        </tr>
-        <tr>
-            <td>
-			    <b>Download:</b>
-			</td>
-        </tr>
-        <tr>
-            <td>
-			    <a href="/opds/download/29/0/"><b><u>fb2</u><b></a>
-			</td>
-        </tr>
-        <tr>
-            <td>
-			    <a href="/opds/download/29/1/"><b><u>fb2+zip</u><b></a>
-			</td>
-        </tr>
-        <tr>
-            <td>
-			    
-			</td>
-        </tr>
-        <tr>
-            <td>
-			    
-			</td>
-        </tr>
-        <tr>
-            <td colspan="3">
-                <p style="font-size:90%;">Annotation 22</p>
-            </td>
-        </tr>
-		</table>
-    </div>
-
-    <div class="large-12 column">
-        <b>Golden 0023</b> &nbsp;&nbsp;&nbsp;&nbsp;
-        
-    </div>
-
-    <div class="large-12 column">
-        <table>
-        <tr>
-            <td rowspan="6" width="130px" style="padding:0rem 0rem;">
-                <a href="/opds/cover/30/" onclick="openCoverModal(this); return false;">
-                    <img src="/opds/thumb/30/" alt=""
-                    style="width: 37rem;max-width: 100%;height: auto;vertical-align: middle;border-style: none;">
-                </a>
-            </td>
-            <td rowspan="6" style="font-size:100%; padding:1rem 1rem;">
-            Book title: <b> Golden 0023 </b> <br>
-            
-                Authors: <b>  <a href="/web/search/books/?searchtype=a&searchterms=47" >Author A0023</a>,  <a href="/web/search/books/?searchtype=a&searchterms=48" >Author B0023</a>  </b> <br>
-            
-            
-                Genres: <b>  <a href="/web/search/books/?searchtype=g&searchterms=6">Science fiction</a>  </b> <br>
-            
-            
-                Series: <b>  <a href="/web/search/books/?searchtype=s&searchterms=2">Saga</a>  </b> <br>
-                No in Series:<b>23 </b>
-<br>
-            
-            File: <b> synthetic/golden_0023.fb2 </b> <br>
-            File size: <b> 12.1 KB </b> <br>
-            Language: <b> en </b> <br>
-            
-            </td>
-            <td>
-                <a href="#"onclick="openBookModal('/opds/view_html/30/'); return false;">
-                <b><u>Полистать</u></b>
-                </a>
-            </td>
-        </tr>
-        <tr>
-            <td>
-			    <b>Download:</b>
-			</td>
-        </tr>
-        <tr>
-            <td>
-			    <a href="/opds/download/30/0/"><b><u>fb2</u><b></a>
-			</td>
-        </tr>
-        <tr>
-            <td>
-			    <a href="/opds/download/30/1/"><b><u>fb2+zip</u><b></a>
-			</td>
-        </tr>
-        <tr>
-            <td>
-			    
-			</td>
-        </tr>
-        <tr>
-            <td>
-			    
-			</td>
-        </tr>
-        <tr>
-            <td colspan="3">
-                <p style="font-size:90%;">Annotation 23</p>
-            </td>
-        </tr>
-		</table>
-    </div>
-
-    <div class="large-12 column">
-        <b>Golden 0024</b> &nbsp;&nbsp;&nbsp;&nbsp;
-        
-    </div>
-
-    <div class="large-12 column">
-        <table>
-        <tr>
-            <td rowspan="6" width="130px" style="padding:0rem 0rem;">
-                <a href="/opds/cover/31/" onclick="openCoverModal(this); return false;">
-                    <img src="/opds/thumb/31/" alt=""
-                    style="width: 37rem;max-width: 100%;height: auto;vertical-align: middle;border-style: none;">
-                </a>
-            </td>
-            <td rowspan="6" style="font-size:100%; padding:1rem 1rem;">
-            Book title: <b> Golden 0024 </b> <br>
-            
-                Authors: <b>  <a href="/web/search/books/?searchtype=a&searchterms=49" >Author A0024</a>,  <a href="/web/search/books/?searchtype=a&searchterms=50" >Author B0024</a>  </b> <br>
-            
-            
-                Genres: <b>  <a href="/web/search/books/?searchtype=g&searchterms=6">Science fiction</a>  </b> <br>
-            
-            
-                Series: <b>  <a href="/web/search/books/?searchtype=s&searchterms=2">Saga</a>  </b> <br>
-                No in Series:<b>24 </b>
-<br>
-            
-            File: <b> synthetic/golden_0024.fb2 </b> <br>
-            File size: <b> 12.1 KB </b> <br>
-            Language: <b> en </b> <br>
-            
-            </td>
-            <td>
-                <a href="#"onclick="openBookModal('/opds/view_html/31/'); return false;">
-                <b><u>Полистать</u></b>
-                </a>
-            </td>
-        </tr>
-        <tr>
-            <td>
-			    <b>Download:</b>
-			</td>
-        </tr>
-        <tr>
-            <td>
-			    <a href="/opds/download/31/0/"><b><u>fb2</u><b></a>
-			</td>
-        </tr>
-        <tr>
-            <td>
-			    <a href="/opds/download/31/1/"><b><u>fb2+zip</u><b></a>
-			</td>
-        </tr>
-        <tr>
-            <td>
-			    
-			</td>
-        </tr>
-        <tr>
-            <td>
-			    
-			</td>
-        </tr>
-        <tr>
-            <td colspan="3">
-                <p style="font-size:90%;">Annotation 24</p>
-            </td>
-        </tr>
-		</table>
-    </div>
-
-    <div class="large-12 column">
-        <b>Golden 0025</b> &nbsp;&nbsp;&nbsp;&nbsp;
-        
-    </div>
-
-    <div class="large-12 column">
-        <table>
-        <tr>
-            <td rowspan="6" width="130px" style="padding:0rem 0rem;">
-                <a href="/opds/cover/32/" onclick="openCoverModal(this); return false;">
-                    <img src="/opds/thumb/32/" alt=""
-                    style="width: 37rem;max-width: 100%;height: auto;vertical-align: middle;border-style: none;">
-                </a>
-            </td>
-            <td rowspan="6" style="font-size:100%; padding:1rem 1rem;">
-            Book title: <b> Golden 0025 </b> <br>
-            
-                Authors: <b>  <a href="/web/search/books/?searchtype=a&searchterms=51" >Author A0025</a>,  <a href="/web/search/books/?searchtype=a&searchterms=52" >Author B0025</a>  </b> <br>
-            
-            
-                Genres: <b>  <a href="/web/search/books/?searchtype=g&searchterms=6">Science fiction</a>  </b> <br>
-            
-            
-                Series: <b>  <a href="/web/search/books/?searchtype=s&searchterms=2">Saga</a>  </b> <br>
-                No in Series:<b>25 </b>
-<br>
-            
-            File: <b> synthetic/golden_0025.fb2 </b> <br>
-            File size: <b> 12.1 KB </b> <br>
-            Language: <b> en </b> <br>
-            
-            </td>
-            <td>
-                <a href="#"onclick="openBookModal('/opds/view_html/32/'); return false;">
-                <b><u>Полистать</u></b>
-                </a>
-            </td>
-        </tr>
-        <tr>
-            <td>
-			    <b>Download:</b>
-			</td>
-        </tr>
-        <tr>
-            <td>
-			    <a href="/opds/download/32/0/"><b><u>fb2</u><b></a>
-			</td>
-        </tr>
-        <tr>
-            <td>
-			    <a href="/opds/download/32/1/"><b><u>fb2+zip</u><b></a>
-			</td>
-        </tr>
-        <tr>
-            <td>
-			    
-			</td>
-        </tr>
-        <tr>
-            <td>
-			    
-			</td>
-        </tr>
-        <tr>
-            <td colspan="3">
-                <p style="font-size:90%;">Annotation 25</p>
-            </td>
-        </tr>
-		</table>
-    </div>
-
-    <div class="large-12 column">
-        <b>Golden 0026</b> &nbsp;&nbsp;&nbsp;&nbsp;
-        
-    </div>
-
-    <div class="large-12 column">
-        <table>
-        <tr>
-            <td rowspan="6" width="130px" style="padding:0rem 0rem;">
-                <a href="/opds/cover/33/" onclick="openCoverModal(this); return false;">
-                    <img src="/opds/thumb/33/" alt=""
-                    style="width: 37rem;max-width: 100%;height: auto;vertical-align: middle;border-style: none;">
-                </a>
-            </td>
-            <td rowspan="6" style="font-size:100%; padding:1rem 1rem;">
-            Book title: <b> Golden 0026 </b> <br>
-            
-                Authors: <b>  <a href="/web/search/books/?searchtype=a&searchterms=53" >Author A0026</a>,  <a href="/web/search/books/?searchtype=a&searchterms=54" >Author B0026</a>  </b> <br>
-            
-            
-                Genres: <b>  <a href="/web/search/books/?searchtype=g&searchterms=6">Science fiction</a>  </b> <br>
-            
-            
-                Series: <b>  <a href="/web/search/books/?searchtype=s&searchterms=2">Saga</a>  </b> <br>
-                No in Series:<b>26 </b>
-<br>
-            
-            File: <b> synthetic/golden_0026.fb2 </b> <br>
-            File size: <b> 12.1 KB </b> <br>
-            Language: <b> en </b> <br>
-            
-            </td>
-            <td>
-                <a href="#"onclick="openBookModal('/opds/view_html/33/'); return false;">
-                <b><u>Полистать</u></b>
-                </a>
-            </td>
-        </tr>
-        <tr>
-            <td>
-			    <b>Download:</b>
-			</td>
-        </tr>
-        <tr>
-            <td>
-			    <a href="/opds/download/33/0/"><b><u>fb2</u><b></a>
-			</td>
-        </tr>
-        <tr>
-            <td>
-			    <a href="/opds/download/33/1/"><b><u>fb2+zip</u><b></a>
-			</td>
-        </tr>
-        <tr>
-            <td>
-			    
-			</td>
-        </tr>
-        <tr>
-            <td>
-			    
-			</td>
-        </tr>
-        <tr>
-            <td colspan="3">
-                <p style="font-size:90%;">Annotation 26</p>
-            </td>
-        </tr>
-		</table>
-    </div>
-
-    <div class="large-12 column">
-        <b>Golden 0027</b> &nbsp;&nbsp;&nbsp;&nbsp;
-        
-    </div>
-
-    <div class="large-12 column">
-        <table>
-        <tr>
-            <td rowspan="6" width="130px" style="padding:0rem 0rem;">
-                <a href="/opds/cover/34/" onclick="openCoverModal(this); return false;">
-                    <img src="/opds/thumb/34/" alt=""
-                    style="width: 37rem;max-width: 100%;height: auto;vertical-align: middle;border-style: none;">
-                </a>
-            </td>
-            <td rowspan="6" style="font-size:100%; padding:1rem 1rem;">
-            Book title: <b> Golden 0027 </b> <br>
-            
-                Authors: <b>  <a href="/web/search/books/?searchtype=a&searchterms=55" >Author A0027</a>,  <a href="/web/search/books/?searchtype=a&searchterms=56" >Author B0027</a>  </b> <br>
-            
-            
-                Genres: <b>  <a href="/web/search/books/?searchtype=g&searchterms=6">Science fiction</a>  </b> <br>
-            
-            
-                Series: <b>  <a href="/web/search/books/?searchtype=s&searchterms=2">Saga</a>  </b> <br>
-                No in Series:<b>27 </b>
-<br>
-            
-            File: <b> synthetic/golden_0027.fb2 </b> <br>
-            File size: <b> 12.1 KB </b> <br>
-            Language: <b> en </b> <br>
-            
-                Doubles for book: <b> <a href="/web/search/books/?searchtype=d&searchterms={
-{b.id}}">Golden 0027 ( 1 itm. ) </b> </a>
-            
-            </td>
-            <td>
-                <a href="#"onclick="openBookModal('/opds/view_html/34/'); return false;">
-                <b><u>Полистать</u></b>
-                </a>
-            </td>
-        </tr>
-        <tr>
-            <td>
-			    <b>Download:</b>
-			</td>
-        </tr>
-        <tr>
-            <td>
-			    <a href="/opds/download/34/0/"><b><u>fb2</u><b></a>
-			</td>
-        </tr>
-        <tr>
-            <td>
-			    <a href="/opds/download/34/1/"><b><u>fb2+zip</u><b></a>
-			</td>
-        </tr>
-        <tr>
-            <td>
-			    
-			</td>
-        </tr>
-        <tr>
-            <td>
-			    
-			</td>
-        </tr>
-        <tr>
-            <td colspan="3">
-                <p style="font-size:90%;">Annotation 27</p>
-            </td>
-        </tr>
-		</table>
-    </div>
-
-    <div class="large-12 column">
-        <b>Golden 0029</b> &nbsp;&nbsp;&nbsp;&nbsp;
-        
-    </div>
-
-    <div class="large-12 column">
-        <table>
-        <tr>
-            <td rowspan="6" width="130px" style="padding:0rem 0rem;">
-                <a href="/opds/cover/36/" onclick="openCoverModal(this); return false;">
-                    <img src="/opds/thumb/36/" alt=""
-                    style="width: 37rem;max-width: 100%;height: auto;vertical-align: middle;border-style: none;">
-                </a>
-            </td>
-            <td rowspan="6" style="font-size:100%; padding:1rem 1rem;">
-            Book title: <b> Golden 0029 </b> <br>
-            
-                Authors: <b>  <a href="/web/search/books/?searchtype=a&searchterms=57" >Author A0029</a>,  <a href="/web/search/books/?searchtype=a&searchterms=58" >Author B0029</a>  </b> <br>
-            
-            
-                Genres: <b>  <a href="/web/search/books/?searchtype=g&searchterms=6">Science fiction</a>  </b> <br>
-            
-            
-                Series: <b>  <a href="/web/search/books/?searchtype=s&searchterms=2">Saga</a>  </b> <br>
-                No in Series:<b>29 </b>
-<br>
-            
-            File: <b> synthetic/golden_0029.fb2 </b> <br>
-            File size: <b> 12.1 KB </b> <br>
-            Language: <b> en </b> <br>
-            
-            </td>
-            <td>
-                <a href="#"onclick="openBookModal('/opds/view_html/36/'); return false;">
-                <b><u>Полистать</u></b>
-                </a>
-            </td>
-        </tr>
-        <tr>
-            <td>
-			    <b>Download:</b>
-			</td>
-        </tr>
-        <tr>
-            <td>
-			    <a href="/opds/download/36/0/"><b><u>fb2</u><b></a>
-			</td>
-        </tr>
-        <tr>
-            <td>
-			    <a href="/opds/download/36/1/"><b><u>fb2+zip</u><b></a>
-			</td>
-        </tr>
-        <tr>
-            <td>
-			    
-			</td>
-        </tr>
-        <tr>
-            <td>
-			    
-			</td>
-        </tr>
-        <tr>
-            <td colspan="3">
-                <p style="font-size:90%;">Annotation 29</p>
-            </td>
-        </tr>
-		</table>
-    </div>
-
-    <div class="large-12 column">
-        <b>Golden 0030</b> &nbsp;&nbsp;&nbsp;&nbsp;
-        
-    </div>
-
-    <div class="large-12 column">
-        <table>
-        <tr>
-            <td rowspan="6" width="130px" style="padding:0rem 0rem;">
-                <a href="/opds/cover/37/" onclick="openCoverModal(this); return false;">
-                    <img src="/opds/thumb/37/" alt=""
-                    style="width: 37rem;max-width: 100%;height: auto;vertical-align: middle;border-style: none;">
-                </a>
-            </td>
-            <td rowspan="6" style="font-size:100%; padding:1rem 1rem;">
-            Book title: <b> Golden 0030 </b> <br>
-            
-                Authors: <b>  <a href="/web/search/books/?searchtype=a&searchterms=59" >Author A0030</a>,  <a href="/web/search/books/?searchtype=a&searchterms=60" >Author B0030</a>  </b> <br>
-            
-            
-                Genres: <b>  <a href="/web/search/books/?searchtype=g&searchterms=6">Science fiction</a>  </b> <br>
-            
-            
-                Series: <b>  <a href="/web/search/books/?searchtype=s&searchterms=2">Saga</a>  </b> <br>
-                No in Series:<b>30 </b>
-<br>
-            
-            File: <b> synthetic/golden_0030.fb2 </b> <br>
-            File size: <b> 12.1 KB </b> <br>
-            Language: <b> en </b> <br>
-            
-            </td>
-            <td>
-                <a href="#"onclick="openBookModal('/opds/view_html/37/'); return false;">
-                <b><u>Полистать</u></b>
-                </a>
-            </td>
-        </tr>
-        <tr>
-            <td>
-			    <b>Download:</b>
-			</td>
-        </tr>
-        <tr>
-            <td>
-			    <a href="/opds/download/37/0/"><b><u>fb2</u><b></a>
-			</td>
-        </tr>
-        <tr>
-            <td>
-			    <a href="/opds/download/37/1/"><b><u>fb2+zip</u><b></a>
-			</td>
-        </tr>
-        <tr>
-            <td>
-			    
-			</td>
-        </tr>
-        <tr>
-            <td>
-			    
-			</td>
-        </tr>
-        <tr>
-            <td colspan="3">
-                <p style="font-size:90%;">Annotation 30</p>
-            </td>
-        </tr>
-		</table>
-    </div>
-
-    <div class="large-12 column">
-        <b>Golden 0031</b> &nbsp;&nbsp;&nbsp;&nbsp;
-        
-    </div>
-
-    <div class="large-12 column">
-        <table>
-        <tr>
-            <td rowspan="6" width="130px" style="padding:0rem 0rem;">
-                <a href="/opds/cover/38/" onclick="openCoverModal(this); return false;">
-                    <img src="/opds/thumb/38/" alt=""
-                    style="width: 37rem;max-width: 100%;height: auto;vertical-align: middle;border-style: none;">
-                </a>
-            </td>
-            <td rowspan="6" style="font-size:100%; padding:1rem 1rem;">
-            Book title: <b> Golden 0031 </b> <br>
-            
-                Authors: <b>  <a href="/web/search/books/?searchtype=a&searchterms=61" >Author A0031</a>,  <a href="/web/search/books/?searchtype=a&searchterms=62" >Author B0031</a>  </b> <br>
-            
-            
-                Genres: <b>  <a href="/web/search/books/?searchtype=g&searchterms=6">Science fiction</a>  </b> <br>
-            
-            
-                Series: <b>  <a href="/web/search/books/?searchtype=s&searchterms=2">Saga</a>  </b> <br>
-                No in Series:<b>31 </b>
-<br>
-            
-            File: <b> synthetic/golden_0031.fb2 </b> <br>
-            File size: <b> 12.1 KB </b> <br>
-            Language: <b> en </b> <br>
-            
-            </td>
-            <td>
-                <a href="#"onclick="openBookModal('/opds/view_html/38/'); return false;">
-                <b><u>Полистать</u></b>
-                </a>
-            </td>
-        </tr>
-        <tr>
-            <td>
-			    <b>Download:</b>
-			</td>
-        </tr>
-        <tr>
-            <td>
-			    <a href="/opds/download/38/0/"><b><u>fb2</u><b></a>
-			</td>
-        </tr>
-        <tr>
-            <td>
-			    <a href="/opds/download/38/1/"><b><u>fb2+zip</u><b></a>
-			</td>
-        </tr>
-        <tr>
-            <td>
-			    
-			</td>
-        </tr>
-        <tr>
-            <td>
-			    
-			</td>
-        </tr>
-        <tr>
-            <td colspan="3">
-                <p style="font-size:90%;">Annotation 31</p>
-            </td>
-        </tr>
-		</table>
-    </div>
-
-    <div class="large-12 column">
-        <b>Golden 0032</b> &nbsp;&nbsp;&nbsp;&nbsp;
-        
-    </div>
-
-    <div class="large-12 column">
-        <table>
-        <tr>
-            <td rowspan="6" width="130px" style="padding:0rem 0rem;">
-                <a href="/opds/cover/39/" onclick="openCoverModal(this); return false;">
-                    <img src="/opds/thumb/39/" alt=""
-                    style="width: 37rem;max-width: 100%;height: auto;vertical-align: middle;border-style: none;">
-                </a>
-            </td>
-            <td rowspan="6" style="font-size:100%; padding:1rem 1rem;">
-            Book title: <b> Golden 0032 </b> <br>
-            
-                Authors: <b>  <a href="/web/search/books/?searchtype=a&searchterms=63" >Author A0032</a>,  <a href="/web/search/books/?searchtype=a&searchterms=64" >Author B0032</a>  </b> <br>
-            
-            
-                Genres: <b>  <a href="/web/search/books/?searchtype=g&searchterms=6">Science fiction</a>  </b> <br>
-            
-            
-                Series: <b>  <a href="/web/search/books/?searchtype=s&searchterms=2">Saga</a>  </b> <br>
-                No in Series:<b>32 </b>
-<br>
-            
-            File: <b> synthetic/golden_0032.fb2 </b> <br>
-            File size: <b> 12.1 KB </b> <br>
-            Language: <b> en </b> <br>
-            
-            </td>
-            <td>
-                <a href="#"onclick="openBookModal('/opds/view_html/39/'); return false;">
-                <b><u>Полистать</u></b>
-                </a>
-            </td>
-        </tr>
-        <tr>
-            <td>
-			    <b>Download:</b>
-			</td>
-        </tr>
-        <tr>
-            <td>
-			    <a href="/opds/download/39/0/"><b><u>fb2</u><b></a>
-			</td>
-        </tr>
-        <tr>
-            <td>
-			    <a href="/opds/download/39/1/"><b><u>fb2+zip</u><b></a>
-			</td>
-        </tr>
-        <tr>
-            <td>
-			    
-			</td>
-        </tr>
-        <tr>
-            <td>
-			    
-			</td>
-        </tr>
-        <tr>
-            <td colspan="3">
-                <p style="font-size:90%;">Annotation 32</p>
-            </td>
-        </tr>
-		</table>
-    </div>
-
-    <div class="large-12 column">
-        <b>Golden 0033</b> &nbsp;&nbsp;&nbsp;&nbsp;
-        
-    </div>
-
-    <div class="large-12 column">
-        <table>
-        <tr>
-            <td rowspan="6" width="130px" style="padding:0rem 0rem;">
-                <a href="/opds/cover/40/" onclick="openCoverModal(this); return false;">
-                    <img src="/opds/thumb/40/" alt=""
-                    style="width: 37rem;max-width: 100%;height: auto;vertical-align: middle;border-style: none;">
-                </a>
-            </td>
-            <td rowspan="6" style="font-size:100%; padding:1rem 1rem;">
-            Book title: <b> Golden 0033 </b> <br>
-            
-                Authors: <b>  <a href="/web/search/books/?searchtype=a&searchterms=65" >Author A0033</a>,  <a href="/web/search/books/?searchtype=a&searchterms=66" >Author B0033</a>  </b> <br>
-            
-            
-                Genres: <b>  <a href="/web/search/books/?searchtype=g&searchterms=6">Science fiction</a>  </b> <br>
-            
-            
-                Series: <b>  <a href="/web/search/books/?searchtype=s&searchterms=2">Saga</a>  </b> <br>
-                No in Series:<b>33 </b>
-<br>
-            
-            File: <b> synthetic/golden_0033.fb2 </b> <br>
-            File size: <b> 12.1 KB </b> <br>
-            Language: <b> en </b> <br>
-            
-            </td>
-            <td>
-                <a href="#"onclick="openBookModal('/opds/view_html/40/'); return false;">
-                <b><u>Полистать</u></b>
-                </a>
-            </td>
-        </tr>
-        <tr>
-            <td>
-			    <b>Download:</b>
-			</td>
-        </tr>
-        <tr>
-            <td>
-			    <a href="/opds/download/40/0/"><b><u>fb2</u><b></a>
-			</td>
-        </tr>
-        <tr>
-            <td>
-			    <a href="/opds/download/40/1/"><b><u>fb2+zip</u><b></a>
-			</td>
-        </tr>
-        <tr>
-            <td>
-			    
-			</td>
-        </tr>
-        <tr>
-            <td>
-			    
-			</td>
-        </tr>
-        <tr>
-            <td colspan="3">
-                <p style="font-size:90%;">Annotation 33</p>
-            </td>
-        </tr>
-		</table>
-    </div>
-
-    <div class="large-12 column">
-        <b>Golden 0034</b> &nbsp;&nbsp;&nbsp;&nbsp;
-        
-    </div>
-
-    <div class="large-12 column">
-        <table>
-        <tr>
-            <td rowspan="6" width="130px" style="padding:0rem 0rem;">
-                <a href="/opds/cover/41/" onclick="openCoverModal(this); return false;">
-                    <img src="/opds/thumb/41/" alt=""
-                    style="width: 37rem;max-width: 100%;height: auto;vertical-align: middle;border-style: none;">
-                </a>
-            </td>
-            <td rowspan="6" style="font-size:100%; padding:1rem 1rem;">
-            Book title: <b> Golden 0034 </b> <br>
-            
-                Authors: <b>  <a href="/web/search/books/?searchtype=a&searchterms=67" >Author A0034</a>,  <a href="/web/search/books/?searchtype=a&searchterms=68" >Author B0034</a>  </b> <br>
-            
-            
-                Genres: <b>  <a href="/web/search/books/?searchtype=g&searchterms=6">Science fiction</a>  </b> <br>
-            
-            
-                Series: <b>  <a href="/web/search/books/?searchtype=s&searchterms=2">Saga</a>  </b> <br>
-                No in Series:<b>34 </b>
-<br>
-            
-            File: <b> synthetic/golden_0034.fb2 </b> <br>
-            File size: <b> 12.1 KB </b> <br>
-            Language: <b> en </b> <br>
-            
-                Doubles for book: <b> <a href="/web/search/books/?searchtype=d&searchterms={
-{b.id}}">Golden 0034 ( 1 itm. ) </b> </a>
-            
-            </td>
-            <td>
-                <a href="#"onclick="openBookModal('/opds/view_html/41/'); return false;">
-                <b><u>Полистать</u></b>
-                </a>
-            </td>
-        </tr>
-        <tr>
-            <td>
-			    <b>Download:</b>
-			</td>
-        </tr>
-        <tr>
-            <td>
-			    <a href="/opds/download/41/0/"><b><u>fb2</u><b></a>
-			</td>
-        </tr>
-        <tr>
-            <td>
-			    <a href="/opds/download/41/1/"><b><u>fb2+zip</u><b></a>
-			</td>
-        </tr>
-        <tr>
-            <td>
-			    
-			</td>
-        </tr>
-        <tr>
-            <td>
-			    
-			</td>
-        </tr>
-        <tr>
-            <td colspan="3">
-                <p style="font-size:90%;">Annotation 34</p>
-            </td>
-        </tr>
-		</table>
-    </div>
-
-    <div class="large-12 column">
-        <b>Golden 0036</b> &nbsp;&nbsp;&nbsp;&nbsp;
-        
-    </div>
-
-    <div class="large-12 column">
-        <table>
-        <tr>
-            <td rowspan="6" width="130px" style="padding:0rem 0rem;">
-                <a href="/opds/cover/43/" onclick="openCoverModal(this); return false;">
-                    <img src="/opds/thumb/43/" alt=""
-                    style="width: 37rem;max-width: 100%;height: auto;vertical-align: middle;border-style: none;">
-                </a>
-            </td>
-            <td rowspan="6" style="font-size:100%; padding:1rem 1rem;">
-            Book title: <b> Golden 0036 </b> <br>
-            
-                Authors: <b>  <a href="/web/search/books/?searchtype=a&searchterms=69" >Author A0036</a>,  <a href="/web/search/books/?searchtype=a&searchterms=70" >Author B0036</a>  </b> <br>
-            
-            
-                Genres: <b>  <a href="/web/search/books/?searchtype=g&searchterms=6">Science fiction</a>  </b> <br>
-            
-            
-                Series: <b>  <a href="/web/search/books/?searchtype=s&searchterms=2">Saga</a>  </b> <br>
-                No in Series:<b>36 </b>
-<br>
-            
-            File: <b> synthetic/golden_0036.fb2 </b> <br>
-            File size: <b> 12.1 KB </b> <br>
-            Language: <b> en </b> <br>
-            
-            </td>
-            <td>
-                <a href="#"onclick="openBookModal('/opds/view_html/43/'); return false;">
-                <b><u>Полистать</u></b>
-                </a>
-            </td>
-        </tr>
-        <tr>
-            <td>
-			    <b>Download:</b>
-			</td>
-        </tr>
-        <tr>
-            <td>
-			    <a href="/opds/download/43/0/"><b><u>fb2</u><b></a>
-			</td>
-        </tr>
-        <tr>
-            <td>
-			    <a href="/opds/download/43/1/"><b><u>fb2+zip</u><b></a>
-			</td>
-        </tr>
-        <tr>
-            <td>
-			    
-			</td>
-        </tr>
-        <tr>
-            <td>
-			    
-			</td>
-        </tr>
-        <tr>
-            <td colspan="3">
-                <p style="font-size:90%;">Annotation 36</p>
-            </td>
-        </tr>
-		</table>
-    </div>
-
-    <div class="large-12 column">
-        <b>Golden 0037</b> &nbsp;&nbsp;&nbsp;&nbsp;
-        
-    </div>
-
-    <div class="large-12 column">
-        <table>
-        <tr>
-            <td rowspan="6" width="130px" style="padding:0rem 0rem;">
-                <a href="/opds/cover/44/" onclick="openCoverModal(this); return false;">
-                    <img src="/opds/thumb/44/" alt=""
-                    style="width: 37rem;max-width: 100%;height: auto;vertical-align: middle;border-style: none;">
-                </a>
-            </td>
-            <td rowspan="6" style="font-size:100%; padding:1rem 1rem;">
-            Book title: <b> Golden 0037 </b> <br>
-            
-                Authors: <b>  <a href="/web/search/books/?searchtype=a&searchterms=71" >Author A0037</a>,  <a href="/web/search/books/?searchtype=a&searchterms=72" >Author B0037</a>  </b> <br>
-            
-            
-                Genres: <b>  <a href="/web/search/books/?searchtype=g&searchterms=6">Science fiction</a>  </b> <br>
-            
-            
-                Series: <b>  <a href="/web/search/books/?searchtype=s&searchterms=2">Saga</a>  </b> <br>
-                No in Series:<b>37 </b>
-<br>
-            
-            File: <b> synthetic/golden_0037.fb2 </b> <br>
-            File size: <b> 12.1 KB </b> <br>
-            Language: <b> en </b> <br>
-            
-            </td>
-            <td>
-                <a href="#"onclick="openBookModal('/opds/view_html/44/'); return false;">
-                <b><u>Полистать</u></b>
-                </a>
-            </td>
-        </tr>
-        <tr>
-            <td>
-			    <b>Download:</b>
-			</td>
-        </tr>
-        <tr>
-            <td>
-			    <a href="/opds/download/44/0/"><b><u>fb2</u><b></a>
-			</td>
-        </tr>
-        <tr>
-            <td>
-			    <a href="/opds/download/44/1/"><b><u>fb2+zip</u><b></a>
-			</td>
-        </tr>
-        <tr>
-            <td>
-			    
-			</td>
-        </tr>
-        <tr>
-            <td>
-			    
-			</td>
-        </tr>
-        <tr>
-            <td colspan="3">
-                <p style="font-size:90%;">Annotation 37</p>
-            </td>
-        </tr>
-		</table>
-    </div>
-
-    <div class="large-12 column">
-        <b>Golden 0038</b> &nbsp;&nbsp;&nbsp;&nbsp;
-        
-    </div>
-
-    <div class="large-12 column">
-        <table>
-        <tr>
-            <td rowspan="6" width="130px" style="padding:0rem 0rem;">
-                <a href="/opds/cover/45/" onclick="openCoverModal(this); return false;">
-                    <img src="/opds/thumb/45/" alt=""
-                    style="width: 37rem;max-width: 100%;height: auto;vertical-align: middle;border-style: none;">
-                </a>
-            </td>
-            <td rowspan="6" style="font-size:100%; padding:1rem 1rem;">
-            Book title: <b> Golden 0038 </b> <br>
-            
-                Authors: <b>  <a href="/web/search/books/?searchtype=a&searchterms=73" >Author A0038</a>,  <a href="/web/search/books/?searchtype=a&searchterms=74" >Author B0038</a>  </b> <br>
-            
-            
-                Genres: <b>  <a href="/web/search/books/?searchtype=g&searchterms=6">Science fiction</a>  </b> <br>
-            
-            
-                Series: <b>  <a href="/web/search/books/?searchtype=s&searchterms=2">Saga</a>  </b> <br>
-                No in Series:<b>38 </b>
-<br>
-            
-            File: <b> synthetic/golden_0038.fb2 </b> <br>
-            File size: <b> 12.1 KB </b> <br>
-            Language: <b> en </b> <br>
-            
-            </td>
-            <td>
-                <a href="#"onclick="openBookModal('/opds/view_html/45/'); return false;">
-                <b><u>Полистать</u></b>
-                </a>
-            </td>
-        </tr>
-        <tr>
-            <td>
-			    <b>Download:</b>
-			</td>
-        </tr>
-        <tr>
-            <td>
-			    <a href="/opds/download/45/0/"><b><u>fb2</u><b></a>
-			</td>
-        </tr>
-        <tr>
-            <td>
-			    <a href="/opds/download/45/1/"><b><u>fb2+zip</u><b></a>
-			</td>
-        </tr>
-        <tr>
-            <td>
-			    
-			</td>
-        </tr>
-        <tr>
-            <td>
-			    
-			</td>
-        </tr>
-        <tr>
-            <td colspan="3">
-                <p style="font-size:90%;">Annotation 38</p>
-            </td>
-        </tr>
-		</table>
-    </div>
-
-    <div class="large-12 column">
-        <b>Golden 0039</b> &nbsp;&nbsp;&nbsp;&nbsp;
-        
-    </div>
-
-    <div class="large-12 column">
-        <table>
-        <tr>
-            <td rowspan="6" width="130px" style="padding:0rem 0rem;">
-                <a href="/opds/cover/46/" onclick="openCoverModal(this); return false;">
-                    <img src="/opds/thumb/46/" alt=""
-                    style="width: 37rem;max-width: 100%;height: auto;vertical-align: middle;border-style: none;">
-                </a>
-            </td>
-            <td rowspan="6" style="font-size:100%; padding:1rem 1rem;">
-            Book title: <b> Golden 0039 </b> <br>
-            
-                Authors: <b>  <a href="/web/search/books/?searchtype=a&searchterms=75" >Author A0039</a>,  <a href="/web/search/books/?searchtype=a&searchterms=76" >Author B0039</a>  </b> <br>
-            
-            
-                Genres: <b>  <a href="/web/search/books/?searchtype=g&searchterms=6">Science fiction</a>  </b> <br>
-            
-            
-                Series: <b>  <a href="/web/search/books/?searchtype=s&searchterms=2">Saga</a>  </b> <br>
-                No in Series:<b>39 </b>
-<br>
-            
-            File: <b> synthetic/golden_0039.fb2 </b> <br>
-            File size: <b> 12.1 KB </b> <br>
-            Language: <b> en </b> <br>
-            
-            </td>
-            <td>
-                <a href="#"onclick="openBookModal('/opds/view_html/46/'); return false;">
-                <b><u>Полистать</u></b>
-                </a>
-            </td>
-        </tr>
-        <tr>
-            <td>
-			    <b>Download:</b>
-			</td>
-        </tr>
-        <tr>
-            <td>
-			    <a href="/opds/download/46/0/"><b><u>fb2</u><b></a>
-			</td>
-        </tr>
-        <tr>
-            <td>
-			    <a href="/opds/download/46/1/"><b><u>fb2+zip</u><b></a>
-			</td>
-        </tr>
-        <tr>
-            <td>
-			    
-			</td>
-        </tr>
-        <tr>
-            <td>
-			    
-			</td>
-        </tr>
-        <tr>
-            <td colspan="3">
-                <p style="font-size:90%;">Annotation 39</p>
-            </td>
-        </tr>
-		</table>
-    </div>
-
-    <div class="large-12 column">
-        <b>Golden 0040</b> &nbsp;&nbsp;&nbsp;&nbsp;
-        
-    </div>
-
-    <div class="large-12 column">
-        <table>
-        <tr>
-            <td rowspan="6" width="130px" style="padding:0rem 0rem;">
-                <a href="/opds/cover/47/" onclick="openCoverModal(this); return false;">
-                    <img src="/opds/thumb/47/" alt=""
-                    style="width: 37rem;max-width: 100%;height: auto;vertical-align: middle;border-style: none;">
-                </a>
-            </td>
-            <td rowspan="6" style="font-size:100%; padding:1rem 1rem;">
-            Book title: <b> Golden 0040 </b> <br>
-            
-                Authors: <b>  <a href="/web/search/books/?searchtype=a&searchterms=77" >Author A0040</a>,  <a href="/web/search/books/?searchtype=a&searchterms=78" >Author B0040</a>  </b> <br>
-            
-            
-                Genres: <b>  <a href="/web/search/books/?searchtype=g&searchterms=6">Science fiction</a>  </b> <br>
-            
-            
-                Series: <b>  <a href="/web/search/books/?searchtype=s&searchterms=2">Saga</a>  </b> <br>
-                No in Series:<b>40 </b>
-<br>
-            
-            File: <b> synthetic/golden_0040.fb2 </b> <br>
-            File size: <b> 12.1 KB </b> <br>
-            Language: <b> en </b> <br>
-            
-            </td>
-            <td>
-                <a href="#"onclick="openBookModal('/opds/view_html/47/'); return false;">
-                <b><u>Полистать</u></b>
-                </a>
-            </td>
-        </tr>
-        <tr>
-            <td>
-			    <b>Download:</b>
-			</td>
-        </tr>
-        <tr>
-            <td>
-			    <a href="/opds/download/47/0/"><b><u>fb2</u><b></a>
-			</td>
-        </tr>
-        <tr>
-            <td>
-			    <a href="/opds/download/47/1/"><b><u>fb2+zip</u><b></a>
-			</td>
-        </tr>
-        <tr>
-            <td>
-			    
-			</td>
-        </tr>
-        <tr>
-            <td>
-			    
-			</td>
-        </tr>
-        <tr>
-            <td colspan="3">
-                <p style="font-size:90%;">Annotation 40</p>
-            </td>
-        </tr>
-		</table>
-    </div>
-
-    <div class="large-12 column">
-        <b>Golden 0041</b> &nbsp;&nbsp;&nbsp;&nbsp;
-        
-    </div>
-
-    <div class="large-12 column">
-        <table>
-        <tr>
-            <td rowspan="6" width="130px" style="padding:0rem 0rem;">
-                <a href="/opds/cover/48/" onclick="openCoverModal(this); return false;">
-                    <img src="/opds/thumb/48/" alt=""
-                    style="width: 37rem;max-width: 100%;height: auto;vertical-align: middle;border-style: none;">
-                </a>
-            </td>
-            <td rowspan="6" style="font-size:100%; padding:1rem 1rem;">
-            Book title: <b> Golden 0041 </b> <br>
-            
-                Authors: <b>  <a href="/web/search/books/?searchtype=a&searchterms=79" >Author A0041</a>,  <a href="/web/search/books/?searchtype=a&searchterms=80" >Author B0041</a>  </b> <br>
-            
-            
-                Genres: <b>  <a href="/web/search/books/?searchtype=g&searchterms=6">Science fiction</a>  </b> <br>
-            
-            
-                Series: <b>  <a href="/web/search/books/?searchtype=s&searchterms=2">Saga</a>  </b> <br>
-                No in Series:<b>41 </b>
-<br>
-            
-            File: <b> synthetic/golden_0041.fb2 </b> <br>
-            File size: <b> 12.1 KB </b> <br>
-            Language: <b> en </b> <br>
-            
-                Doubles for book: <b> <a href="/web/search/books/?searchtype=d&searchterms={
-{b.id}}">Golden 0041 ( 1 itm. ) </b> </a>
-            
-            </td>
-            <td>
-                <a href="#"onclick="openBookModal('/opds/view_html/48/'); return false;">
-                <b><u>Полистать</u></b>
-                </a>
-            </td>
-        </tr>
-        <tr>
-            <td>
-			    <b>Download:</b>
-			</td>
-        </tr>
-        <tr>
-            <td>
-			    <a href="/opds/download/48/0/"><b><u>fb2</u><b></a>
-			</td>
-        </tr>
-        <tr>
-            <td>
-			    <a href="/opds/download/48/1/"><b><u>fb2+zip</u><b></a>
-			</td>
-        </tr>
-        <tr>
-            <td>
-			    
-			</td>
-        </tr>
-        <tr>
-            <td>
-			    
-			</td>
-        </tr>
-        <tr>
-            <td colspan="3">
-                <p style="font-size:90%;">Annotation 41</p>
-            </td>
-        </tr>
-		</table>
-    </div>
-
-    <div class="large-12 column">
-        <b>Golden 0043</b> &nbsp;&nbsp;&nbsp;&nbsp;
-        
-    </div>
-
-    <div class="large-12 column">
-        <table>
-        <tr>
-            <td rowspan="6" width="130px" style="padding:0rem 0rem;">
-                <a href="/opds/cover/50/" onclick="openCoverModal(this); return false;">
-                    <img src="/opds/thumb/50/" alt=""
-                    style="width: 37rem;max-width: 100%;height: auto;vertical-align: middle;border-style: none;">
-                </a>
-            </td>
-            <td rowspan="6" style="font-size:100%; padding:1rem 1rem;">
-            Book title: <b> Golden 0043 </b> <br>
-            
-                Authors: <b>  <a href="/web/search/books/?searchtype=a&searchterms=81" >Author A0043</a>,  <a href="/web/search/books/?searchtype=a&searchterms=82" >Author B0043</a>  </b> <br>
-            
-            
-                Genres: <b>  <a href="/web/search/books/?searchtype=g&searchterms=6">Science fiction</a>  </b> <br>
-            
-            
-                Series: <b>  <a href="/web/search/books/?searchtype=s&searchterms=2">Saga</a>  </b> <br>
-                No in Series:<b>43 </b>
-<br>
-            
-            File: <b> synthetic/golden_0043.fb2 </b> <br>
-            File size: <b> 12.1 KB </b> <br>
-            Language: <b> en </b> <br>
-            
-            </td>
-            <td>
-                <a href="#"onclick="openBookModal('/opds/view_html/50/'); return false;">
-                <b><u>Полистать</u></b>
-                </a>
-            </td>
-        </tr>
-        <tr>
-            <td>
-			    <b>Download:</b>
-			</td>
-        </tr>
-        <tr>
-            <td>
-			    <a href="/opds/download/50/0/"><b><u>fb2</u><b></a>
-			</td>
-        </tr>
-        <tr>
-            <td>
-			    <a href="/opds/download/50/1/"><b><u>fb2+zip</u><b></a>
-			</td>
-        </tr>
-        <tr>
-            <td>
-			    
-			</td>
-        </tr>
-        <tr>
-            <td>
-			    
-			</td>
-        </tr>
-        <tr>
-            <td colspan="3">
-                <p style="font-size:90%;">Annotation 43</p>
-            </td>
-        </tr>
-		</table>
-    </div>
-
-    <div class="large-12 column">
-        <b>Golden 0044</b> &nbsp;&nbsp;&nbsp;&nbsp;
-        
-    </div>
-
-    <div class="large-12 column">
-        <table>
-        <tr>
-            <td rowspan="6" width="130px" style="padding:0rem 0rem;">
-                <a href="/opds/cover/51/" onclick="openCoverModal(this); return false;">
-                    <img src="/opds/thumb/51/" alt=""
-                    style="width: 37rem;max-width: 100%;height: auto;vertical-align: middle;border-style: none;">
-                </a>
-            </td>
-            <td rowspan="6" style="font-size:100%; padding:1rem 1rem;">
-            Book title: <b> Golden 0044 </b> <br>
-            
-                Authors: <b>  <a href="/web/search/books/?searchtype=a&searchterms=83" >Author A0044</a>,  <a href="/web/search/books/?searchtype=a&searchterms=84" >Author B0044</a>  </b> <br>
-            
-            
-                Genres: <b>  <a href="/web/search/books/?searchtype=g&searchterms=6">Science fiction</a>  </b> <br>
-            
-            
-                Series: <b>  <a href="/web/search/books/?searchtype=s&searchterms=2">Saga</a>  </b> <br>
-                No in Series:<b>44 </b>
-<br>
-            
-            File: <b> synthetic/golden_0044.fb2 </b> <br>
-            File size: <b> 12.1 KB </b> <br>
-            Language: <b> en </b> <br>
-            
-            </td>
-            <td>
-                <a href="#"onclick="openBookModal('/opds/view_html/51/'); return false;">
-                <b><u>Полистать</u></b>
-                </a>
-            </td>
-        </tr>
-        <tr>
-            <td>
-			    <b>Download:</b>
-			</td>
-        </tr>
-        <tr>
-            <td>
-			    <a href="/opds/download/51/0/"><b><u>fb2</u><b></a>
-			</td>
-        </tr>
-        <tr>
-            <td>
-			    <a href="/opds/download/51/1/"><b><u>fb2+zip</u><b></a>
-			</td>
-        </tr>
-        <tr>
-            <td>
-			    
-			</td>
-        </tr>
-        <tr>
-            <td>
-			    
-			</td>
-        </tr>
-        <tr>
-            <td colspan="3">
-                <p style="font-size:90%;">Annotation 44</p>
-            </td>
-        </tr>
-		</table>
-    </div>
-
-    <div class="large-12 column">
-        <b>Golden 0045</b> &nbsp;&nbsp;&nbsp;&nbsp;
-        
-    </div>
-
-    <div class="large-12 column">
-        <table>
-        <tr>
-            <td rowspan="6" width="130px" style="padding:0rem 0rem;">
-                <a href="/opds/cover/52/" onclick="openCoverModal(this); return false;">
-                    <img src="/opds/thumb/52/" alt=""
-                    style="width: 37rem;max-width: 100%;height: auto;vertical-align: middle;border-style: none;">
-                </a>
-            </td>
-            <td rowspan="6" style="font-size:100%; padding:1rem 1rem;">
-            Book title: <b> Golden 0045 </b> <br>
-            
-                Authors: <b>  <a href="/web/search/books/?searchtype=a&searchterms=85" >Author A0045</a>,  <a href="/web/search/books/?searchtype=a&searchterms=86" >Author B0045</a>  </b> <br>
-            
-            
-                Genres: <b>  <a href="/web/search/books/?searchtype=g&searchterms=6">Science fiction</a>  </b> <br>
-            
-            
-                Series: <b>  <a href="/web/search/books/?searchtype=s&searchterms=2">Saga</a>  </b> <br>
-                No in Series:<b>45 </b>
-<br>
-            
-            File: <b> synthetic/golden_0045.fb2 </b> <br>
-            File size: <b> 12.1 KB </b> <br>
-            Language: <b> en </b> <br>
-            
-            </td>
-            <td>
-                <a href="#"onclick="openBookModal('/opds/view_html/52/'); return false;">
-                <b><u>Полистать</u></b>
-                </a>
-            </td>
-        </tr>
-        <tr>
-            <td>
-			    <b>Download:</b>
-			</td>
-        </tr>
-        <tr>
-            <td>
-			    <a href="/opds/download/52/0/"><b><u>fb2</u><b></a>
-			</td>
-        </tr>
-        <tr>
-            <td>
-			    <a href="/opds/download/52/1/"><b><u>fb2+zip</u><b></a>
-			</td>
-        </tr>
-        <tr>
-            <td>
-			    
-			</td>
-        </tr>
-        <tr>
-            <td>
-			    
-			</td>
-        </tr>
-        <tr>
-            <td colspan="3">
-                <p style="font-size:90%;">Annotation 45</p>
-            </td>
-        </tr>
-		</table>
-    </div>
-
-    <div class="large-12 column">
-        <b>Golden 0046</b> &nbsp;&nbsp;&nbsp;&nbsp;
-        
-    </div>
-
-    <div class="large-12 column">
-        <table>
-        <tr>
-            <td rowspan="6" width="130px" style="padding:0rem 0rem;">
-                <a href="/opds/cover/53/" onclick="openCoverModal(this); return false;">
-                    <img src="/opds/thumb/53/" alt=""
-                    style="width: 37rem;max-width: 100%;height: auto;vertical-align: middle;border-style: none;">
-                </a>
-            </td>
-            <td rowspan="6" style="font-size:100%; padding:1rem 1rem;">
-            Book title: <b> Golden 0046 </b> <br>
-            
-                Authors: <b>  <a href="/web/search/books/?searchtype=a&searchterms=87" >Author A0046</a>,  <a href="/web/search/books/?searchtype=a&searchterms=88" >Author B0046</a>  </b> <br>
-            
-            
-                Genres: <b>  <a href="/web/search/books/?searchtype=g&searchterms=6">Science fiction</a>  </b> <br>
-            
-            
-                Series: <b>  <a href="/web/search/books/?searchtype=s&searchterms=2">Saga</a>  </b> <br>
-                No in Series:<b>46 </b>
-<br>
-            
-            File: <b> synthetic/golden_0046.fb2 </b> <br>
-            File size: <b> 12.1 KB </b> <br>
-            Language: <b> en </b> <br>
-            
-            </td>
-            <td>
-                <a href="#"onclick="openBookModal('/opds/view_html/53/'); return false;">
-                <b><u>Полистать</u></b>
-                </a>
-            </td>
-        </tr>
-        <tr>
-            <td>
-			    <b>Download:</b>
-			</td>
-        </tr>
-        <tr>
-            <td>
-			    <a href="/opds/download/53/0/"><b><u>fb2</u><b></a>
-			</td>
-        </tr>
-        <tr>
-            <td>
-			    <a href="/opds/download/53/1/"><b><u>fb2+zip</u><b></a>
-			</td>
-        </tr>
-        <tr>
-            <td>
-			    
-			</td>
-        </tr>
-        <tr>
-            <td>
-			    
-			</td>
-        </tr>
-        <tr>
-            <td colspan="3">
-                <p style="font-size:90%;">Annotation 46</p>
-            </td>
-        </tr>
-		</table>
-    </div>
-
-    <div class="large-12 column">
-        <b>Golden 0047</b> &nbsp;&nbsp;&nbsp;&nbsp;
-        
-    </div>
-
-    <div class="large-12 column">
-        <table>
-        <tr>
-            <td rowspan="6" width="130px" style="padding:0rem 0rem;">
-                <a href="/opds/cover/54/" onclick="openCoverModal(this); return false;">
-                    <img src="/opds/thumb/54/" alt=""
-                    style="width: 37rem;max-width: 100%;height: auto;vertical-align: middle;border-style: none;">
-                </a>
-            </td>
-            <td rowspan="6" style="font-size:100%; padding:1rem 1rem;">
-            Book title: <b> Golden 0047 </b> <br>
-            
-                Authors: <b>  <a href="/web/search/books/?searchtype=a&searchterms=89" >Author A0047</a>,  <a href="/web/search/books/?searchtype=a&searchterms=90" >Author B0047</a>  </b> <br>
-            
-            
-                Genres: <b>  <a href="/web/search/books/?searchtype=g&searchterms=6">Science fiction</a>  </b> <br>
-            
-            
-                Series: <b>  <a href="/web/search/books/?searchtype=s&searchterms=2">Saga</a>  </b> <br>
-                No in Series:<b>47 </b>
-<br>
-            
-            File: <b> synthetic/golden_0047.fb2 </b> <br>
-            File size: <b> 12.1 KB </b> <br>
-            Language: <b> en </b> <br>
-            
-            </td>
-            <td>
-                <a href="#"onclick="openBookModal('/opds/view_html/54/'); return false;">
-                <b><u>Полистать</u></b>
-                </a>
-            </td>
-        </tr>
-        <tr>
-            <td>
-			    <b>Download:</b>
-			</td>
-        </tr>
-        <tr>
-            <td>
-			    <a href="/opds/download/54/0/"><b><u>fb2</u><b></a>
-			</td>
-        </tr>
-        <tr>
-            <td>
-			    <a href="/opds/download/54/1/"><b><u>fb2+zip</u><b></a>
-			</td>
-        </tr>
-        <tr>
-            <td>
-			    
-			</td>
-        </tr>
-        <tr>
-            <td>
-			    
-			</td>
-        </tr>
-        <tr>
-            <td colspan="3">
-                <p style="font-size:90%;">Annotation 47</p>
-            </td>
-        </tr>
-		</table>
-    </div>
-
-    <div class="large-12 column">
-        <b>Golden 0048</b> &nbsp;&nbsp;&nbsp;&nbsp;
-        
-    </div>
-
-    <div class="large-12 column">
-        <table>
-        <tr>
-            <td rowspan="6" width="130px" style="padding:0rem 0rem;">
-                <a href="/opds/cover/55/" onclick="openCoverModal(this); return false;">
-                    <img src="/opds/thumb/55/" alt=""
-                    style="width: 37rem;max-width: 100%;height: auto;vertical-align: middle;border-style: none;">
-                </a>
-            </td>
-            <td rowspan="6" style="font-size:100%; padding:1rem 1rem;">
-            Book title: <b> Golden 0048 </b> <br>
-            
-                Authors: <b>  <a href="/web/search/books/?searchtype=a&searchterms=91" >Author A0048</a>,  <a href="/web/search/books/?searchtype=a&searchterms=92" >Author B0048</a>  </b> <br>
-            
-            
-                Genres: <b>  <a href="/web/search/books/?searchtype=g&searchterms=6">Science fiction</a>  </b> <br>
-            
-            
-                Series: <b>  <a href="/web/search/books/?searchtype=s&searchterms=2">Saga</a>  </b> <br>
-                No in Series:<b>48 </b>
-<br>
-            
-            File: <b> synthetic/golden_0048.fb2 </b> <br>
-            File size: <b> 12.1 KB </b> <br>
-            Language: <b> en </b> <br>
-            
-                Doubles for book: <b> <a href="/web/search/books/?searchtype=d&searchterms={
-{b.id}}">Golden 0048 ( 1 itm. ) </b> </a>
-            
-            </td>
-            <td>
-                <a href="#"onclick="openBookModal('/opds/view_html/55/'); return false;">
-                <b><u>Полистать</u></b>
-                </a>
-            </td>
-        </tr>
-        <tr>
-            <td>
-			    <b>Download:</b>
-			</td>
-        </tr>
-        <tr>
-            <td>
-			    <a href="/opds/download/55/0/"><b><u>fb2</u><b></a>
-			</td>
-        </tr>
-        <tr>
-            <td>
-			    <a href="/opds/download/55/1/"><b><u>fb2+zip</u><b></a>
-			</td>
-        </tr>
-        <tr>
-            <td>
-			    
-			</td>
-        </tr>
-        <tr>
-            <td>
-			    
-			</td>
-        </tr>
-        <tr>
-            <td colspan="3">
-                <p style="font-size:90%;">Annotation 48</p>
-            </td>
-        </tr>
-		</table>
-    </div>
-
-    <div class="large-12 column">
-        <b>Golden 0050</b> &nbsp;&nbsp;&nbsp;&nbsp;
-        
-    </div>
-
-    <div class="large-12 column">
-        <table>
-        <tr>
-            <td rowspan="6" width="130px" style="padding:0rem 0rem;">
-                <a href="/opds/cover/57/" onclick="openCoverModal(this); return false;">
-                    <img src="/opds/thumb/57/" alt=""
-                    style="width: 37rem;max-width: 100%;height: auto;vertical-align: middle;border-style: none;">
-                </a>
-            </td>
-            <td rowspan="6" style="font-size:100%; padding:1rem 1rem;">
-            Book title: <b> Golden 0050 </b> <br>
-            
-                Authors: <b>  <a href="/web/search/books/?searchtype=a&searchterms=93" >Author A0050</a>,  <a href="/web/search/books/?searchtype=a&searchterms=94" >Author B0050</a>  </b> <br>
-            
-            
-                Genres: <b>  <a href="/web/search/books/?searchtype=g&searchterms=6">Science fiction</a>  </b> <br>
-            
-            
-                Series: <b>  <a href="/web/search/books/?searchtype=s&searchterms=2">Saga</a>  </b> <br>
-                No in Series:<b>50 </b>
-<br>
-            
-            File: <b> synthetic/golden_0050.fb2 </b> <br>
-            File size: <b> 12.1 KB </b> <br>
-            Language: <b> en </b> <br>
-            
-            </td>
-            <td>
-                <a href="#"onclick="openBookModal('/opds/view_html/57/'); return false;">
-                <b><u>Полистать</u></b>
-                </a>
-            </td>
-        </tr>
-        <tr>
-            <td>
-			    <b>Download:</b>
-			</td>
-        </tr>
-        <tr>
-            <td>
-			    <a href="/opds/download/57/0/"><b><u>fb2</u><b></a>
-			</td>
-        </tr>
-        <tr>
-            <td>
-			    <a href="/opds/download/57/1/"><b><u>fb2+zip</u><b></a>
-			</td>
-        </tr>
-        <tr>
-            <td>
-			    
-			</td>
-        </tr>
-        <tr>
-            <td>
-			    
-			</td>
-        </tr>
-        <tr>
-            <td colspan="3">
-                <p style="font-size:90%;">Annotation 50</p>
-            </td>
-        </tr>
-		</table>
-    </div>
-
-    <div class="large-12 column">
-        <b>Golden 0051</b> &nbsp;&nbsp;&nbsp;&nbsp;
-        
-    </div>
-
-    <div class="large-12 column">
-        <table>
-        <tr>
-            <td rowspan="6" width="130px" style="padding:0rem 0rem;">
-                <a href="/opds/cover/58/" onclick="openCoverModal(this); return false;">
-                    <img src="/opds/thumb/58/" alt=""
-                    style="width: 37rem;max-width: 100%;height: auto;vertical-align: middle;border-style: none;">
-                </a>
-            </td>
-            <td rowspan="6" style="font-size:100%; padding:1rem 1rem;">
-            Book title: <b> Golden 0051 </b> <br>
-            
-                Authors: <b>  <a href="/web/search/books/?searchtype=a&searchterms=95" >Author A0051</a>,  <a href="/web/search/books/?searchtype=a&searchterms=96" >Author B0051</a>  </b> <br>
-            
-            
-                Genres: <b>  <a href="/web/search/books/?searchtype=g&searchterms=6">Science fiction</a>  </b> <br>
-            
-            
-                Series: <b>  <a href="/web/search/books/?searchtype=s&searchterms=2">Saga</a>  </b> <br>
-                No in Series:<b>51 </b>
-<br>
-            
-            File: <b> synthetic/golden_0051.fb2 </b> <br>
-            File size: <b> 12.1 KB </b> <br>
-            Language: <b> en </b> <br>
-            
-            </td>
-            <td>
-                <a href="#"onclick="openBookModal('/opds/view_html/58/'); return false;">
-                <b><u>Полистать</u></b>
-                </a>
-            </td>
-        </tr>
-        <tr>
-            <td>
-			    <b>Download:</b>
-			</td>
-        </tr>
-        <tr>
-            <td>
-			    <a href="/opds/download/58/0/"><b><u>fb2</u><b></a>
-			</td>
-        </tr>
-        <tr>
-            <td>
-			    <a href="/opds/download/58/1/"><b><u>fb2+zip</u><b></a>
-			</td>
-        </tr>
-        <tr>
-            <td>
-			    
-			</td>
-        </tr>
-        <tr>
-            <td>
-			    
-			</td>
-        </tr>
-        <tr>
-            <td colspan="3">
-                <p style="font-size:90%;">Annotation 51</p>
-            </td>
-        </tr>
-		</table>
-    </div>
-
-    <div class="large-12 column">
-        <b>Golden 0052</b> &nbsp;&nbsp;&nbsp;&nbsp;
-        
-    </div>
-
-    <div class="large-12 column">
-        <table>
-        <tr>
-            <td rowspan="6" width="130px" style="padding:0rem 0rem;">
-                <a href="/opds/cover/59/" onclick="openCoverModal(this); return false;">
-                    <img src="/opds/thumb/59/" alt=""
-                    style="width: 37rem;max-width: 100%;height: auto;vertical-align: middle;border-style: none;">
-                </a>
-            </td>
-            <td rowspan="6" style="font-size:100%; padding:1rem 1rem;">
-            Book title: <b> Golden 0052 </b> <br>
-            
-                Authors: <b>  <a href="/web/search/books/?searchtype=a&searchterms=97" >Author A0052</a>,  <a href="/web/search/books/?searchtype=a&searchterms=98" >Author B0052</a>  </b> <br>
-            
-            
-                Genres: <b>  <a href="/web/search/books/?searchtype=g&searchterms=6">Science fiction</a>  </b> <br>
-            
-            
-                Series: <b>  <a href="/web/search/books/?searchtype=s&searchterms=2">Saga</a>  </b> <br>
-                No in Series:<b>52 </b>
-<br>
-            
-            File: <b> synthetic/golden_0052.fb2 </b> <br>
-            File size: <b> 12.1 KB </b> <br>
-            Language: <b> en </b> <br>
-            
-            </td>
-            <td>
-                <a href="#"onclick="openBookModal('/opds/view_html/59/'); return false;">
-                <b><u>Полистать</u></b>
-                </a>
-            </td>
-        </tr>
-        <tr>
-            <td>
-			    <b>Download:</b>
-			</td>
-        </tr>
-        <tr>
-            <td>
-			    <a href="/opds/download/59/0/"><b><u>fb2</u><b></a>
-			</td>
-        </tr>
-        <tr>
-            <td>
-			    <a href="/opds/download/59/1/"><b><u>fb2+zip</u><b></a>
-			</td>
-        </tr>
-        <tr>
-            <td>
-			    
-			</td>
-        </tr>
-        <tr>
-            <td>
-			    
-			</td>
-        </tr>
-        <tr>
-            <td colspan="3">
-                <p style="font-size:90%;">Annotation 52</p>
-            </td>
-        </tr>
-		</table>
-    </div>
-
-    <div class="large-12 column">
-        <b>Golden 0053</b> &nbsp;&nbsp;&nbsp;&nbsp;
-        
-    </div>
-
-    <div class="large-12 column">
-        <table>
-        <tr>
-            <td rowspan="6" width="130px" style="padding:0rem 0rem;">
-                <a href="/opds/cover/60/" onclick="openCoverModal(this); return false;">
-                    <img src="/opds/thumb/60/" alt=""
-                    style="width: 37rem;max-width: 100%;height: auto;vertical-align: middle;border-style: none;">
-                </a>
-            </td>
-            <td rowspan="6" style="font-size:100%; padding:1rem 1rem;">
-            Book title: <b> Golden 0053 </b> <br>
-            
-                Authors: <b>  <a href="/web/search/books/?searchtype=a&searchterms=99" >Author A0053</a>,  <a href="/web/search/books/?searchtype=a&searchterms=100" >Author B0053</a>  </b> <br>
-            
-            
-                Genres: <b>  <a href="/web/search/books/?searchtype=g&searchterms=6">Science fiction</a>  </b> <br>
-            
-            
-                Series: <b>  <a href="/web/search/books/?searchtype=s&searchterms=2">Saga</a>  </b> <br>
-                No in Series:<b>53 </b>
-<br>
-            
-            File: <b> synthetic/golden_0053.fb2 </b> <br>
-            File size: <b> 12.1 KB </b> <br>
-            Language: <b> en </b> <br>
-            
-            </td>
-            <td>
-                <a href="#"onclick="openBookModal('/opds/view_html/60/'); return false;">
-                <b><u>Полистать</u></b>
-                </a>
-            </td>
-        </tr>
-        <tr>
-            <td>
-			    <b>Download:</b>
-			</td>
-        </tr>
-        <tr>
-            <td>
-			    <a href="/opds/download/60/0/"><b><u>fb2</u><b></a>
-			</td>
-        </tr>
-        <tr>
-            <td>
-			    <a href="/opds/download/60/1/"><b><u>fb2+zip</u><b></a>
-			</td>
-        </tr>
-        <tr>
-            <td>
-			    
-			</td>
-        </tr>
-        <tr>
-            <td>
-			    
-			</td>
-        </tr>
-        <tr>
-            <td colspan="3">
-                <p style="font-size:90%;">Annotation 53</p>
-            </td>
-        </tr>
-		</table>
-    </div>
-
-    <div class="large-12 column">
-        <b>Golden 0054</b> &nbsp;&nbsp;&nbsp;&nbsp;
-        
-    </div>
-
-    <div class="large-12 column">
-        <table>
-        <tr>
-            <td rowspan="6" width="130px" style="padding:0rem 0rem;">
-                <a href="/opds/cover/61/" onclick="openCoverModal(this); return false;">
-                    <img src="/opds/thumb/61/" alt=""
-                    style="width: 37rem;max-width: 100%;height: auto;vertical-align: middle;border-style: none;">
-                </a>
-            </td>
-            <td rowspan="6" style="font-size:100%; padding:1rem 1rem;">
-            Book title: <b> Golden 0054 </b> <br>
-            
-                Authors: <b>  <a href="/web/search/books/?searchtype=a&searchterms=101" >Author A0054</a>,  <a href="/web/search/books/?searchtype=a&searchterms=102" >Author B0054</a>  </b> <br>
-            
-            
-                Genres: <b>  <a href="/web/search/books/?searchtype=g&searchterms=6">Science fiction</a>  </b> <br>
-            
-            
-                Series: <b>  <a href="/web/search/books/?searchtype=s&searchterms=2">Saga</a>  </b> <br>
-                No in Series:<b>54 </b>
-<br>
-            
-            File: <b> synthetic/golden_0054.fb2 </b> <br>
-            File size: <b> 12.1 KB </b> <br>
-            Language: <b> en </b> <br>
-            
-            </td>
-            <td>
-                <a href="#"onclick="openBookModal('/opds/view_html/61/'); return false;">
-                <b><u>Полистать</u></b>
-                </a>
-            </td>
-        </tr>
-        <tr>
-            <td>
-			    <b>Download:</b>
-			</td>
-        </tr>
-        <tr>
-            <td>
-			    <a href="/opds/download/61/0/"><b><u>fb2</u><b></a>
-			</td>
-        </tr>
-        <tr>
-            <td>
-			    <a href="/opds/download/61/1/"><b><u>fb2+zip</u><b></a>
-			</td>
-        </tr>
-        <tr>
-            <td>
-			    
-			</td>
-        </tr>
-        <tr>
-            <td>
-			    
-			</td>
-        </tr>
-        <tr>
-            <td colspan="3">
-                <p style="font-size:90%;">Annotation 54</p>
-            </td>
-        </tr>
-		</table>
-    </div>
-
-    <div class="large-12 column">
-        <b>Golden 0055</b> &nbsp;&nbsp;&nbsp;&nbsp;
-        
-    </div>
-
-    <div class="large-12 column">
-        <table>
-        <tr>
-            <td rowspan="6" width="130px" style="padding:0rem 0rem;">
-                <a href="/opds/cover/62/" onclick="openCoverModal(this); return false;">
-                    <img src="/opds/thumb/62/" alt=""
-                    style="width: 37rem;max-width: 100%;height: auto;vertical-align: middle;border-style: none;">
-                </a>
-            </td>
-            <td rowspan="6" style="font-size:100%; padding:1rem 1rem;">
-            Book title: <b> Golden 0055 </b> <br>
-            
-                Authors: <b>  <a href="/web/search/books/?searchtype=a&searchterms=103" >Author A0055</a>,  <a href="/web/search/books/?searchtype=a&searchterms=104" >Author B0055</a>  </b> <br>
-            
-            
-                Genres: <b>  <a href="/web/search/books/?searchtype=g&searchterms=6">Science fiction</a>  </b> <br>
-            
-            
-                Series: <b>  <a href="/web/search/books/?searchtype=s&searchterms=2">Saga</a>  </b> <br>
-                No in Series:<b>55 </b>
-<br>
-            
-            File: <b> synthetic/golden_0055.fb2 </b> <br>
-            File size: <b> 12.1 KB </b> <br>
-            Language: <b> en </b> <br>
-            
-                Doubles for book: <b> <a href="/web/search/books/?searchtype=d&searchterms={
-{b.id}}">Golden 0055 ( 1 itm. ) </b> </a>
-            
-            </td>
-            <td>
-                <a href="#"onclick="openBookModal('/opds/view_html/62/'); return false;">
-                <b><u>Полистать</u></b>
-                </a>
-            </td>
-        </tr>
-        <tr>
-            <td>
-			    <b>Download:</b>
-			</td>
-        </tr>
-        <tr>
-            <td>
-			    <a href="/opds/download/62/0/"><b><u>fb2</u><b></a>
-			</td>
-        </tr>
-        <tr>
-            <td>
-			    <a href="/opds/download/62/1/"><b><u>fb2+zip</u><b></a>
-			</td>
-        </tr>
-        <tr>
-            <td>
-			    
-			</td>
-        </tr>
-        <tr>
-            <td>
-			    
-			</td>
-        </tr>
-        <tr>
-            <td colspan="3">
-                <p style="font-size:90%;">Annotation 55</p>
-            </td>
-        </tr>
-		</table>
-    </div>
-
-    <div class="large-12 column">
-        <b>Golden 0057</b> &nbsp;&nbsp;&nbsp;&nbsp;
-        
-    </div>
-
-    <div class="large-12 column">
-        <table>
-        <tr>
-            <td rowspan="6" width="130px" style="padding:0rem 0rem;">
-                <a href="/opds/cover/64/" onclick="openCoverModal(this); return false;">
-                    <img src="/opds/thumb/64/" alt=""
-                    style="width: 37rem;max-width: 100%;height: auto;vertical-align: middle;border-style: none;">
-                </a>
-            </td>
-            <td rowspan="6" style="font-size:100%; padding:1rem 1rem;">
-            Book title: <b> Golden 0057 </b> <br>
-            
-                Authors: <b>  <a href="/web/search/books/?searchtype=a&searchterms=105" >Author A0057</a>,  <a href="/web/search/books/?searchtype=a&searchterms=106" >Author B0057</a>  </b> <br>
-            
-            
-                Genres: <b>  <a href="/web/search/books/?searchtype=g&searchterms=6">Science fiction</a>  </b> <br>
-            
-            
-                Series: <b>  <a href="/web/search/books/?searchtype=s&searchterms=2">Saga</a>  </b> <br>
-                No in Series:<b>57 </b>
-<br>
-            
-            File: <b> synthetic/golden_0057.fb2 </b> <br>
-            File size: <b> 12.1 KB </b> <br>
-            Language: <b> en </b> <br>
-            
-            </td>
-            <td>
-                <a href="#"onclick="openBookModal('/opds/view_html/64/'); return false;">
-                <b><u>Полистать</u></b>
-                </a>
-            </td>
-        </tr>
-        <tr>
-            <td>
-			    <b>Download:</b>
-			</td>
-        </tr>
-        <tr>
-            <td>
-			    <a href="/opds/download/64/0/"><b><u>fb2</u><b></a>
-			</td>
-        </tr>
-        <tr>
-            <td>
-			    <a href="/opds/download/64/1/"><b><u>fb2+zip</u><b></a>
-			</td>
-        </tr>
-        <tr>
-            <td>
-			    
-			</td>
-        </tr>
-        <tr>
-            <td>
-			    
-			</td>
-        </tr>
-        <tr>
-            <td colspan="3">
-                <p style="font-size:90%;">Annotation 57</p>
-            </td>
-        </tr>
-		</table>
-    </div>
-
-    <div class="large-12 column">
-        <b>Golden 0058</b> &nbsp;&nbsp;&nbsp;&nbsp;
-        
-    </div>
-
-    <div class="large-12 column">
-        <table>
-        <tr>
-            <td rowspan="6" width="130px" style="padding:0rem 0rem;">
-                <a href="/opds/cover/65/" onclick="openCoverModal(this); return false;">
-                    <img src="/opds/thumb/65/" alt=""
-                    style="width: 37rem;max-width: 100%;height: auto;vertical-align: middle;border-style: none;">
-                </a>
-            </td>
-            <td rowspan="6" style="font-size:100%; padding:1rem 1rem;">
-            Book title: <b> Golden 0058 </b> <br>
-            
-                Authors: <b>  <a href="/web/search/books/?searchtype=a&searchterms=107" >Author A0058</a>,  <a href="/web/search/books/?searchtype=a&searchterms=108" >Author B0058</a>  </b> <br>
-            
-            
-                Genres: <b>  <a href="/web/search/books/?searchtype=g&searchterms=6">Science fiction</a>  </b> <br>
-            
-            
-                Series: <b>  <a href="/web/search/books/?searchtype=s&searchterms=2">Saga</a>  </b> <br>
-                No in Series:<b>58 </b>
-<br>
-            
-            File: <b> synthetic/golden_0058.fb2 </b> <br>
-            File size: <b> 12.1 KB </b> <br>
-            Language: <b> en </b> <br>
-            
-            </td>
-            <td>
-                <a href="#"onclick="openBookModal('/opds/view_html/65/'); return false;">
-                <b><u>Полистать</u></b>
-                </a>
-            </td>
-        </tr>
-        <tr>
-            <td>
-			    <b>Download:</b>
-			</td>
-        </tr>
-        <tr>
-            <td>
-			    <a href="/opds/download/65/0/"><b><u>fb2</u><b></a>
-			</td>
-        </tr>
-        <tr>
-            <td>
-			    <a href="/opds/download/65/1/"><b><u>fb2+zip</u><b></a>
-			</td>
-        </tr>
-        <tr>
-            <td>
-			    
-			</td>
-        </tr>
-        <tr>
-            <td>
-			    
-			</td>
-        </tr>
-        <tr>
-            <td colspan="3">
-                <p style="font-size:90%;">Annotation 58</p>
-            </td>
-        </tr>
-		</table>
-    </div>
-
-    <div class="large-12 column">
-        <b>Golden 0059</b> &nbsp;&nbsp;&nbsp;&nbsp;
-        
-    </div>
-
-    <div class="large-12 column">
-        <table>
-        <tr>
-            <td rowspan="6" width="130px" style="padding:0rem 0rem;">
-                <a href="/opds/cover/66/" onclick="openCoverModal(this); return false;">
-                    <img src="/opds/thumb/66/" alt=""
-                    style="width: 37rem;max-width: 100%;height: auto;vertical-align: middle;border-style: none;">
-                </a>
-            </td>
-            <td rowspan="6" style="font-size:100%; padding:1rem 1rem;">
-            Book title: <b> Golden 0059 </b> <br>
-            
-                Authors: <b>  <a href="/web/search/books/?searchtype=a&searchterms=109" >Author A0059</a>,  <a href="/web/search/books/?searchtype=a&searchterms=110" >Author B0059</a>  </b> <br>
-            
-            
-                Genres: <b>  <a href="/web/search/books/?searchtype=g&searchterms=6">Science fiction</a>  </b> <br>
-            
-            
-                Series: <b>  <a href="/web/search/books/?searchtype=s&searchterms=2">Saga</a>  </b> <br>
-                No in Series:<b>59 </b>
-<br>
-            
-            File: <b> synthetic/golden_0059.fb2 </b> <br>
-            File size: <b> 12.1 KB </b> <br>
-            Language: <b> en </b> <br>
-            
-            </td>
-            <td>
-                <a href="#"onclick="openBookModal('/opds/view_html/66/'); return false;">
-                <b><u>Полистать</u></b>
-                </a>
-            </td>
-        </tr>
-        <tr>
-            <td>
-			    <b>Download:</b>
-			</td>
-        </tr>
-        <tr>
-            <td>
-			    <a href="/opds/download/66/0/"><b><u>fb2</u><b></a>
-			</td>
-        </tr>
-        <tr>
-            <td>
-			    <a href="/opds/download/66/1/"><b><u>fb2+zip</u><b></a>
-			</td>
-        </tr>
-        <tr>
-            <td>
-			    
-			</td>
-        </tr>
-        <tr>
-            <td>
-			    
-			</td>
-        </tr>
-        <tr>
-            <td colspan="3">
-                <p style="font-size:90%;">Annotation 59</p>
-            </td>
-        </tr>
-		</table>
-    </div>
-
-
-
-<ul class="pagination" role="navigation" aria-label="Pagination">
-  <li class="pagination-previous disabled">
-      
-      Previous page
-      
-  </li>
-  
-  
-     
-        <li class="current">1</li>
-        
-        
-  
-     
-        <li><a href="/web/search/books/?searchtype=s&searchterms=2&page=2" aria-label="Page 2">2</a></li>
-        
-        
-  
-  
-  <li class="pagination-next" >
-      
-	     <a href="/web/search/books/?searchtype=s&searchterms=2&page=2" aria-label="Next page">
-      
-      Next page
-      </a>
-  </li>
-</ul>
-
-
-  
-
-</div></div>
-  
-
-
-<div class="row"><div class="large-12 column">
-      
-
-
-<div class="row expanded callout secondary" style="margin:0; padding-top:0">
-<div class="large-4 columns" style="margin-top:1rem;">
-<h5><a href="/web/search/books/?searchtype=u">BOOKSHELF</a></h5>
-
-Bookshelf is available only SimpleOPDS Catalog mode with activated user authorization.
-
-</div>
-<div class="large-4 columns" style="margin-top:1rem;">
 <footer/>

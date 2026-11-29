@@ -1,0 +1,43 @@
+{% load i18n %}<header class="top">
+  <div class="top-row">
+    <a class="brand" href="{% url "web:main" %}"><span class="brand-mark" aria-hidden="true">S</span>SOPDS</a>
+    <form class="search" role="search" method="get" action="{% url "web:searchbooks" %}"
+          hx-get="{% url "web:searchbooks" %}" hx-target="#content" hx-push-url="true" hx-sync="this:replace"
+          hx-indicator="#search-spinner"
+          hx-trigger="input[this.searchterms.value.trim().length >= 3] delay:300ms, change[this.searchterms.value.trim().length >= 3 &amp;&amp; event.target.type == 'radio'], submit">
+      <label class="search-field">
+        <span aria-hidden="true">⌕</span>
+        <span class="visually-hidden">{% trans "Search query" %}</span>
+        <input type="search" name="searchterms" value="{% if scope %}{{ searchterms }}{% endif %}" minlength="3" required
+               autocomplete="off" placeholder="{% trans "Title, author or series" %}">
+        <span id="search-spinner" class="spinner htmx-indicator" role="status" aria-label="{% trans "Searching" %}"></span>
+        <button type="submit" class="btn primary">{% trans "Search" %}</button>
+      </label>
+      <fieldset class="seg">
+        <legend>{% trans "Search in" %}</legend>
+        <label><input type="radio" name="scope" value="all" {% if scope != "title" and scope != "author" and scope != "series" %}checked{% endif %}><span>{% trans "All" %}</span></label>
+        <label><input type="radio" name="scope" value="title" {% if scope == "title" %}checked{% endif %}><span>{% trans "Title" %}</span></label>
+        <label><input type="radio" name="scope" value="author" {% if scope == "author" %}checked{% endif %}><span>{% trans "Author" %}</span></label>
+        <label><input type="radio" name="scope" value="series" {% if scope == "series" %}checked{% endif %}><span>{% trans "Series" %}</span></label>
+      </fieldset>
+    </form>
+    {% if sopds_auth %}
+    <ul class="user-links">
+      {% if user.is_authenticated %}
+        <li class="wide"><a href="{% url "web:searchbooks" %}?searchtype=u">{% trans "Bookshelf" %}</a></li>
+        {% if user.is_superuser %}<li class="wide"><a href="{% url "admin:index" %}">{% trans "Settings" %}</a></li>{% endif %}
+        <li><a href="{% url "web:logout" %}">{% trans "Logout" %} ({{ user.username }})</a></li>
+      {% else %}
+        <li><a href="{% url "web:login" %}">{% trans "Login" %}</a></li>
+      {% endif %}
+    </ul>
+    {% endif %}
+  </div>
+  <nav class="nav" aria-label="{% trans "Sections" %}">
+    <a href="{% url "web:catalog" %}" {% if current == "catalog" %}aria-current="page"{% endif %}>{% trans "Catalogs" %}</a>
+    <a href="{% url "web:book" %}?lang=0" {% if current == "book" %}aria-current="page"{% endif %}>{% trans "Books" %}</a>
+    <a href="{% url "web:author" %}?lang=0" {% if current == "author" %}aria-current="page"{% endif %}>{% trans "Authors" %}</a>
+    <a href="{% url "web:series" %}?lang=0" {% if current == "series" %}aria-current="page"{% endif %}>{% trans "Series" %}</a>
+    <a href="{% url "web:genre" %}" {% if current == "genre" %}aria-current="page"{% endif %}>{% trans "Genres" %}</a>
+  </nav>
+</header>

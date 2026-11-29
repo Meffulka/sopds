@@ -1,0 +1,5 @@
+{% load cache %}{# HTMX response: same blocks as sopds_main.html, without the page chrome #}
+<title>{{ app_title }}{% if breadcrumbs.0 %} / {{ breadcrumbs.0 }}{% endif %}</title>
+{% include "partials/crumbs.html" %}
+{% block ext-body %}{% endblock %}
+{% cache cache_t body cache_id cache_vary %}{% block body %}{% endblock %}{% endcache %}

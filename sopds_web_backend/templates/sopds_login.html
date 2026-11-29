@@ -2,19 +2,19 @@
 {% load i18n %}
 
 {% block ext-body %}
-<form method="post" sction='{% url "web:login" %}'>
-{% csrf_token %}
-<div class="row">
-<div class="small-6 medium-4 large-3 small-centered columns">
-      <label>{% trans "Username" %}
-        <input type="text" name="username" placeholder="{% trans "Enter Username" %}">
-      </label>
-      <label>{% trans "Password" %}
-        <input type="password" name="password" placeholder="{% trans "Enter Password" %}">
-      </label>      
-	  <input type="submit" class="button" value="{% trans "Log in" %}">      
-</div>
-</div>
-</form>
-<br>
-{% endblock %}  {# body #}
+<article class="login">
+  <header><h1>{% trans "Log in" %}</h1></header>
+  <form method="post" action="{% url "web:login" %}{% if request.GET.next %}?next={{ request.GET.next|urlencode }}{% endif %}">
+    {% csrf_token %}
+    <label for="id_username">{% trans "Username" %}</label>
+    <input type="text" id="id_username" name="username" value="{{ username|default:"" }}" autocomplete="username"
+           autocapitalize="none" required autofocus placeholder="{% trans "Enter Username" %}"
+           {% if system_message %}aria-invalid="true" aria-describedby="login-error"{% endif %}>
+    <label for="id_password">{% trans "Password" %}</label>
+    <input type="password" id="id_password" name="password" autocomplete="current-password" required
+           placeholder="{% trans "Enter Password" %}" {% if system_message %}aria-invalid="true" aria-describedby="login-error"{% endif %}>
+    {% if system_message %}<p id="login-error" class="alert" role="alert">{{ system_message.text }}</p>{% endif %}
+    <button type="submit" class="btn primary">{% trans "Log in" %}</button>
+  </form>
+</article>
+{% endblock %}

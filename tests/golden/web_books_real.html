@@ -1,573 +1,137 @@
-
-
-
 <!DOCTYPE html>
 
-<html lang="ru">
+<html lang="en-us">
 <head>
-    <meta charset="UTF-8"/>
-    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-	<link rel="shortcut icon" type="image/icon" href="/static/images/favicon.ico"/>    
-    <title>HomeLib  / Books </title>
-    <link rel="stylesheet" type="text/css" href="/static/css/sopds.css">
-    <link rel="stylesheet" type="text/css" href="/static/foundation-icons/foundation-icons.css">   
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <link rel="icon" href="/static/images/favicon.ico">
+  <title>HomeLib / Books</title>
+  <link rel="stylesheet" href="/static/vendor/pico.min.css">
+  <link rel="stylesheet" href="/static/css/app.css">
+  <script src="/static/vendor/htmx.min.js" defer></script>
 </head>
-
 <body>
-<div class="row"><div class="large-12 column">
-     
-
-<div class="top-bar">
-
-    <div class="top-bar-title">
-        <span data-responsive-toggle="main_menu" data-hide-for="medium">
-          <button class="menu-icon" type="button" data-toggle></button>
-        </span>
-       <div class="title-bar-title">
-           <div class="show-for-small-only">SOPDS</div>
-           <div class="show-for-medium">SIMPLE OPDS CATALOG</div>
-      </div>    
-    </div>
+<header class="top">
+  <div class="top-row">
+    <a class="brand" href="/web/"><span class="brand-mark" aria-hidden="true">S</span>SOPDS</a>
+    <form class="search" role="search" method="get" action="/web/search/books/"
+          hx-get="/web/search/books/" hx-target="#content" hx-push-url="true" hx-sync="this:replace"
+          hx-indicator="#search-spinner"
+          hx-trigger="input[this.searchterms.value.trim().length >= 3] delay:300ms, change[this.searchterms.value.trim().length >= 3 &amp;&amp; event.target.type == 'radio'], submit">
+      <label class="search-field">
+        <span aria-hidden="true">⌕</span>
+        <span class="visually-hidden">Search query</span>
+        <input type="search" name="searchterms" value="а" minlength="3" required
+               autocomplete="off" placeholder="Title, author or series">
+        <span id="search-spinner" class="spinner htmx-indicator" role="status" aria-label="Searching"></span>
+        <button type="submit" class="btn primary">Search</button>
+      </label>
+      <fieldset class="seg">
+        <legend>Search in</legend>
+        <label><input type="radio" name="scope" value="all" ><span>All</span></label>
+        <label><input type="radio" name="scope" value="title" checked><span>Title</span></label>
+        <label><input type="radio" name="scope" value="author" ><span>Author</span></label>
+        <label><input type="radio" name="scope" value="series" ><span>Series</span></label>
+      </fieldset>
+    </form>
     
-    <div class="top-bar-right">
-        
-    </div>
-
-</div>
-
-
-</div></div>
-
-<div class="row"><div class="large-12 column">
-     
-
-
-  <div class="show-for-medium medium-4 large-2 column" style="padding:0;"> <a id="HomeLink" href="https://"><img src="/static/images/Mejnkun.jpeg"></div></a>
-       <script>
-            var findlink = document.getElementById("HomeLink");
-            if (window.location.protocol != "https:") {
-                    findlink.href = "http://";
-            }
-       </script>
-  <div class="small-12 medium-8 large-10 column" style="padding:0;">
-  <form method="get" action="/web/search/books/" id="searchform" data-abide>
-  <input type="hidden" name="csrfmiddlewaretoken" value="X">
- 
-    <div class="input-group">  
-		<input class="input-group-field" type="search" name="searchterms" placeholder="" id="main_searchbox" data-validator="check_search" required>
-
-		<div class="input-group-button">
-		      <button class="button" type="submit" data-close="search-dropdown" name="submit">Search</button>	   
-		</div>   
-		
-		<div class="input-group-button">
-		      <a class="dropdown button arrow-only float-right" data-toggle="search-dropdown"></a>    
-		</div> 	
-		<input type="hidden" name="page" value="0">		
-	</div>
-			
-	<div class="dropdown-pane bottom" id="search-dropdown" data-dropdown>
-	  <div class="row">
-	  <fieldset class="large-12 columns">
-	    <legend>Choose Search Type:</legend>
-	    <input type="radio" name="searchtype" value="m" id="title" onClick="SetSearch()" checked><label for="title">Title</label>
-	    <input type="radio" name="searchtype" value="m" id="author" onClick="SetSearch()" ><label for="author">Author</label>
-	    <input type="radio" name="searchtype" value="m" id="series" onClick="SetSearch()" ><label for="series">Series</label>
-	  </fieldset>
-	  </div>
-	</div>	
-	 		    
-  </form>
-  
   </div>
+  <nav class="nav" aria-label="Sections">
+    <a href="/web/catalog/" >Catalogs</a>
+    <a href="/web/book/?lang=0" >Books</a>
+    <a href="/web/author/?lang=0" >Authors</a>
+    <a href="/web/series/?lang=0" >Series</a>
+    <a href="/web/genre/" >Genres</a>
+  </nav>
+</header>
 
-       <div class="show-for-medium" align="center">Life should be filled with books that are filled with life. </div>
-      
-  <script>    	
-
-	function SetSearch() {
-	        var searchtype = $("input[name='searchtype']:radio:checked").attr("id");
-			document.getElementsByName('searchterms')[0].placeholder = "Выберите тип поиска рядом с кнопкой 'Найти'";
-			if (searchtype == "title") {
-			    document.getElementsByName('searchterms')[0].placeholder = "Поиск по названию книги";
-				$('#searchform').attr( "action","/web/search/books/");
-				}
-			if (searchtype == "author") {
-			    document.getElementsByName('searchterms')[0].placeholder = "Поиск по Ф.И.О. автора";
-				$('#searchform').attr( "action","/web/search/authors/");
-				}
-			if (searchtype == "series") {
-			    document.getElementsByName('searchterms')[0].placeholder = "Поиск по серии";
-				$('#searchform').attr( "action","/web/search/series/");
-			    }
-	        $('#search-dropdown').foundation('close');         
-	}	   
-
-  </script>
-
-</div></div>
-
-<div class="row"><div class="large-12 column">
-     
+<main id="content" class="content">
+<p class="crumbs">Books › Поиск по названию › а</p>
 
 
-	<div id="main_menu">
-	  <ul class="dropdown menu sopdsmenu" style="font-size:100%;" data-dropdown-menu data-close-on-click-inside="false">
-	    <li ><a href="/web/catalog/">Catalogs</a></li>
-	    <li  ><a href="#">Books</a>
-	        <ul class="menu sopdsmenu">
-	        
-	            <li><a href="/web/book/?lang=1">Cyrillic</a></li>
-	        
-	            <li><a href="/web/book/?lang=2">Latin</a></li>
-	        
-	            <li><a href="/web/book/?lang=3">Digits</a></li>
-	        
-	            <li><a href="/web/book/?lang=9">Other symbols</a></li>
-	        
-	            <li><a href="/web/book/?lang=0">Show all</a></li>
-	            
-	        </ul>
-	    </li>
-	    <li ><a href="#">Authors</a>	    
-	        <ul class="menu sopdsmenu">
-	        
-	            <li><a href="/web/author/?lang=1">Cyrillic</a></li>
-	        
-	            <li><a href="/web/author/?lang=2">Latin</a></li>
-	        
-	            <li><a href="/web/author/?lang=3">Digits</a></li>
-	        
-	            <li><a href="/web/author/?lang=9">Other symbols</a></li>
-	        
-	            <li><a href="/web/author/?lang=0">Show all</a></li>
-	          
-	        </ul>	    
-	    </li>
-	    <li ><a href="/web/genre/">Genres</a>    
-	    </li>
-	    <li ><a href="#">Series</a>
-	        <ul class="menu sopdsmenu">
-	        
-	            <li><a href="/web/series/?lang=1">Cyrillic</a></li>
-	        
-	            <li><a href="/web/series/?lang=2">Latin</a></li>
-	        
-	            <li><a href="/web/series/?lang=3">Digits</a></li>
-	        
-	            <li><a href="/web/series/?lang=9">Other symbols</a></li>
-	        
-	            <li><a href="/web/series/?lang=0">Show all</a></li>
-	          
-	        </ul>	    
-	    </li>
-	  </ul>
-	</div>
 
 
-</div></div>
 
-<div class="row"><div class="large-12 column">
-     
 
-<nav aria-label="You are here:" role="navigation">
-  <ul class="breadcrumbs">
-    
-    <li>Books</li>
-    
-    <li>Поиск по названию</li>
-    
-    <li>а</li>
-    
-    
+<p class="meta-line">Found 4 books</p>
+<div class="cards">
+
+  <article class="card">
+    <a href="/web/search/books/?searchtype=i&amp;searchterms=4" tabindex="-1"><img class="cover" src="/opds/thumb/4/" alt="Cover: Драконьи Услуги" loading="lazy" width="64" height="96"></a>
+    <div>
+      <h2><a href="/web/search/books/?searchtype=i&amp;searchterms=4">Драконьи Услуги</a></h2>
+      <div class="byline"><a href="/web/search/books/?searchtype=a&amp;searchterms=4">Куприянов Денис</a></div>
+      <div class="chips">
+        <span class="chip">fb2 · 21.2 KB</span>
         
-  </ul>
+        
+      </div>
+      <div class="card-actions"><a class="btn primary" href="/opds/download/4/1/" download>fb2.zip</a>
+</div>
+    </div>
+  </article>
+
+  <article class="card">
+    <a href="/web/search/books/?searchtype=i&amp;searchterms=3" tabindex="-1"><img class="cover" src="/opds/thumb/3/" alt="Cover: Китайски сладкиш с късметче" loading="lazy" width="64" height="96"></a>
+    <div>
+      <h2><a href="/web/search/books/?searchtype=i&amp;searchterms=3">Китайски сладкиш с късметче</a></h2>
+      <div class="byline"><a href="/web/search/books/?searchtype=a&amp;searchterms=3">Фрич Чарлз</a></div>
+      <div class="chips">
+        <span class="chip">fb2 · 12.0 KB</span>
+        
+        
+      </div>
+      <div class="card-actions"><a class="btn primary" href="/opds/download/3/1/" download>fb2.zip</a>
+</div>
+    </div>
+  </article>
+
+  <article class="card">
+    <a href="/web/search/books/?searchtype=i&amp;searchterms=2" tabindex="-1"><img class="cover" src="/opds/thumb/2/" alt="Cover: Любовь в жизни Обломова" loading="lazy" width="64" height="96"></a>
+    <div>
+      <h2><a href="/web/search/books/?searchtype=i&amp;searchterms=2">Любовь в жизни Обломова</a></h2>
+      <div class="byline"><a href="/web/search/books/?searchtype=a&amp;searchterms=2">Логинов Святослав</a></div>
+      <div class="chips">
+        <span class="chip">fb2 · 14.8 KB</span>
+        
+        
+      </div>
+      <div class="card-actions"><a class="btn primary" href="/opds/download/2/1/" download>fb2.zip</a>
+</div>
+    </div>
+  </article>
+
+  <article class="card">
+    <a href="/web/search/books/?searchtype=i&amp;searchterms=5" tabindex="-1"><img class="cover" src="/opds/thumb/5/" alt="Cover: У меня девять жизней (шф (продолжатели))" loading="lazy" width="64" height="96"></a>
+    <div>
+      <h2><a href="/web/search/books/?searchtype=i&amp;searchterms=5">У меня девять жизней (шф (продолжатели))</a></h2>
+      <div class="byline"><a href="/web/search/books/?searchtype=a&amp;searchterms=5">Мирер Александр</a></div>
+      <div class="chips">
+        <span class="chip">epub · 479.8 KB</span>
+        <a class="chip" href="/web/search/books/?searchtype=s&amp;searchterms=1">ШФ (продолжатели)</a>
+        
+      </div>
+      <div class="card-actions"><a class="btn primary" href="/opds/download/5/0/" download>epub</a>
+</div>
+    </div>
+  </article>
+
+
+
+
+</div>
+
+
+</main>
+<nav class="tabbar" aria-label="Sections">
+  <a href="/web/catalog/" ><span class="ico" aria-hidden="true">▤</span>Catalog</a>
+  <a href="/web/search/books/" aria-current="page"><span class="ico" aria-hidden="true">⌕</span>Search</a>
+  <a href="/web/author/?lang=0" ><span class="ico" aria-hidden="true">А</span>Authors</a>
+  <a href="/web/series/?lang=0" ><span class="ico" aria-hidden="true">≡</span>Series</a>
+  
+  <a href="/web/genre/" ><span class="ico" aria-hidden="true">♫</span>Genres</a>
+  
 </nav>
-</div></div>
 
-
-
-
-<div class="row"><div class="large-12 column">
-    
-</div></div>
-
-
-
-<div class="row"><div class="large-12 column">
-       
-
-    
-<script>
-    function openCoverModal(link) {
-        var img = $('#CoverModalImage');
-        img.off('load').on('load', function () {
-            $('#CoverModal').foundation('open');
-        });
-        img.attr('src', link.href);
-    }
-    function openBookModal(url) {
-       $('#BookFrame').attr('src', url);
-       $('#BookModal').foundation('open');
-    }
-    function del_bsbook(b_id, b_t) {
-       $('#DeleteBook_btnYes').attr("href","/web/bs/delete/?book="+b_id);
-       $('#DeleteBook_image').attr("src","/opds/thumb/"+b_id+"/");
-       $('#DeleteBook_title').text(b_t);
-       $('#DeleteBookModal').foundation('open');
-    }
-</script>
-           
-<div id="DeleteBookModal" class="reveal tiny text-center" data-reveal>
-  <h5 id="DeleteBookModalTitle">Confirm the deletion of the book to your bookshelf.</h5>
-  <table><tr>
-  <td width="100px" style="padding:0rem 0rem;">
-      <img src="" id="DeleteBook_image" style="max-height: 100px; max-width: 100px">
-  </td> 
-  <td style="font-size:100%; padding:3px">
-      <p id="DeleteBook_title"></p>
-  </td>
-  </tr>
-  </table>
-  <p class="text-center"><a href="#" class="secondary button" id="DeleteBook_btnYes">Delete</a>
-                         &nbsp;&nbsp;&nbsp;<a class="close button" data-close>Cancel</a></p>
-  <button class="close-button" data-close aria-label="Close modal" type="button">
-    <span aria-hidden="true">&times;</span>
-  </button>
-</div>
-
- 
-
- <div id="CoverModal"
-     class="reveal text-center"
-     data-reveal
-     style="width:auto; max-width:90vw; background:transparent; border:none;">
-    <img id="CoverModalImage"
-         src=""
-         alt=""
-         style="display:block;
-                max-width:90vw;
-                max-height:90vh;
-                width:auto;
-                height:auto;
-                margin:auto;">
-
-    <button class="close-button"
-            data-close
-            aria-label="Close modal"
-            type="button">
-        <span aria-hidden="true">&times;</span>
-    </button>
- </div>
-
-<div id="BookModal"
-     class="reveal"
-     data-reveal
-     style="width:98%;height:98%;">
-    <iframe id="BookFrame"
-            style="width:100%;height:85vh;border:none;">
-    </iframe>
-    <button class="close-button"
-            data-close
-            aria-label="Close modal"
-            type="button">
-        <span aria-hidden="true">&times;</span>
-    </button>
-</div>
-
-
-    <div class="large-12 column">
-        <b>Драконьи Услуги</b> &nbsp;&nbsp;&nbsp;&nbsp;
-        
-    </div>
-
-    <div class="large-12 column">
-        <table>
-        <tr>
-            <td rowspan="6" width="130px" style="padding:0rem 0rem;">
-                <a href="/opds/cover/4/" onclick="openCoverModal(this); return false;">
-                    <img src="/opds/thumb/4/" alt=""
-                    style="width: 37rem;max-width: 100%;height: auto;vertical-align: middle;border-style: none;">
-                </a>
-            </td>
-            <td rowspan="6" style="font-size:100%; padding:1rem 1rem;">
-            Book title: <b> Драконьи Услуги </b> <br>
-            
-                Authors: <b>  <a href="/web/search/books/?searchtype=a&searchterms=4" >Куприянов Денис</a>  </b> <br>
-            
-            
-                Genres: <b>  <a href="/web/search/books/?searchtype=g&searchterms=4">prose_contemporary</a>  </b> <br>
-            
-            
-            File: <b> books.zip/539273.fb2 </b> <br>
-            File size: <b> 21.2 KB </b> <br>
-            Language: <b> Русский </b> <br>
-            
-            </td>
-            <td>
-                <a href="#"onclick="openBookModal('/opds/view_html/4/'); return false;">
-                <b><u>Полистать</u></b>
-                </a>
-            </td>
-        </tr>
-        <tr>
-            <td>
-			    <b>Download:</b>
-			</td>
-        </tr>
-        <tr>
-            <td>
-			    <a href="/opds/download/4/0/"><b><u>fb2</u><b></a>
-			</td>
-        </tr>
-        <tr>
-            <td>
-			    <a href="/opds/download/4/1/"><b><u>fb2+zip</u><b></a>
-			</td>
-        </tr>
-        <tr>
-            <td>
-			    
-			</td>
-        </tr>
-        <tr>
-            <td>
-			    
-			</td>
-        </tr>
-        <tr>
-            <td colspan="3">
-                <p style="font-size:90%;">Очередная попытка изучить отношение драконов и принцесс. Ведь это настолько сложная тема, что можно представить всё что угодно. Например то, что драконы существуют для того, что бы принцессы поднимали свою самооценку</p>
-            </td>
-        </tr>
-		</table>
-    </div>
-
-    <div class="large-12 column">
-        <b>Китайски сладкиш с късметче</b> &nbsp;&nbsp;&nbsp;&nbsp;
-        
-    </div>
-
-    <div class="large-12 column">
-        <table>
-        <tr>
-            <td rowspan="6" width="130px" style="padding:0rem 0rem;">
-                <a href="/opds/cover/3/" onclick="openCoverModal(this); return false;">
-                    <img src="/opds/thumb/3/" alt=""
-                    style="width: 37rem;max-width: 100%;height: auto;vertical-align: middle;border-style: none;">
-                </a>
-            </td>
-            <td rowspan="6" style="font-size:100%; padding:1rem 1rem;">
-            Book title: <b> Китайски сладкиш с късметче </b> <br>
-            
-                Authors: <b>  <a href="/web/search/books/?searchtype=a&searchterms=3" >Фрич Чарлз</a>  </b> <br>
-            
-            
-                Genres: <b>  <a href="/web/search/books/?searchtype=g&searchterms=3">prose_classic</a>  </b> <br>
-            
-            
-            File: <b> books.zip/539485.fb2 </b> <br>
-            File size: <b> 12.0 KB </b> <br>
-            Language: <b> Болгарский </b> <br>
-            
-            </td>
-            <td>
-                <a href="#"onclick="openBookModal('/opds/view_html/3/'); return false;">
-                <b><u>Полистать</u></b>
-                </a>
-            </td>
-        </tr>
-        <tr>
-            <td>
-			    <b>Download:</b>
-			</td>
-        </tr>
-        <tr>
-            <td>
-			    <a href="/opds/download/3/0/"><b><u>fb2</u><b></a>
-			</td>
-        </tr>
-        <tr>
-            <td>
-			    <a href="/opds/download/3/1/"><b><u>fb2+zip</u><b></a>
-			</td>
-        </tr>
-        <tr>
-            <td>
-			    
-			</td>
-        </tr>
-        <tr>
-            <td>
-			    
-			</td>
-        </tr>
-        <tr>
-            <td colspan="3">
-                <p style="font-size:90%;"></p>
-            </td>
-        </tr>
-		</table>
-    </div>
-
-    <div class="large-12 column">
-        <b>Любовь в жизни Обломова</b> &nbsp;&nbsp;&nbsp;&nbsp;
-        
-    </div>
-
-    <div class="large-12 column">
-        <table>
-        <tr>
-            <td rowspan="6" width="130px" style="padding:0rem 0rem;">
-                <a href="/opds/cover/2/" onclick="openCoverModal(this); return false;">
-                    <img src="/opds/thumb/2/" alt=""
-                    style="width: 37rem;max-width: 100%;height: auto;vertical-align: middle;border-style: none;">
-                </a>
-            </td>
-            <td rowspan="6" style="font-size:100%; padding:1rem 1rem;">
-            Book title: <b> Любовь в жизни Обломова </b> <br>
-            
-                Authors: <b>  <a href="/web/search/books/?searchtype=a&searchterms=2" >Логинов Святослав</a>  </b> <br>
-            
-            
-                Genres: <b>  <a href="/web/search/books/?searchtype=g&searchterms=2">nonf_criticism</a>  </b> <br>
-            
-            
-            File: <b> books.zip/539603.fb2 </b> <br>
-            File size: <b> 14.8 KB </b> <br>
-            Language: <b> Русский </b> <br>
-            
-            </td>
-            <td>
-                <a href="#"onclick="openBookModal('/opds/view_html/2/'); return false;">
-                <b><u>Полистать</u></b>
-                </a>
-            </td>
-        </tr>
-        <tr>
-            <td>
-			    <b>Download:</b>
-			</td>
-        </tr>
-        <tr>
-            <td>
-			    <a href="/opds/download/2/0/"><b><u>fb2</u><b></a>
-			</td>
-        </tr>
-        <tr>
-            <td>
-			    <a href="/opds/download/2/1/"><b><u>fb2+zip</u><b></a>
-			</td>
-        </tr>
-        <tr>
-            <td>
-			    
-			</td>
-        </tr>
-        <tr>
-            <td>
-			    
-			</td>
-        </tr>
-        <tr>
-            <td colspan="3">
-                <p style="font-size:90%;">Лет тому восемь назад представитель какого-то сибирского университета обратился ко мне с просьбой написать сочинение, наподобие тех, что пишут школьники. Мне предложили взять любое произведение из школьной программы и разобрать «образ» любого из персонажей. Предложение показалось интересным, и я согласился. Написал сочинение по роману Ивана Гончарова «Обломов» и даже получил за него какую-то денежку. Экземпляра сборника мне так и не прислали.
-И вот теперь нашёл я среди замшелых файлов этот текст и предлагаю вашему благосклонному вниманию. Мне кажется, текст достаточно любопытен</p>
-            </td>
-        </tr>
-		</table>
-    </div>
-
-    <div class="large-12 column">
-        <b>У меня девять жизней (шф (продолжатели))</b> &nbsp;&nbsp;&nbsp;&nbsp;
-        
-    </div>
-
-    <div class="large-12 column">
-        <table>
-        <tr>
-            <td rowspan="6" width="130px" style="padding:0rem 0rem;">
-                <a href="/opds/cover/5/" onclick="openCoverModal(this); return false;">
-                    <img src="/opds/thumb/5/" alt=""
-                    style="width: 37rem;max-width: 100%;height: auto;vertical-align: middle;border-style: none;">
-                </a>
-            </td>
-            <td rowspan="6" style="font-size:100%; padding:1rem 1rem;">
-            Book title: <b> У меня девять жизней (шф (продолжатели)) </b> <br>
-            
-                Authors: <b>  <a href="/web/search/books/?searchtype=a&searchterms=5" >Мирер Александр</a>  </b> <br>
-            
-            
-                Genres: <b>  <a href="/web/search/books/?searchtype=g&searchterms=5">sf</a>  </b> <br>
-            
-            
-                Series: <b>  <a href="/web/search/books/?searchtype=s&searchterms=1">ШФ (продолжатели)</a>  </b> <br>
-                No in Series:<b>0 </b>
-<br>
-            
-            File: <b> ./mirer.epub </b> <br>
-            File size: <b> 479.8 KB </b> <br>
-            Language: <b> Русский </b> <br>
-            
-            </td>
-            <td>
-                <a href="#"onclick="openBookModal('/opds/view_html/5/'); return false;">
-                <b><u>Полистать</u></b>
-                </a>
-            </td>
-        </tr>
-        <tr>
-            <td>
-			    <b>Download:</b>
-			</td>
-        </tr>
-        <tr>
-            <td>
-			    <a href="/opds/download/5/0/"><b><u>epub</u><b></a>
-			</td>
-        </tr>
-        <tr>
-            <td>
-			    <a href="/opds/download/5/1/"><b><u>epub+zip</u><b></a>
-			</td>
-        </tr>
-        <tr>
-            <td>
-			    
-			</td>
-        </tr>
-        <tr>
-            <td>
-			    
-			</td>
-        </tr>
-        <tr>
-            <td colspan="3">
-                <p style="font-size:90%;">Собрание произведений. Том 2</p>
-            </td>
-        </tr>
-		</table>
-    </div>
-
-
-
-
-  
-
-</div></div>
-  
-
-
-<div class="row"><div class="large-12 column">
-      
-
-
-<div class="row expanded callout secondary" style="margin:0; padding-top:0">
-<div class="large-4 columns" style="margin-top:1rem;">
-<h5><a href="/web/search/books/?searchtype=u">BOOKSHELF</a></h5>
-
-Bookshelf is available only SimpleOPDS Catalog mode with activated user authorization.
-
-</div>
-<div class="large-4 columns" style="margin-top:1rem;">
 <footer/>

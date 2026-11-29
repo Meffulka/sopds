@@ -1,421 +1,111 @@
-
-
-
 <!DOCTYPE html>
 
-<html lang="ru">
+<html lang="en-us">
 <head>
-    <meta charset="UTF-8"/>
-    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-	<link rel="shortcut icon" type="image/icon" href="/static/images/favicon.ico"/>    
-    <title>HomeLib  / Catalogs </title>
-    <link rel="stylesheet" type="text/css" href="/static/css/sopds.css">
-    <link rel="stylesheet" type="text/css" href="/static/foundation-icons/foundation-icons.css">   
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <link rel="icon" href="/static/images/favicon.ico">
+  <title>HomeLib / Catalogs</title>
+  <link rel="stylesheet" href="/static/vendor/pico.min.css">
+  <link rel="stylesheet" href="/static/css/app.css">
+  <script src="/static/vendor/htmx.min.js" defer></script>
 </head>
-
 <body>
-<div class="row"><div class="large-12 column">
-     
-
-<div class="top-bar">
-
-    <div class="top-bar-title">
-        <span data-responsive-toggle="main_menu" data-hide-for="medium">
-          <button class="menu-icon" type="button" data-toggle></button>
-        </span>
-       <div class="title-bar-title">
-           <div class="show-for-small-only">SOPDS</div>
-           <div class="show-for-medium">SIMPLE OPDS CATALOG</div>
-      </div>    
-    </div>
+<header class="top">
+  <div class="top-row">
+    <a class="brand" href="/web/"><span class="brand-mark" aria-hidden="true">S</span>SOPDS</a>
+    <form class="search" role="search" method="get" action="/web/search/books/"
+          hx-get="/web/search/books/" hx-target="#content" hx-push-url="true" hx-sync="this:replace"
+          hx-indicator="#search-spinner"
+          hx-trigger="input[this.searchterms.value.trim().length >= 3] delay:300ms, change[this.searchterms.value.trim().length >= 3 &amp;&amp; event.target.type == 'radio'], submit">
+      <label class="search-field">
+        <span aria-hidden="true">⌕</span>
+        <span class="visually-hidden">Search query</span>
+        <input type="search" name="searchterms" value="" minlength="3" required
+               autocomplete="off" placeholder="Title, author or series">
+        <span id="search-spinner" class="spinner htmx-indicator" role="status" aria-label="Searching"></span>
+        <button type="submit" class="btn primary">Search</button>
+      </label>
+      <fieldset class="seg">
+        <legend>Search in</legend>
+        <label><input type="radio" name="scope" value="all" checked><span>All</span></label>
+        <label><input type="radio" name="scope" value="title" ><span>Title</span></label>
+        <label><input type="radio" name="scope" value="author" ><span>Author</span></label>
+        <label><input type="radio" name="scope" value="series" ><span>Series</span></label>
+      </fieldset>
+    </form>
     
-    <div class="top-bar-right">
-        
-    </div>
-
-</div>
-
-
-</div></div>
-
-<div class="row"><div class="large-12 column">
-     
-
-
-  <div class="show-for-medium medium-4 large-2 column" style="padding:0;"> <a id="HomeLink" href="https://"><img src="/static/images/Mejnkun.jpeg"></div></a>
-       <script>
-            var findlink = document.getElementById("HomeLink");
-            if (window.location.protocol != "https:") {
-                    findlink.href = "http://";
-            }
-       </script>
-  <div class="small-12 medium-8 large-10 column" style="padding:0;">
-  <form method="get" action="/web/search/books/" id="searchform" data-abide>
-  <input type="hidden" name="csrfmiddlewaretoken" value="X">
- 
-    <div class="input-group">  
-		<input class="input-group-field" type="search" name="searchterms" placeholder="" id="main_searchbox" data-validator="check_search" required>
-
-		<div class="input-group-button">
-		      <button class="button" type="submit" data-close="search-dropdown" name="submit">Search</button>	   
-		</div>   
-		
-		<div class="input-group-button">
-		      <a class="dropdown button arrow-only float-right" data-toggle="search-dropdown"></a>    
-		</div> 	
-		<input type="hidden" name="page" value="0">		
-	</div>
-			
-	<div class="dropdown-pane bottom" id="search-dropdown" data-dropdown>
-	  <div class="row">
-	  <fieldset class="large-12 columns">
-	    <legend>Choose Search Type:</legend>
-	    <input type="radio" name="searchtype" value="m" id="title" onClick="SetSearch()" checked><label for="title">Title</label>
-	    <input type="radio" name="searchtype" value="m" id="author" onClick="SetSearch()" ><label for="author">Author</label>
-	    <input type="radio" name="searchtype" value="m" id="series" onClick="SetSearch()" ><label for="series">Series</label>
-	  </fieldset>
-	  </div>
-	</div>	
-	 		    
-  </form>
-  
   </div>
+  <nav class="nav" aria-label="Sections">
+    <a href="/web/catalog/" aria-current="page">Catalogs</a>
+    <a href="/web/book/?lang=0" >Books</a>
+    <a href="/web/author/?lang=0" >Authors</a>
+    <a href="/web/series/?lang=0" >Series</a>
+    <a href="/web/genre/" >Genres</a>
+  </nav>
+</header>
 
-       <div class="show-for-medium" align="center">Life should be filled with books that are filled with life. </div>
-      
-  <script>    	
-
-	function SetSearch() {
-	        var searchtype = $("input[name='searchtype']:radio:checked").attr("id");
-			document.getElementsByName('searchterms')[0].placeholder = "Выберите тип поиска рядом с кнопкой 'Найти'";
-			if (searchtype == "title") {
-			    document.getElementsByName('searchterms')[0].placeholder = "Поиск по названию книги";
-				$('#searchform').attr( "action","/web/search/books/");
-				}
-			if (searchtype == "author") {
-			    document.getElementsByName('searchterms')[0].placeholder = "Поиск по Ф.И.О. автора";
-				$('#searchform').attr( "action","/web/search/authors/");
-				}
-			if (searchtype == "series") {
-			    document.getElementsByName('searchterms')[0].placeholder = "Поиск по серии";
-				$('#searchform').attr( "action","/web/search/series/");
-			    }
-	        $('#search-dropdown').foundation('close');         
-	}	   
-
-  </script>
-
-</div></div>
-
-<div class="row"><div class="large-12 column">
-     
+<main id="content" class="content">
+<p class="crumbs">Catalogs › <a href="/web/catalog/">ROOT</a> › <a href="/web/catalog/?cat=3">synthetic</a></p>
 
 
-	<div id="main_menu">
-	  <ul class="dropdown menu sopdsmenu" style="font-size:100%;" data-dropdown-menu data-close-on-click-inside="false">
-	    <li  class="active" ><a href="/web/catalog/">Catalogs</a></li>
-	    <li  ><a href="#">Books</a>
-	        <ul class="menu sopdsmenu">
-	        
-	            <li><a href="/web/book/?lang=1">Cyrillic</a></li>
-	        
-	            <li><a href="/web/book/?lang=2">Latin</a></li>
-	        
-	            <li><a href="/web/book/?lang=3">Digits</a></li>
-	        
-	            <li><a href="/web/book/?lang=9">Other symbols</a></li>
-	        
-	            <li><a href="/web/book/?lang=0">Show all</a></li>
-	            
-	        </ul>
-	    </li>
-	    <li ><a href="#">Authors</a>	    
-	        <ul class="menu sopdsmenu">
-	        
-	            <li><a href="/web/author/?lang=1">Cyrillic</a></li>
-	        
-	            <li><a href="/web/author/?lang=2">Latin</a></li>
-	        
-	            <li><a href="/web/author/?lang=3">Digits</a></li>
-	        
-	            <li><a href="/web/author/?lang=9">Other symbols</a></li>
-	        
-	            <li><a href="/web/author/?lang=0">Show all</a></li>
-	          
-	        </ul>	    
-	    </li>
-	    <li ><a href="/web/genre/">Genres</a>    
-	    </li>
-	    <li ><a href="#">Series</a>
-	        <ul class="menu sopdsmenu">
-	        
-	            <li><a href="/web/series/?lang=1">Cyrillic</a></li>
-	        
-	            <li><a href="/web/series/?lang=2">Latin</a></li>
-	        
-	            <li><a href="/web/series/?lang=3">Digits</a></li>
-	        
-	            <li><a href="/web/series/?lang=9">Other symbols</a></li>
-	        
-	            <li><a href="/web/series/?lang=0">Show all</a></li>
-	          
-	        </ul>	    
-	    </li>
-	  </ul>
-	</div>
+<ul class="list">
 
-
-</div></div>
-
-<div class="row"><div class="large-12 column">
-     
-
-<nav aria-label="You are here:" role="navigation">
-  <ul class="breadcrumbs">
-    
-    <li>Catalogs</li>
-    
-    
-    
-    <li>
-    
-    <a href="/web/catalog/">    
-    ROOT
-    </a>    
-    </li>
-    
-    <li>
-    <a href="/web/catalog/?cat=3">
-        
-    synthetic
-    </a>    
-    </li>
-        
-  </ul>
-</nav>
-</div></div>
-
-
-
-
-<div class="row"><div class="large-12 column">
-    
-</div></div>
-
-
-
-<div class="row"><div class="large-12 column">
-       
-
-    
-<table>
-
-<tr>
-
-
-	<td width="80px" style="padding:0rem 0rem;"><img src="/static/images/text.png" width="32px"><span class="success label">fb2</span></td>
-	<td>
-	<a href="/web/search/books/?searchtype=i&searchterms=67"> 
-	Golden 0060 
-	
-	   (Author A0060, Author B0060)
-	
-	</a>
-	</td>
-	
-
-</tr>		
-
-<tr>
-
-
-	<td width="80px" style="padding:0rem 0rem;"><img src="/static/images/text.png" width="32px"><span class="success label">fb2</span></td>
-	<td>
-	<a href="/web/search/books/?searchtype=i&searchterms=68"> 
-	Golden 0061 
-	
-	   (Author A0061, Author B0061)
-	
-	</a>
-	</td>
-	
-
-</tr>		
-
-<tr>
-
-
-	<td width="80px" style="padding:0rem 0rem;"><img src="/static/images/text.png" width="32px"><span class="success label">fb2</span></td>
-	<td>
-	<a href="/web/search/books/?searchtype=i&searchterms=69"> 
-	Golden 0062 
-	
-	   (Author A0062, Author B0062)
-	
-	</a>
-	</td>
-	
-
-</tr>		
-
-<tr>
-
-
-	<td width="80px" style="padding:0rem 0rem;"><img src="/static/images/text.png" width="32px"><span class="success label">fb2</span></td>
-	<td>
-	<a href="/web/search/books/?searchtype=i&searchterms=70"> 
-	Golden 0062 
-	
-	   (Author A0062, Author B0062)
-	
-	</a>
-	</td>
-	
-
-</tr>		
-
-<tr>
-
-
-	<td width="80px" style="padding:0rem 0rem;"><img src="/static/images/text.png" width="32px"><span class="success label">fb2</span></td>
-	<td>
-	<a href="/web/search/books/?searchtype=i&searchterms=71"> 
-	Golden 0064 
-	
-	   (Author A0064, Author B0064)
-	
-	</a>
-	</td>
-	
-
-</tr>		
-
-<tr>
-
-
-	<td width="80px" style="padding:0rem 0rem;"><img src="/static/images/text.png" width="32px"><span class="success label">fb2</span></td>
-	<td>
-	<a href="/web/search/books/?searchtype=i&searchterms=72"> 
-	Golden 0065 
-	
-	   (Author A0065, Author B0065)
-	
-	</a>
-	</td>
-	
-
-</tr>		
-
-<tr>
-
-
-	<td width="80px" style="padding:0rem 0rem;"><img src="/static/images/text.png" width="32px"><span class="success label">fb2</span></td>
-	<td>
-	<a href="/web/search/books/?searchtype=i&searchterms=73"> 
-	Golden 0066 
-	
-	   (Author A0066, Author B0066)
-	
-	</a>
-	</td>
-	
-
-</tr>		
-
-<tr>
-
-
-	<td width="80px" style="padding:0rem 0rem;"><img src="/static/images/text.png" width="32px"><span class="success label">fb2</span></td>
-	<td>
-	<a href="/web/search/books/?searchtype=i&searchterms=74"> 
-	Golden 0067 
-	
-	   (Author A0067, Author B0067)
-	
-	</a>
-	</td>
-	
-
-</tr>		
-
-<tr>
-
-
-	<td width="80px" style="padding:0rem 0rem;"><img src="/static/images/text.png" width="32px"><span class="success label">fb2</span></td>
-	<td>
-	<a href="/web/search/books/?searchtype=i&searchterms=75"> 
-	Golden 0068 
-	
-	   (Author A0068, Author B0068)
-	
-	</a>
-	</td>
-	
-
-</tr>		
-
-<tr>
-
-
-	<td width="80px" style="padding:0rem 0rem;"><img src="/static/images/text.png" width="32px"><span class="success label">fb2</span></td>
-	<td>
-	<a href="/web/search/books/?searchtype=i&searchterms=76"> 
-	Golden 0069 
-	
-	   (Author A0069, Author B0069)
-	
-	</a>
-	</td>
-	
-
-</tr>		
-
-</table>
-
-
-<ul class="pagination" role="navigation" aria-label="Pagination">
-  <li class="pagination-previous ">
-      <a href="/web/catalog/?cat=3&page=1" aria-label="Previous page"> 
-         Previous page
-      </a>
-  </li>
   
+  <li><a href="/web/search/books/?searchtype=i&amp;searchterms=67"><span class="name"><img src="/static/images/text.png" alt="" width="28" height="28"><span>Golden 0060 <span class="count">(Author A0060, Author B0060)</span></span></span><span class="chip">fb2</span></a></li>
   
-     
-        <li><a href="/web/catalog/?cat=3&page=1" aria-label="Page 1">1</a></li>
-        
-        
+
   
-     
-        <li class="current">2</li>
-        
-        
+  <li><a href="/web/search/books/?searchtype=i&amp;searchterms=68"><span class="name"><img src="/static/images/text.png" alt="" width="28" height="28"><span>Golden 0061 <span class="count">(Author A0061, Author B0061)</span></span></span><span class="chip">fb2</span></a></li>
   
+
   
-  <li class="pagination-next" disabled>
-      
-         Next page
-      
-  </li>
+  <li><a href="/web/search/books/?searchtype=i&amp;searchterms=69"><span class="name"><img src="/static/images/text.png" alt="" width="28" height="28"><span>Golden 0062 <span class="count">(Author A0062, Author B0062)</span></span></span><span class="chip">fb2</span></a></li>
+  
+
+  
+  <li><a href="/web/search/books/?searchtype=i&amp;searchterms=70"><span class="name"><img src="/static/images/text.png" alt="" width="28" height="28"><span>Golden 0062 <span class="count">(Author A0062, Author B0062)</span></span></span><span class="chip">fb2</span></a></li>
+  
+
+  
+  <li><a href="/web/search/books/?searchtype=i&amp;searchterms=71"><span class="name"><img src="/static/images/text.png" alt="" width="28" height="28"><span>Golden 0064 <span class="count">(Author A0064, Author B0064)</span></span></span><span class="chip">fb2</span></a></li>
+  
+
+  
+  <li><a href="/web/search/books/?searchtype=i&amp;searchterms=72"><span class="name"><img src="/static/images/text.png" alt="" width="28" height="28"><span>Golden 0065 <span class="count">(Author A0065, Author B0065)</span></span></span><span class="chip">fb2</span></a></li>
+  
+
+  
+  <li><a href="/web/search/books/?searchtype=i&amp;searchterms=73"><span class="name"><img src="/static/images/text.png" alt="" width="28" height="28"><span>Golden 0066 <span class="count">(Author A0066, Author B0066)</span></span></span><span class="chip">fb2</span></a></li>
+  
+
+  
+  <li><a href="/web/search/books/?searchtype=i&amp;searchterms=74"><span class="name"><img src="/static/images/text.png" alt="" width="28" height="28"><span>Golden 0067 <span class="count">(Author A0067, Author B0067)</span></span></span><span class="chip">fb2</span></a></li>
+  
+
+  
+  <li><a href="/web/search/books/?searchtype=i&amp;searchterms=75"><span class="name"><img src="/static/images/text.png" alt="" width="28" height="28"><span>Golden 0068 <span class="count">(Author A0068, Author B0068)</span></span></span><span class="chip">fb2</span></a></li>
+  
+
+  
+  <li><a href="/web/search/books/?searchtype=i&amp;searchterms=76"><span class="name"><img src="/static/images/text.png" alt="" width="28" height="28"><span>Golden 0069 <span class="count">(Author A0069, Author B0069)</span></span></span><span class="chip">fb2</span></a></li>
+  
+
+
+<li class="load-more"><a class="btn ghost" href="/web/catalog/?cat=3&amp;page=1">Back to the first page</a></li>
+
 </ul>
 
-
+</main>
+<nav class="tabbar" aria-label="Sections">
+  <a href="/web/catalog/" aria-current="page"><span class="ico" aria-hidden="true">▤</span>Catalog</a>
+  <a href="/web/search/books/" ><span class="ico" aria-hidden="true">⌕</span>Search</a>
+  <a href="/web/author/?lang=0" ><span class="ico" aria-hidden="true">А</span>Authors</a>
+  <a href="/web/series/?lang=0" ><span class="ico" aria-hidden="true">≡</span>Series</a>
   
-
-</div></div>
+  <a href="/web/genre/" ><span class="ico" aria-hidden="true">♫</span>Genres</a>
   
+</nav>
 
-
-<div class="row"><div class="large-12 column">
-      
-
-
-<div class="row expanded callout secondary" style="margin:0; padding-top:0">
-<div class="large-4 columns" style="margin-top:1rem;">
-<h5><a href="/web/search/books/?searchtype=u">BOOKSHELF</a></h5>
-
-Bookshelf is available only SimpleOPDS Catalog mode with activated user authorization.
-
-</div>
-<div class="large-4 columns" style="margin-top:1rem;">
 <footer/>

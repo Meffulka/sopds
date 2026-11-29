@@ -8,375 +8,397 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2018-04-07 16:38+0300\n"
+"POT-Creation-Date: 2026-11-29 07:42+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
+"Language: \n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"Plural-Forms: nplurals=4; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%"
-"10<=4 && (n%100<12 || n%100>14) ? 1 : n%10==0 || (n%10>=5 && n%10<=9) || (n%"
-"100>=11 && n%100<=14)? 2 : 3);\n"
+"Plural-Forms: nplurals=4; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<12 || n%100>14) ? 1 : n%10==0 || (n%10>=5 && n%10<=9) || (n%100>=11 && n%100<=14)? 2 : 3);\n"
 
-#: .\sopds_web_backend\templates\admin\base.html:30
+#: templates/admin/base.html:31
 msgid "Welcome,"
 msgstr "Добро пожаловать, "
 
-#: .\sopds_web_backend\templates\admin\base.html:35
+#: templates/admin/base.html:36
 msgid "View site"
 msgstr "Просмотр сайта"
 
-#: .\sopds_web_backend\templates\admin\base.html:40
+#: templates/admin/base.html:41
 msgid "Documentation"
 msgstr "Документация"
 
-#: .\sopds_web_backend\templates\admin\base.html:44
+#: templates/admin/base.html:45
 msgid "Change password"
 msgstr "Смена пароля"
 
-#: .\sopds_web_backend\templates\admin\base.html:46
+#: templates/admin/base.html:49
 msgid "Log out"
 msgstr "Выход"
 
-#: .\sopds_web_backend\templates\admin\base.html:56
+#: templates/admin/base.html:60
 msgid "Home"
 msgstr "Главная"
 
-#: .\sopds_web_backend\templates\sopds_authors.html:8
+#: templates/partials/alphabet.html:4
+msgid "Alphabet"
+msgstr "Алфавит"
+
+#: templates/partials/alphabet.html:8
+msgid "All letters"
+msgstr "Все буквы"
+
+#: templates/partials/alphabet.html:10
+msgid "Letters"
+msgstr "Буквы"
+
+#: templates/partials/alphabet.html:20 templates/sopds_authors.html:14
+#: templates/sopds_books.html:60 templates/sopds_catalogs.html:13
+#: templates/sopds_series.html:14
+msgid "Nothing found."
+msgstr "Ничего не найдено."
+
+#: templates/partials/book_detail.html:3
+msgid "Enlarge cover"
+msgstr "Увеличить обложку"
+
+#: templates/partials/book_detail.html:4 templates/partials/book_detail.html:9
+#: templates/sopds_books.html:24 templates/sopds_books.html:44
 #, python-format
-msgid "Total: %(a_book_count)s books."
-msgstr "Всего: %(a_book_count)s книг."
+msgid "Cover: %(t)s"
+msgstr "Обложка: %(t)s"
 
-#: .\sopds_web_backend\templates\sopds_authors.html:17
-#: .\sopds_web_backend\templates\sopds_books.html:107
-#: .\sopds_web_backend\templates\sopds_catalogs.html:42
-#: .\sopds_web_backend\templates\sopds_series.html:17
-msgid "Previous page"
-msgstr "Назад"
+#: templates/partials/book_detail.html:8
+msgid "Close"
+msgstr "Закрыть"
 
-#: .\sopds_web_backend\templates\sopds_authors.html:32
-#: .\sopds_web_backend\templates\sopds_books.html:124
-#: .\sopds_web_backend\templates\sopds_catalogs.html:57
-#: .\sopds_web_backend\templates\sopds_series.html:32
-msgid "Next page"
-msgstr "Вперед"
+#: templates/partials/book_detail.html:22
+msgid "Format"
+msgstr "Формат"
 
-#: .\sopds_web_backend\templates\sopds_books.html:15
-msgid "Confirm the deletion of the book to your bookshelf."
-msgstr "Подтвердите удаление книги с Вашей книжной полки."
+#: templates/partials/book_detail.html:23
+msgid "Language"
+msgstr "Язык"
 
-#: .\sopds_web_backend\templates\sopds_books.html:25
-msgid "Delete"
-msgstr "Удалить"
+#: templates/partials/book_detail.html:24
+msgid "Document date"
+msgstr "Дата документа"
 
-#: .\sopds_web_backend\templates\sopds_books.html:26
-#: .\sopds_web_backend\templates\sopds_books.html:37
-msgid "Cancel"
-msgstr "Отмена"
+#: templates/partials/book_detail.html:25
+msgid "Added"
+msgstr "Добавлена"
 
-#: .\sopds_web_backend\templates\sopds_books.html:34
-msgid "Confirm to clear your bookshelf."
-msgstr "Подтвердите очистку Вашей книжной полки."
+#: templates/partials/book_detail.html:26
+msgid "File"
+msgstr "Файл"
 
-#: .\sopds_web_backend\templates\sopds_books.html:36
-msgid "Clear"
-msgstr "Очистить"
+#: templates/partials/book_detail.html:29
+#, python-format
+msgid "%(n)s more edition of this book"
+msgid_plural "%(n)s more editions of this book"
+msgstr[0] "Ещё %(n)s издание этой книги"
+msgstr[1] "Ещё %(n)s издания этой книги"
+msgstr[2] "Ещё %(n)s изданий этой книги"
+msgstr[3] "Ещё %(n)s издания этой книги"
 
-#: .\sopds_web_backend\templates\sopds_books.html:43
-msgid "Clear bookshelf"
-msgstr "Очистить книжную полку"
+#: templates/partials/book_detail.html:31
+msgid "Download"
+msgstr "Скачать"
 
-#: .\sopds_web_backend\templates\sopds_books.html:50
-msgid "Delete from bookshelf"
-msgstr "Удалить с книжной полки"
-
-#: .\sopds_web_backend\templates\sopds_books.html:61
-msgid "Book title:"
-msgstr "Название книги:"
-
-#: .\sopds_web_backend\templates\sopds_books.html:63
-msgid "Authors:"
-msgstr "Авторы:"
-
-#: .\sopds_web_backend\templates\sopds_books.html:66
-msgid "Genres:"
-msgstr "Жанры:"
-
-#: .\sopds_web_backend\templates\sopds_books.html:69
-msgid "Series:"
-msgstr "Серии:"
-
-#: .\sopds_web_backend\templates\sopds_books.html:70
-msgid "No in Series:"
-msgstr "No в серии:"
-
-#: .\sopds_web_backend\templates\sopds_books.html:72
-msgid "File:"
-msgstr "Файл:"
-
-#: .\sopds_web_backend\templates\sopds_books.html:73
-msgid "File size:"
-msgstr "Размер файла:"
-
-#: .\sopds_web_backend\templates\sopds_books.html:73
-msgid "Kbyte"
-msgstr "Кбайт"
-
-#: .\sopds_web_backend\templates\sopds_books.html:74
-msgid "Language:"
-msgstr "Язык:"
-
-#: .\sopds_web_backend\templates\sopds_books.html:76
-msgid "Doubles for book:"
-msgstr "Дубликаты книги:"
-
-#: .\sopds_web_backend\templates\sopds_books.html:76
-msgid "itm."
-msgstr "шт."
-
-#: .\sopds_web_backend\templates\sopds_books.html:79
+#: templates/partials/book_detail.html:33
 msgid "Read online"
 msgstr "Читать онлайн"
 
-#: .\sopds_web_backend\templates\sopds_books.html:82
-msgid "Download:"
-msgstr "Скачать:"
+#: templates/partials/header.html:10
+msgid "Search query"
+msgstr "Поисковый запрос"
 
-#: .\sopds_web_backend\templates\sopds_breadcrumbs.html:3
-msgid "You are here:"
-msgstr "Вы здесь:"
+#: templates/partials/header.html:12
+msgid "Title, author or series"
+msgstr "Название, автор или серия"
 
-#: .\sopds_web_backend\templates\sopds_footer.html:6
-msgid "BOOKSHELF"
-msgstr "КНИЖНАЯ ПОЛКА"
+#: templates/partials/header.html:13
+msgid "Searching"
+msgstr "Идёт поиск"
 
-#: .\sopds_web_backend\templates\sopds_footer.html:19
-msgid ""
-"Bookshelf is available only SimpleOPDS Catalog mode with activated user "
-"authorization."
-msgstr ""
-"Книжная полка доступна только в режиме работы SimpleOPDS Catalog со "
-"включенной авторизацией пользователей."
+#: templates/partials/header.html:14 views.py:295 views.py:334
+msgid "Search"
+msgstr "Найти"
 
-#: .\sopds_web_backend\templates\sopds_footer.html:23
+#: templates/partials/header.html:17
+msgid "Search in"
+msgstr "Где искать"
+
+#: templates/partials/header.html:18
+msgid "All"
+msgstr "Всё"
+
+#: templates/partials/header.html:19
+msgid "Title"
+msgstr "Название"
+
+#: templates/partials/header.html:20
+msgid "Author"
+msgstr "Автор"
+
+#: templates/partials/header.html:21 templates/partials/header.html:40
+#: templates/partials/tabbar.html:5 templates/sopds_selectseries.html:5
+#: views.py:295 views.py:468
+msgid "Series"
+msgstr "Серии"
+
+#: templates/partials/header.html:27 templates/sopds_books.html:8
+#: templates/sopds_books.html:36 views.py:206 views.py:210
+msgid "Bookshelf"
+msgstr "Книжная полка"
+
+#: templates/partials/header.html:28
+msgid "Settings"
+msgstr "Настройки"
+
+#: templates/partials/header.html:29 views.py:569
+msgid "Logout"
+msgstr "Выход"
+
+#: templates/partials/header.html:31 views.py:533
+msgid "Login"
+msgstr "Вход"
+
+#: templates/partials/header.html:36 templates/partials/tabbar.html:1
+msgid "Sections"
+msgstr "Разделы"
+
+#: templates/partials/header.html:37 views.py:395
+msgid "Catalogs"
+msgstr "Каталоги"
+
+#: templates/partials/header.html:38 templates/sopds_selectbook.html:5
+#: views.py:154 views.py:159 views.py:172 views.py:185 views.py:194
+#: views.py:197 views.py:206 views.py:210 views.py:220 views.py:233
+#: views.py:418
+msgid "Books"
+msgstr "Книги"
+
+#: templates/partials/header.html:39 templates/partials/tabbar.html:4
+#: templates/sopds_selectauthor.html:5 views.py:334 views.py:443
+msgid "Authors"
+msgstr "Авторы"
+
+#: templates/partials/header.html:41 templates/partials/tabbar.html:9
+#: templates/sopds_selectgenres.html:6 views.py:488 views.py:492
+msgid "Genres"
+msgstr "Жанры"
+
+#: templates/partials/load_more.html:4
+msgid "Show more"
+msgstr "Показать ещё"
+
+#: templates/partials/load_more.html:5
+msgid "Back to the first page"
+msgstr "К первой странице"
+
+#: templates/partials/tabbar.html:2
+msgid "Catalog"
+msgstr "Каталог"
+
+#: templates/partials/tabbar.html:3 views.py:154
+msgctxt "noun"
+msgid "Search"
+msgstr "Поиск"
+
+#: templates/partials/tabbar.html:7
+msgid "Shelf"
+msgstr "Полка"
+
+#: templates/sopds_authors.html:6
+#, python-format
+msgid "Found %(n)s author"
+msgid_plural "Found %(n)s authors"
+msgstr[0] "Найден %(n)s автор"
+msgstr[1] "Найдено %(n)s автора"
+msgstr[2] "Найдено %(n)s авторов"
+msgstr[3] "Найдено %(n)s автора"
+
+#: templates/sopds_authors.html:9 templates/sopds_selectgenres.html:10
+#: templates/sopds_selectgenres.html:19 templates/sopds_series.html:9
+#, python-format
+msgid "%(n)s book"
+msgid_plural "%(n)s books"
+msgstr[0] "%(n)s книга"
+msgstr[1] "%(n)s книги"
+msgstr[2] "%(n)s книг"
+msgstr[3] "%(n)s книги"
+
+#: templates/sopds_books.html:5
+msgid "Type at least 3 characters to search."
+msgstr "Введите хотя бы 3 символа для поиска."
+
+#: templates/sopds_books.html:9
+msgid "Confirm to clear your bookshelf."
+msgstr "Подтвердите очистку Вашей книжной полки."
+
+#: templates/sopds_books.html:10
+msgid "Clear bookshelf"
+msgstr "Очистить книжную полку"
+
+#: templates/sopds_books.html:29
+msgid "Delete from bookshelf"
+msgstr "Удалить с книжной полки"
+
+#: templates/sopds_books.html:37
+msgid "The bookshelf is empty. Downloaded books appear here."
+msgstr "Книжная полка пуста. Сюда попадают скачанные книги."
+
+#: templates/sopds_books.html:40
+#, python-format
+msgid "Found %(n)s book"
+msgid_plural "Found %(n)s books"
+msgstr[0] "Найдена %(n)s книга"
+msgstr[1] "Найдено %(n)s книги"
+msgstr[2] "Найдено %(n)s книг"
+msgstr[3] "Найдено %(n)s книги"
+
+#: templates/sopds_books.html:51
+#, python-format
+msgid "%(n)s edition"
+msgid_plural "%(n)s editions"
+msgstr[0] "%(n)s издание"
+msgstr[1] "%(n)s издания"
+msgstr[2] "%(n)s изданий"
+msgstr[3] "%(n)s издания"
+
+#: templates/sopds_catalogs.html:8
+msgid "Folder"
+msgstr "Папка"
+
+#: templates/sopds_footer.html:5
 msgid "STATISTICS"
 msgstr "СТАТИСТИКА"
 
-#: .\sopds_web_backend\templates\sopds_footer.html:25
-msgid "This сatalog contains:"
-msgstr "Этот каталог содержит:"
+#: templates/sopds_footer.html:6
+#, python-format
+msgid "Books: %(b)s · authors: %(a)s · genres: %(g)s · series: %(s)s"
+msgstr "Книг: %(b)s · авторов: %(a)s · жанров: %(g)s · серий: %(s)s"
 
-#: .\sopds_web_backend\templates\sopds_footer.html:26
-msgid "books,"
-msgstr "книг,"
-
-#: .\sopds_web_backend\templates\sopds_footer.html:27
-msgid "authors,"
-msgstr "авторов,"
-
-#: .\sopds_web_backend\templates\sopds_footer.html:28
-msgid "genres and"
-msgstr "жанров и"
-
-#: .\sopds_web_backend\templates\sopds_footer.html:29
-msgid "series."
-msgstr "серий."
-
-#: .\sopds_web_backend\templates\sopds_footer.html:32
+#: templates/sopds_footer.html:7
 msgid "Last collection scan date:"
 msgstr "Дата последнего сканирования:"
 
-#: .\sopds_web_backend\templates\sopds_footer.html:33
+#: templates/sopds_footer.html:7
 msgid "Never"
 msgstr "Никогда"
 
-#: .\sopds_web_backend\templates\sopds_footer.html:38
+#: templates/sopds_footer.html:13
 msgid "RANDOM BOOK"
 msgstr "СЛУЧАЙНАЯ КНИГА"
 
-#: .\sopds_web_backend\templates\sopds_hello.html:7
+#: templates/sopds_hello.html:7 templates/sopds_hello.html:10
 msgid "Hello"
 msgstr "Здравствуйте"
 
-#: .\sopds_web_backend\templates\sopds_hello.html:7
+#: templates/sopds_hello.html:8
+msgid "Home library"
+msgstr "Домашняя библиотека"
+
+#: templates/sopds_hello.html:10
 msgid "Guest"
 msgstr "Гость"
 
-#: .\sopds_web_backend\templates\sopds_hello.html:9
+#: templates/sopds_hello.html:11
+msgid "Library"
+msgstr "Библиотека"
+
+#: templates/sopds_hello.html:12
 msgid ""
 "Simple OPDS Catalog - is a free program for Linux and Windows, which allows "
 "for the rapid creation of electronic OPDS-catalog books. OPDS (Open "
-"Publication Distribution System) directory allows you to access your library "
-"through the Internet with many devices for reading electronic books, "
+"Publication Distribution System) directory allows you to access your library"
+" through the Internet with many devices for reading electronic books, "
 "tablets, smartphones, etc. More about the program can be found on the "
 "project website:"
 msgstr ""
 "Simple OPDS Catalog - Бесплатная программа для операционных систем Linux и "
 "Windows, предназначенная для быстрого создания электронного OPDS-каталога "
-"книг. OPDS (Open Publication Distribution System) каталог позволяет получать "
-"доступ к Вашей библиотеке через Интернет с большинства устройств для чтения "
-"электронных книг, планшетов, смартфонов и т.д. Дополнительную информацию о "
+"книг. OPDS (Open Publication Distribution System) каталог позволяет получать"
+" доступ к Вашей библиотеке через Интернет с большинства устройств для чтения"
+" электронных книг, планшетов, смартфонов и т.д. Дополнительную информацию о "
 "программе Вы сможете найти на Web-сайте проекта:"
 
-#: .\sopds_web_backend\templates\sopds_login.html:9
-msgid "Username"
-msgstr "Имя пользователя"
-
-#: .\sopds_web_backend\templates\sopds_login.html:10
-msgid "Enter Username"
-msgstr "Введите имя"
-
-#: .\sopds_web_backend\templates\sopds_login.html:12
-msgid "Password"
-msgstr "Пароль"
-
-#: .\sopds_web_backend\templates\sopds_login.html:13
-msgid "Enter Password"
-msgstr "Введите пароль"
-
-#: .\sopds_web_backend\templates\sopds_login.html:15
+#: templates/sopds_login.html:6 templates/sopds_login.html:17
 msgid "Log in"
 msgstr "Вход"
 
-#: .\sopds_web_backend\templates\sopds_logo.html:14
-#: .\sopds_web_backend\views.py:288 .\sopds_web_backend\views.py:330
-msgid "Search"
-msgstr "Найти"
+#: templates/sopds_login.html:9
+msgid "Username"
+msgstr "Имя пользователя"
 
-#: .\sopds_web_backend\templates\sopds_logo.html:26
-msgid "Choose Search Type:"
-msgstr "Выберите тип поиска:"
+#: templates/sopds_login.html:11
+msgid "Enter Username"
+msgstr "Введите имя"
 
-#: .\sopds_web_backend\templates\sopds_logo.html:27
-msgid "Title"
-msgstr "Название"
+#: templates/sopds_login.html:13
+msgid "Password"
+msgstr "Пароль"
 
-#: .\sopds_web_backend\templates\sopds_logo.html:28
-msgid "Author"
-msgstr "Автор"
+#: templates/sopds_login.html:15
+msgid "Enter Password"
+msgstr "Введите пароль"
 
-#: .\sopds_web_backend\templates\sopds_logo.html:29
-#: .\sopds_web_backend\templates\sopds_menu.html:10
-#: .\sopds_web_backend\templates\sopds_menu.html:33
-#: .\sopds_web_backend\views.py:288 .\sopds_web_backend\views.py:504
-msgid "Series"
-msgstr "Серии"
+#: templates/sopds_selectgenres.html:11
+msgid "Open section"
+msgstr "Открыть раздел"
 
-#: .\sopds_web_backend\templates\sopds_logo.html:38
-msgid "Life should be filled with books that are filled with life."
-msgstr "Жизнь должна быть наполнена книгами, которые наполнены жизнью."
+#: templates/sopds_selectgenres.html:16
+msgid "All genres"
+msgstr "Все жанры"
 
-#: .\sopds_web_backend\templates\sopds_menu.html:6
-#: .\sopds_web_backend\templates\sopds_menu.html:16
-#: .\sopds_web_backend\views.py:393
-msgid "Catalogs"
-msgstr "Каталоги"
-
-#: .\sopds_web_backend\templates\sopds_menu.html:7
-#: .\sopds_web_backend\templates\sopds_menu.html:17
-#: .\sopds_web_backend\views.py:98 .\sopds_web_backend\views.py:104
-#: .\sopds_web_backend\views.py:117 .\sopds_web_backend\views.py:130
-#: .\sopds_web_backend\views.py:139 .\sopds_web_backend\views.py:142
-#: .\sopds_web_backend\views.py:151 .\sopds_web_backend\views.py:155
-#: .\sopds_web_backend\views.py:165 .\sopds_web_backend\views.py:177
-#: .\sopds_web_backend\views.py:430
-msgid "Books"
-msgstr "Книги"
-
-#: .\sopds_web_backend\templates\sopds_menu.html:8
-#: .\sopds_web_backend\templates\sopds_menu.html:24
-#: .\sopds_web_backend\views.py:330 .\sopds_web_backend\views.py:467
-msgid "Authors"
-msgstr "Авторы"
-
-#: .\sopds_web_backend\templates\sopds_menu.html:9
-#: .\sopds_web_backend\templates\sopds_menu.html:31
-#: .\sopds_web_backend\views.py:522 .\sopds_web_backend\views.py:526
-msgid "Genres"
-msgstr "Жанры"
-
-#: .\sopds_web_backend\templates\sopds_selectauthor.html:16
+#: templates/sopds_series.html:6
 #, python-format
-msgid "Total: %(chars_cnt)s authors."
-msgstr "Всего: %(chars_cnt)s авторов."
+msgid "Found %(n)s series"
+msgid_plural "Found %(n)s series"
+msgstr[0] "Найдена %(n)s серия"
+msgstr[1] "Найдено %(n)s серии"
+msgstr[2] "Найдено %(n)s серий"
+msgstr[3] "Найдено %(n)s серии"
 
-#: .\sopds_web_backend\templates\sopds_selectbook.html:16
-#, python-format
-msgid "Total: %(chars_cnt)s books."
-msgstr "Всего: %(chars_cnt)s книг."
+#: views.py:159
+msgid "Поиск по названию"
+msgstr "Поиск по названию"
 
-#: .\sopds_web_backend\templates\sopds_selectgenres.html:16
-#, python-format
-msgid "Total: %(g_num_book)s books."
-msgstr "Всего: %(g_num_book)s книг."
-
-#: .\sopds_web_backend\templates\sopds_selectseries.html:16
-#, python-format
-msgid "Total: %(chars_cnt)s series."
-msgstr "Всего: %(chars_cnt)s серий."
-
-#: .\sopds_web_backend\templates\sopds_series.html:8
-#, python-format
-msgid "Total: %(s_book_count)s books."
-msgstr "Всего: %(s_book_count)s книг."
-
-#: .\sopds_web_backend\templates\sopds_top.html:19
-#: .\sopds_web_backend\views.py:595
-msgid "Logout"
-msgstr "Выход"
-
-#: .\sopds_web_backend\templates\sopds_top.html:21
-msgid "Settings"
-msgstr "Настройки"
-
-#: .\sopds_web_backend\templates\sopds_top.html:24
-#: .\sopds_web_backend\views.py:563
-msgid "Login"
-msgstr "Вход"
-
-#: .\sopds_web_backend\views.py:98 .\sopds_web_backend\views.py:104
-msgid "Search by title"
-msgstr "Поиск по наименованию"
-
-#: .\sopds_web_backend\views.py:117
-msgid "Search by author"
+#: views.py:172
+msgid "Поиск по автору"
 msgstr "Поиск по автору"
 
-#: .\sopds_web_backend\views.py:130
-msgid "Search by series"
+#: views.py:185
+msgid "Поиск по серии"
 msgstr "Поиск по серии"
 
-#: .\sopds_web_backend\views.py:139 .\sopds_web_backend\views.py:142
-msgid "Search by genre"
+#: views.py:194 views.py:197
+msgid "Поиск по жанру"
 msgstr "Поиск по жанру"
 
-#: .\sopds_web_backend\views.py:151 .\sopds_web_backend\views.py:155
-msgid "Bookshelf"
-msgstr "Книжная полка"
-
-#: .\sopds_web_backend\views.py:165
+#: views.py:220
 msgid "Doubles for book"
 msgstr "Дубликаты книги"
 
-#: .\sopds_web_backend\views.py:390
+#: views.py:392
 msgid "ROOT"
 msgstr "НАЧАЛО"
 
-#: .\sopds_web_backend\views.py:430 .\sopds_web_backend\views.py:467
-#: .\sopds_web_backend\views.py:504 .\sopds_web_backend\views.py:522
-#: .\sopds_web_backend\views.py:526
+#: views.py:418 views.py:443 views.py:468 views.py:488 views.py:492
 msgid "Select"
 msgstr "Выбор"
 
-#: .\sopds_web_backend\views.py:558
+#: views.py:528
 msgid "HOME"
 msgstr "ГЛАВНАЯ"
 
-#: .\sopds_web_backend\views.py:579
+#: views.py:553
 msgid "This account is not active!"
 msgstr "Учетная запись не активна!"
 
-#: .\sopds_web_backend\views.py:583
+#: views.py:557
 msgid "User does not exist or the password is incorrect!"
 msgstr "Пользователь не существует или введен неправильный пароль!"

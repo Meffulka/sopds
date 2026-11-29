@@ -1,14 +1,19 @@
 from random import randint
 
+from django.db.models import Q
+from django.http import HttpResponse
 from django.shortcuts import render, redirect
+from django.utils.cache import patch_vary_headers
+from django.views.decorators.http import require_POST
 from django.template.context_processors import csrf
 from django.db.models import Count, Min
-from django.utils.translation import gettext as _
+from django.utils.translation import gettext as _, pgettext
 from django.contrib.auth import authenticate, login, logout, REDIRECT_FIELD_NAME
 from django.contrib.auth.decorators import user_passes_test
 from django.views.decorators.vary import vary_on_headers
 from django.utils import translation
 from django.urls import reverse, reverse_lazy
+from django.utils.http import url_has_allowed_host_and_scheme
 
 from opds_catalog import models
 from opds_catalog.models import Book, Author, Series, bookshelf, Counter, Catalog, Genre, lang_menu, catalog_version
@@ -21,6 +26,42 @@ from opds_catalog.annotations import ANNOTATION_NOT_YET
 from opds_catalog.book_rows import book_item, book_page, with_relations
 
 from sopds_web_backend.settings import HALF_PAGES_LINKS
+
+# Search form scopes (header segmented switch) -> what to search.
+SEARCH_SCOPES = ('all', 'title', 'author', 'series')
+LIVE_SEARCH_MIN = 3
+
+
+def is_htmx(request):
+    return request.headers.get('HX-Request') == 'true'
+
+
+def render_page(request, template, args):
+    """Render a full page, or only its content blocks for an HTMX request."""
+    if is_htmx(request):
+        args['base_template'] = 'sopds_partial.html'
+    paginator = args.get('paginator')
+    if paginator:
+        query = request.GET.copy()
+        query['page'] = paginator['next_page_number']
+        args['next_query'] = query.urlencode()
+        query['page'] = 1
+        args['first_query'] = query.urlencode()
+    response = render(request, template, args)
+    patch_vary_headers(response, ('HX-Request',))
+    return response
+
+
+def search_all_books(terms):
+    """Header search scope 'all': title or author name contains ``terms``."""
+    norm = search.normalize_search(terms)
+    return (Book.objects.filter(Q(search_title__contains=norm) | Q(authors__search_full_name__contains=norm))
+            .distinct().order_by('search_title', '-docdate'))
+
+
+def alphabet_trail(chars):
+    """'Мак' -> ['М', 'Ма', 'Мак'] for the drill-down breadcrumb."""
+    return [chars[:i] for i in range(1, len(chars) + 1)]
 
 def random_book():
     """A random book in two indexed queries (no OFFSET scan); never reads archives or writes."""
@@ -86,18 +127,35 @@ def SearchBooksView(request):
     args = {}
     args.update(csrf(request))
 
+    args['current'] = 'search'
+    scope = request.GET.get('scope')
+    if scope not in SEARCH_SCOPES:
+        scope = None
+    if scope == 'author':
+        return SearchAuthorsView(request)
+    if scope == 'series':
+        return SearchSeriesView(request)
+
     if request.GET:
-        searchtype = request.GET.get('searchtype', 'm')
+        searchtype = 'm' if scope == 'title' else request.GET.get('searchtype', 'm')
         searchterms = request.GET.get('searchterms', '')
-        #searchterms0 = int(request.POST.get('searchterms0', ''))
         page_num = int(request.GET.get('page', '1'))
         page_num = page_num if page_num>0 else 1
-        
-        #if (len(searchterms)<3) and (searchtype in ('m', 'b', 'e')):
-        #    args['errormsg'] = 'Too few symbols in search string !';
-        #    return render_to_response('sopds_error.html', args)
-        
-        if searchtype in search.SEARCH_LOOKUPS:
+        args['scope'] = scope or ('title' if searchtype == 'm' else None)
+        args['searchterms'] = searchterms
+
+        if is_htmx(request) and (scope or searchtype == 'm') and len(searchterms.strip()) < LIVE_SEARCH_MIN:
+            # live search fires from the header box; never run a 1-2 char "contains" scan
+            args['short_query'] = True
+            return render_page(request, 'sopds_books.html', args)
+
+        if scope == 'all':
+            searchtype = 'all'
+            books = search_all_books(searchterms)
+            args['breadcrumbs'] = [_('Books'), pgettext('noun', 'Search'), searchterms]
+            args['searchobject'] = 'title'
+
+        elif searchtype in search.SEARCH_LOOKUPS:
             books = search.search_books(searchtype, searchterms)
             args['breadcrumbs'] = [_('Books'),_('Поиск по названию'),searchterms]
             args['searchobject'] = 'title'
@@ -172,10 +230,10 @@ def SearchBooksView(request):
                 book_id = 0
                 #mbook = None
             books = Book.objects.filter(id=book_id) 
-            args['breadcrumbs'] = [_('Books'),books[0].title]
-            #books = Book.objects.filter(title=mbook.title, authors__in=mbook.authors.all()).distinct().order_by('-docdate')                
-            #args['breadcrumbs'] = [_('Books'),mbook.title]
+            mbook = books.first()
+            args['breadcrumbs'] = [_('Books'), mbook.title if mbook else '']
             args['searchobject'] = 'title'
+            args['detail'] = True
         
         # Фильтруем дубликаты и формируем выдачу затребованной страницы
         summary_DOUBLES_HIDE = config.SOPDS_DOUBLES_HIDE and (searchtype != 'd')
@@ -183,19 +241,22 @@ def SearchBooksView(request):
                               lambda a, b: a.upper() == b.upper(), HALF_PAGES_LINKS, web=True,
                               user=request.user if config.SOPDS_AUTH else None)
               
+        if searchtype == 'i' and items:
+            # one book: show how many other editions exist (book_page only folds neighbours)
+            items[0]['doubles'] = search.book_doubles(mbook).exclude(avail=0).count()
+
         args['paginator'] = op.get_data_dict()
-        args['searchterms']=searchterms;
+        args['total'] = op.total
         args['searchtype']=searchtype;
         args['books']=items   
-        args['current'] = 'search'
-        args['cache_id']='%s:%s:%s'%(searchterms,searchtype,op.number)
+        args['cache_id']='books:%s:%s:%s'%(searchterms,searchtype,op.number)
         # changes on bookshelf should be refreshed immediatelly
         if searchtype == 'u':
             args['cache_t'] = 0
         else:
             args['cache_t'] = config.SOPDS_CACHE_TIME
         
-    return render(request,'sopds_books.html', args)
+    return render_page(request, 'sopds_books.html', args)
 
 @vary_on_headers("Accept-Language")
 @sopds_login(url='web:login')
@@ -233,10 +294,12 @@ def SearchSeriesView(request):
         args['searchobject'] = 'series'
         args['current'] = 'search'        
         args['breadcrumbs'] = [_('Series'),_('Search'),searchterms]
-        args['cache_id']='%s:%s:%s'%(searchterms,searchtype,op.number)
+        args['total'] = op.total
+        args['scope'] = 'series' if searchtype == 'm' else None
+        args['cache_id']='series:%s:%s:%s'%(searchterms,searchtype,op.number)
         args['cache_t']=config.SOPDS_CACHE_TIME
 
-    return render(request,'sopds_series.html', args)
+    return render_page(request, 'sopds_series.html', args)
 
 @vary_on_headers("Accept-Language")
 @sopds_login(url='web:login')
@@ -270,10 +333,12 @@ def SearchAuthorsView(request):
         args['searchobject'] = 'author'
         args['current'] = 'search'       
         args['breadcrumbs'] = [_('Authors'),_('Search'),searchterms]
-        args['cache_id']='%s:%s:%s'%(searchterms,searchtype,op.number)
+        args['total'] = op.total
+        args['scope'] = 'author' if searchtype == 'm' else None
+        args['cache_id']='authors:%s:%s:%s'%(searchterms,searchtype,op.number)
         args['cache_t']=config.SOPDS_CACHE_TIME
-                                    
-    return render(request,'sopds_authors.html', args)
+
+    return render_page(request, 'sopds_authors.html', args)
 
 @vary_on_headers("Accept-Language")
 @sopds_login(url='web:login')
@@ -332,7 +397,7 @@ def CatalogsView(request):
     args['cache_id'] = '%s:%s:%s' % (args['current'],cat_id, op.number)
     args['cache_t'] = config.SOPDS_CACHE_TIME
       
-    return render(request,'sopds_catalogs.html', args)  
+    return render_page(request, 'sopds_catalogs.html', args)  
 
 @vary_on_headers("Accept-Language")
 @sopds_login(url='web:login')
@@ -355,7 +420,9 @@ def BooksView(request):
     args['cache_id'] = '%s:%s:%s' % (args['current'],lang_code, chars)
     args['cache_t'] = config.SOPDS_CACHE_TIME
       
-    return render(request,'sopds_selectbook.html', args)      
+    args['chars'] = chars
+    args['trail'] = alphabet_trail(chars)
+    return render_page(request, 'sopds_selectbook.html', args)      
 
 @vary_on_headers("Accept-Language")
 @sopds_login(url='web:login')
@@ -378,7 +445,9 @@ def AuthorsView(request):
     args['cache_id'] = '%s:%s:%s' % (args['current'],lang_code, chars)
     args['cache_t'] = config.SOPDS_CACHE_TIME
       
-    return render(request,'sopds_selectauthor.html', args)
+    args['chars'] = chars
+    args['trail'] = alphabet_trail(chars)
+    return render_page(request, 'sopds_selectauthor.html', args)
 
 @vary_on_headers("Accept-Language")
 @sopds_login(url='web:login')
@@ -401,7 +470,9 @@ def SeriesView(request):
     args['cache_id'] = '%s:%s:%s' % (args['current'],lang_code, chars)
     args['cache_t'] = config.SOPDS_CACHE_TIME
       
-    return render(request,'sopds_selectseries.html', args)
+    args['chars'] = chars
+    args['trail'] = alphabet_trail(chars)
+    return render_page(request, 'sopds_selectseries.html', args)
 
 @vary_on_headers("Accept-Language")
 @sopds_login(url='web:login')
@@ -427,26 +498,30 @@ def GenresView(request):
     args['cache_id'] = '%s:%s' % (args['current'],section_id)
     args['cache_t'] = config.SOPDS_CACHE_TIME
        
-    return render(request,'sopds_selectgenres.html', args)
+    return render_page(request, 'sopds_selectgenres.html', args)
 
-@vary_on_headers("Accept-Language")
+@require_POST
 @sopds_login(url='web:login')
 def BSDelView(request):
-    if request.GET:
-        book = request.GET.get('book', None)
-    else:
-        book = None
-       
-    book = int(book)
-       
-    bookshelf.objects.filter(user=request.user, book=book).delete()
-    
-    return redirect("%s?searchtype=u"%reverse("web:searchbooks"))
+    """Remove one book from the user's bookshelf (POST + CSRF; GET is 405)."""
+    try:
+        book = int(request.POST.get('book', ''))
+    except ValueError:
+        return HttpResponse(status=400)
+    if request.user.is_authenticated:
+        bookshelf.objects.filter(user=request.user, book=book).delete()
+    if is_htmx(request):
+        return HttpResponse('')  # the shelf tile is swapped out with nothing
+    return redirect("%s?searchtype=u" % reverse("web:searchbooks"))
 
-@vary_on_headers("Accept-Language")
+@require_POST
 @sopds_login(url='web:login')
 def BSClearView(request):
-    bookshelf.objects.filter(user=request.user).delete()
+    """Clear the user's bookshelf (POST + CSRF; GET is 405)."""
+    if request.user.is_authenticated:
+        bookshelf.objects.filter(user=request.user).delete()
+    if is_htmx(request):
+        return HttpResponse('', headers={'HX-Refresh': 'true'})
     return redirect("%s?searchtype=u" % reverse("web:searchbooks"))
     
 def hello(request):
@@ -464,7 +539,11 @@ def LoginView(request):
     except KeyError:
         return render(request, 'sopds_login.html', args)
     
-    next_url = request.GET.get('next',reverse("web:main"))
+    args['username'] = username
+    next_url = request.GET.get('next', '')
+    if not url_has_allowed_host_and_scheme(next_url, allowed_hosts={request.get_host()},
+                                           require_https=request.is_secure()):
+        next_url = reverse("web:main")
 
     user = authenticate(username=username, password=password)
     if user is not None:

@@ -1,23 +1,23 @@
-{% extends "sopds_main.html" %}
-{% load static %}
+{% extends base_template|default:"sopds_main.html" %}
 {% load i18n %}
 
 {% block body %}
-{% autoescape on %}
-<table>
-{%  for g in items %}
-<tr>
-	<td>
-	{% if not parent_id %}
-	   <a href="{% url "web:genre" %}?section={{g.section_id}}">{{ g.section }}</a>
-	{% else %}
-	   <a href="{% url "web:searchbooks" %}?searchtype=g&searchterms={{g.id}}">{{ g.subsection }}</a>
-	{% endif %}
-	<span style="font-size:80%">{% blocktrans with g_num_book=g.num_book %}Total: {{ g_num_book }} books.{% endblocktrans %}</span>
-	</td>
-</tr>		
+{% if not parent_id %}
+<h1>{% trans "Genres" %}</h1>
+<div class="acc">
+{% for g in items %}
+  <details hx-get="{% url "web:genre" %}?section={{ g.section_id }}" hx-trigger="toggle once" hx-target="find .sub" hx-select=".list">
+    <summary>{{ g.section }} <span class="count">{% blocktrans count n=g.num_book %}{{ n }} book{% plural %}{{ n }} books{% endblocktrans %}</span></summary>
+    <div class="sub"><p><a class="btn" href="{% url "web:genre" %}?section={{ g.section_id }}">{% trans "Open section" %}</a></p></div>
+  </details>
 {% endfor %}
-</table>
-{% endautoescape %}
-
-{% endblock %}  {# body #}
+</div>
+{% else %}
+<p class="meta-line"><a href="{% url "web:genre" %}">{% trans "All genres" %}</a></p>
+<ul class="list">
+{% for g in items %}
+  <li><a href="{% url "web:searchbooks" %}?searchtype=g&amp;searchterms={{ g.id }}"><span class="name">{{ g.subsection }}</span><span class="count">{% blocktrans count n=g.num_book %}{{ n }} book{% plural %}{{ n }} books{% endblocktrans %}</span></a></li>
+{% endfor %}
+</ul>
+{% endif %}
+{% endblock %}
