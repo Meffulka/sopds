@@ -9,15 +9,20 @@ from django.core.paginator import Paginator
 from django.core.cache import cache
 from django.db.models import CharField, Count, F, Func, Max, OuterRef, Subquery, Value
 
-from opds_catalog import opdsdb
+from opds_catalog import annotations, opdsdb
 from opds_catalog import settings as opds_settings
 from opds_catalog.models import Book, bauthor
+from opds_catalog.models import catalog_version
 from opds_catalog.search import normalize_search
 
 logger = logging.getLogger("sopds.telebot")
 
-INPX_PLACEHOLDER = "NotYet"
-ANNOTATION_STRIP = " '\\&\n-.#`"
+# Hard cap of grouped result rows kept (and cached) per query: a broad 3-letter query can match
+# 100k+ books; nobody pages through that, and the user is told to refine the query instead.
+MAX_RESULTS = 1000
+# Above this many matched books doubles are not grouped: the per-book author-key subquery over
+# 100k matches takes ~10 s, so a broad query gets a cheap ungrouped, truncated answer instead.
+GROUP_THRESHOLD = 3000
 
 
 @dataclass(frozen=True)
@@ -35,6 +40,8 @@ class SearchPage:
     num_pages: int
     count: int
     items: list = field(default_factory=list)
+    truncated: bool = False
+    grouped: bool = True  # False: too many matches, doubles were not merged
 
 
 @dataclass(frozen=True)
@@ -47,15 +54,38 @@ class BookCard:
     variants: list
 
 
+def _match_subqueries(term):
+    by_title = Book.objects.filter(search_title__contains=term).values("id")
+    by_author = bauthor.objects.filter(author__search_full_name__contains=term).values("book_id")
+    return by_title, by_author
+
+
+def _probe_ids(query):
+    """At most ``GROUP_THRESHOLD + 1`` matched ids, cheaply.
+
+    UNION ALL (no dedup) lets PostgreSQL stop at the LIMIT instead of materialising every match;
+    duplicates are dropped here.
+    """
+    by_title, by_author = _match_subqueries(normalize_search(query))
+    ids = by_title.union(by_author, all=True)[:GROUP_THRESHOLD + 1]
+    return list(dict.fromkeys(row[0] for row in ids.values_list()))
+
+
 def _matching_books(query):
     term = normalize_search(query)
-    # Two index-backed lookups (trigram on title, trigram on author) merged in Python.
+    # Both lookups stay in SQL: each branch is a plain trigram-index scan (title / author) and the
+    # ids are merged by UNION inside "id IN (...)", so no id list ever travels through Python.
     # "title LIKE x OR id IN (subquery)" defeats the trigram index: PostgreSQL falls back to a
     # sequential scan of the whole book table (~3.5 s per query on 1.1M books).
-    ids = set(Book.objects.filter(search_title__contains=term).values_list("id", flat=True))
-    ids.update(bauthor.objects.filter(author__search_full_name__contains=term)
-               .values_list("book_id", flat=True))
-    return Book.objects.filter(id__in=ids)
+    by_title, by_author = _match_subqueries(term)
+    return Book.objects.filter(id__in=by_title.union(by_author))
+
+
+def _broad_rows(ids):
+    """Ungrouped rows of the first ``MAX_RESULTS`` probed ids, ordered by title inside that set."""
+    capped = ids[:MAX_RESULTS]
+    return list(Book.objects.filter(id__in=capped).order_by("search_title", "-docdate", "id")
+                .values_list("id", "title"))
 
 
 def _author_key():
@@ -98,31 +128,41 @@ SEARCH_CACHE_TTL = 300  # seconds; a user pages through results within a few min
 
 
 def _cached_rows(query):
-    """Grouped search result as ``[(rep_id, rep_title, doubles)]``, cached per normalized query.
+    """Capped search result: ``([(rep_id, rep_title, doubles)], truncated, grouped)``, cached per
+    normalized query.
 
     Grouping doubles over thousands of matches is the expensive part of a search; paging
     re-used to run it twice per page (count + slice). New scans show up after the TTL.
+    Only the first ``MAX_RESULTS`` rows are fetched and cached; one extra row detects truncation.
     """
     hide = bool(config.SOPDS_DOUBLES_HIDE)
-    digest = hashlib.sha1(("%s|%d" % (normalize_search(query), hide)).encode()).hexdigest()
+    digest = hashlib.sha1(("%s|%d|%s" % (normalize_search(query), hide, catalog_version())).encode()).hexdigest()
     key = "telebot:search:" + digest
-    rows = cache.get(key)
-    if rows is None:
-        rows = [(r["rep_id"], r["rep_title"], r.get("doubles", 1)) for r in _rows(query)]
-        cache.set(key, rows, SEARCH_CACHE_TTL)
-    return rows
+    cached = cache.get(key)
+    if cached is None:
+        ids = _probe_ids(query) if hide else []
+        if len(ids) > GROUP_THRESHOLD:
+            rows = [(i, t, 1) for i, t in _broad_rows(ids)]
+            cached = (rows, True, False)
+        else:
+            rows = [(r["rep_id"], r["rep_title"], r.get("doubles", 1))
+                    for r in _rows(query)[:MAX_RESULTS + 1]]
+            cached = (rows[:MAX_RESULTS], len(rows) > MAX_RESULTS, True)
+        cache.set(key, cached, SEARCH_CACHE_TTL)
+    return cached
 
 
 def search_page(query, page, per_page):
     """One page of books whose title or author matches ``query``; ``page`` is clamped to range."""
-    paginator = Paginator(_cached_rows(query), per_page)
+    all_rows, truncated, grouped = _cached_rows(query)
+    paginator = Paginator(all_rows, per_page)
     current = paginator.get_page(max(1, int(page)))
     rows = list(current.object_list)
     authors = authors_by_book([rep_id for rep_id, _, _ in rows]) if rows else {}
     items = [BookItem(id=rep_id, title=title, authors=authors.get(rep_id, ""), doubles=doubles)
              for rep_id, title, doubles in rows]
     return SearchPage(query=query, number=current.number, num_pages=paginator.num_pages,
-                      count=paginator.count, items=items)
+                      count=paginator.count, items=items, truncated=truncated, grouped=grouped)
 
 
 def variants_for(fmt):
@@ -140,22 +180,10 @@ def variants_for(fmt):
     return variants
 
 
-def _clean_annotation(text):
-    if isinstance(text, bytes):
-        text = text.decode("utf-8", "replace")
-    return (text or "").strip(ANNOTATION_STRIP)
-
-
 def _inpx_annotation(book):
     """INPX rows carry no annotation; read it from the book file once and store it."""
-    from book_tools.format import create_bookfile
-
-    from opds_catalog.services import book_files
-
     try:
-        with book_files.open_stream(book) as stream:
-            parsed = create_bookfile(stream, book.filename)
-        annotation = _clean_annotation(parsed.description)
+        annotation = annotations.extract_annotation(book)
     except Exception as exc:  # missing file or unparsable book: show the card without annotation
         logger.warning("No annotation for book %s: %s", book.id, exc)
         return ""
@@ -172,7 +200,7 @@ def book_card(book_id):
     if book is None:
         return None
     annotation = book.annotation or ""
-    if annotation == INPX_PLACEHOLDER:
+    if annotation == annotations.ANNOTATION_NOT_YET:
         annotation = _inpx_annotation(book) if book.cat_type == opdsdb.CAT_INP else ""
     return BookCard(id=book.id, title=book.title, authors=authors_by_book([book.id]).get(book.id, ""),
                     annotation=annotation, format=book.format, variants=variants_for(book.format))

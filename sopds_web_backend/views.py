@@ -16,7 +16,7 @@ from django.urls import reverse, reverse_lazy
 from django.utils.http import url_has_allowed_host_and_scheme
 
 from opds_catalog import models
-from opds_catalog.models import Book, Author, Series, bookshelf, Counter, Catalog, Genre, lang_menu
+from opds_catalog.models import Book, Author, Series, bookshelf, Counter, Catalog, Genre, lang_menu, catalog_version
 from opds_catalog import settings
 from opds_catalog import search
 from opds_catalog.services import book_files
@@ -97,7 +97,8 @@ def sopds_processor(request):
     args['cache_t']=0
     # fragment cache key part: never share cached HTML between users or languages
     user_pk = getattr(getattr(request, 'user', None), 'pk', None)
-    args['cache_vary'] = '%s:%s' % (user_pk or 'anon', translation.get_language())
+    # catalog_version: a finished scan invalidates every cached fragment
+    args['cache_vary'] = '%s:%s:%s' % (user_pk or 'anon', translation.get_language(), catalog_version())
 
     if config.SOPDS_ALPHABET_MENU:
         args['lang_menu'] = lang_menu

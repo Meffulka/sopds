@@ -78,3 +78,17 @@ msgstr "Скачайте его с сайта: %s"
 #: telebot/handlers.py
 msgid "Something went wrong, please try again later."
 msgstr "Что-то пошло не так, попробуйте позже."
+
+#: telebot/rendering.py
+#, python-format
+msgid "Showing the first %(count)s results, please refine your query."
+msgstr "Показаны первые %(count)s, уточните запрос."
+
+#: telebot/rendering.py
+#, python-format
+msgid ""
+"Too many matches: showing the first %(count)s without merging doubles, please "
+"refine your query."
+msgstr ""
+"Слишком много совпадений: показаны первые %(count)s без объединения дублей, "
+"уточните запрос."

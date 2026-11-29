@@ -81,9 +81,14 @@ mkdir -p "$BK" && chmod 700 "$BK"
 
 2. Дамп (~1-5 мин, оценка, замерить в 4.1):
 
+   Не стримить дамп через `kubectl exec ... > file`: поток обрезается без ошибки (см. «Уроки»).
+
    ```bash
-   kubectl --context $CTX -n $NS exec sopds-0 -- pg_dump -Fc -U sopds sopds > "$BK/sopds.dump"
-   pg_restore --list "$BK/sopds.dump" | head      # дамп читается, размер файла > 0
+   kubectl --context $CTX -n $NS exec sopds-0 -- su postgres -c \
+     "pg_dump -Fc -f /tmp/sopds.dump sopds && pg_restore --list /tmp/sopds.dump | grep -c 'FK CONSTRAINT' && sha256sum /tmp/sopds.dump" \
+     | tee "$BK/dump-pod.txt"
+   kubectl --context $CTX -n $NS cp --retries=10 sopds-0:/tmp/sopds.dump "$BK/sopds.dump"
+   shasum -a 256 "$BK/sopds.dump"                  # должен совпасть с последней строкой dump-pod.txt
    ```
 
 3. Остановка старого сервиса (начало простоя):
@@ -96,16 +101,36 @@ mkdir -p "$BK" && chmod 700 "$BK"
 
 ## 3. Восстановление в pg-home
 
-Клиент `pg_restore` должен быть версии не ниже 18: запускать в одноразовом поде `postgres:18` в `home-database`,
-пароль брать из секрета CNPG (имя секрета уточнить: `kubectl -n home-database get secret | grep sopds`).
+Клиент `pg_restore` должен быть версии не ниже 18. Восстанавливать из файла внутри временного пода `postgres:18`
+в `home-database`; пароль подставляется через `secretKeyRef`, не через командную строку. Целевая БД должна быть
+создана с `LC_CTYPE 'C.UTF-8'` (проверка: `select show_trgm('ёлка')` не пустой), иначе поиск по кириллице не использует индекс.
 
 ```bash
-kubectl --context $CTX -n home-database run pg-restore --rm -i --restart=Never --image=postgres:18 \
-  --env=PGPASSWORD="$(kubectl --context $CTX -n home-database get secret <cnpg-secret> -o jsonpath='{.data.password}' | base64 -d)" \
-  -- pg_restore --no-owner --role=sopds -h pg-home-rw -U sopds -d sopds < "$BK/sopds.dump"
+cat <<'YAML' | kubectl --context $CTX apply -f -
+apiVersion: v1
+kind: Pod
+metadata: {name: sopds-restore, namespace: home-database}
+spec:
+  restartPolicy: Never
+  containers:
+  - name: pg
+    image: postgres:18
+    command: ["sleep", "7200"]
+    env:
+    - {name: PGHOST, value: pg-home-rw}
+    - {name: PGUSER, value: sopds}
+    - {name: PGDATABASE, value: sopds}
+    - name: PGPASSWORD
+      valueFrom: {secretKeyRef: {name: sopds-db-credentials, key: password}}
+YAML
+kubectl --context $CTX -n home-database wait --for=condition=Ready pod/sopds-restore --timeout=300s
+kubectl --context $CTX -n home-database cp --retries=10 "$BK/sopds.dump" sopds-restore:/tmp/sopds.dump
+kubectl --context $CTX -n home-database exec sopds-restore -- sha256sum /tmp/sopds.dump   # сверить
+kubectl --context $CTX -n home-database exec sopds-restore -- sh -c \
+  'pg_restore --no-owner --role=sopds -d sopds -j4 /tmp/sopds.dump; psql -c ANALYZE'
+kubectl --context $CTX -n home-database delete pod sopds-restore
 ```
 
-Если `pg_restore` из stdin не работает на вашей версии, скопировать дамп в под (`kubectl cp`) и указать путь к файлу.
 Проверка: счётчики в `pg-home` (`select count(*) from opds_catalog_book;`) совпадают с `$BK/counts-old.txt` (шаг 2.1);
 старая БД после `scale 0` недоступна, поэтому сверка идёт по сохранённому файлу.
 
