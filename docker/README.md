@@ -30,6 +30,8 @@ PostgreSQL внутри образа **нет** — нужна внешняя Б
 | `SOPDS_ROOT_LIB`, `SOPDS_LANGUAGE`, `SOPDS_INPX_ENABLE` | для `sopds_init` | базовые настройки; применяются только если ключ ещё не задан |
 | `SOPDS_FB2TOEPUB`, `SOPDS_FB2TOMOBI` | нет (в образе: `convert/fb2c/fb2epub`, `convert/fb2c/fb2mobi`) | конвертеры (путь относительно корня приложения или абсолютный); только env, пусто — формат не предлагается |
 | `SOPDS_TEMP_DIR` | нет (по умолчанию `$TMPDIR/sopds`) | временный каталог конвертеров; только env |
+| `SOPDS_COVER_CACHE_DIR` | нет (по умолчанию `<SOPDS_TEMP_DIR>/covers`) | дисковый кэш обложек/миниатюр, общий для воркеров; эфемерный, можно удалять |
+| `SOPDS_CACHE_TIMEOUT`, `SOPDS_CACHE_MAX_ENTRIES` | нет (`600`, `2000`) | in-process кэш Django (LocMem): TTL в секундах и лимит записей на воркер |
 | `TELEGRAM_BOT_TOKEN` | для бота | токен бота; приоритетнее `SOPDS_TELEBOT_API_TOKEN` из админки; без токена бот завершается с кодом 1 |
 | `SOPDS_SITE_URL` | нет | публичный адрес сайта (`https://...`), значение по умолчанию для `SOPDS_TELEBOT_SITE_URL` — ссылки на файлы > 50 МБ |
 | `SOPDS_INPX_FILL_ANNOTATIONS` | нет (по умолчанию `false`) | извлекать аннотации INPX-книг при скане (иначе `sopds_util fill_annotations`) |

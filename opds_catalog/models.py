@@ -145,6 +145,25 @@ class CounterManager(models.Manager):
 
         return lastscan
 
+CATALOG_VERSION_TTL = 30
+
+
+def catalog_version():
+    """Changes whenever a scan finishes (the counters' update time); part of cache keys.
+
+    Memoized for CATALOG_VERSION_TTL seconds so pages do not pay a query each; a finished
+    scan becomes visible within that delay.
+    """
+    from django.core.cache import cache
+
+    version = cache.get("sopds:catalog_version")
+    if version is None:
+        lastscan = Counter.objects.get_lastscan()
+        version = int(lastscan.timestamp()) if lastscan else 0
+        cache.set("sopds:catalog_version", version, CATALOG_VERSION_TTL)
+    return version
+
+
 class Counter(models.Model):
     name = models.CharField(primary_key=True, null=False, blank=False, max_length=16)
     value = models.IntegerField(null=False, default=0)

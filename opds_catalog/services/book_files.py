@@ -88,6 +88,7 @@ class _ArchiveMemberStream:
         self._fz = open(archive_path, "rb")
         try:
             self._z = open_zip(self._fz)
+            self.size = self._z.getinfo(member).file_size
             self._fo = self._z.open(member)
         except Exception:
             self._fz.close()
@@ -125,15 +126,32 @@ class _ArchiveMemberStream:
         self.close()
 
 
+def open_book(book):
+    """Open the original book bytes; return ``(stream, size)`` (caller closes the stream).
+
+    The file / zip central directory is opened exactly once (no separate ``resolve``).
+    """
+    base = _base_path(book)
+    if book.cat_type == opdsdb.CAT_NORMAL:
+        path = os.path.join(base, book.filename)
+        try:
+            f = open(path, "rb")
+        except (FileNotFoundError, IsADirectoryError, NotADirectoryError) as exc:
+            raise BookFileNotFound(path) from exc
+        return f, os.fstat(f.fileno()).st_size
+    if book.cat_type in (opdsdb.CAT_ZIP, opdsdb.CAT_INP):
+        try:
+            stream = _ArchiveMemberStream(base, book.filename)
+        except (FileNotFoundError, IsADirectoryError, NotADirectoryError,
+                KeyError, zipfile.BadZipFile) as exc:
+            raise BookFileNotFound("%s:%s" % (base, book.filename)) from exc
+        return stream, stream.size
+    raise BookFileNotFound("unknown cat_type %r" % book.cat_type)
+
+
 def open_stream(book):
     """Open the original book bytes as a binary stream (caller closes it)."""
-    loc = resolve(book)
-    try:
-        if loc.archive is None:
-            return open(loc.path, "rb")
-        return _ArchiveMemberStream(loc.archive, loc.member)
-    except (FileNotFoundError, KeyError, zipfile.BadZipFile) as exc:
-        raise BookFileNotFound(loc.path) from exc
+    return open_book(book)[0]
 
 
 def file_name(book):

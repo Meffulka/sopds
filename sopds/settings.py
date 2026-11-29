@@ -13,6 +13,8 @@ All deployment configuration comes from environment variables (see sopds/env.py)
   LOG_LEVEL             default INFO
   SOPDS_FB2TOEPUB/SOPDS_FB2TOMOBI  converter paths, default empty (format not offered)
   SOPDS_TEMP_DIR        default $TMPDIR/sopds
+  SOPDS_COVER_CACHE_DIR cover/thumbnail disk cache, default <SOPDS_TEMP_DIR>/covers
+  SOPDS_CACHE_TIMEOUT / SOPDS_CACHE_MAX_ENTRIES  in-process cache, default 600 s / 2000
 
 Defaults of runtime (constance) settings, used until changed in admin:
   SOPDS_ROOT_LIB        default "books/"
@@ -156,6 +158,18 @@ SOPDS_INPX_FILL_ANNOTATIONS = env_bool("SOPDS_INPX_FILL_ANNOTATIONS", False)
 SOPDS_FB2TOEPUB = env_str("SOPDS_FB2TOEPUB", "")
 SOPDS_FB2TOMOBI = env_str("SOPDS_FB2TOMOBI", "")
 SOPDS_TEMP_DIR = env_str("SOPDS_TEMP_DIR", os.path.join(tempfile.gettempdir(), "sopds"))
+# Disk cache of covers/thumbnails (ephemeral; empty -> <SOPDS_TEMP_DIR>/covers).
+SOPDS_COVER_CACHE_DIR = env_str("SOPDS_COVER_CACHE_DIR", "")
+
+# Per-process cache (page fragments, telebot search). Bounded so a busy worker cannot
+# grow without limit; fragments are also keyed by the catalog version (last scan).
+CACHES = {
+    'default': {
+        'BACKEND': 'django.core.cache.backends.locmem.LocMemCache',
+        'TIMEOUT': env_int("SOPDS_CACHE_TIMEOUT", 600),
+        'OPTIONS': {'MAX_ENTRIES': env_int("SOPDS_CACHE_MAX_ENTRIES", 2000)},
+    },
+}
 
 CONSTANCE_BACKEND = 'sopds.constance_cache.RequestCachedDatabaseBackend'  # DB backend + per-request memo
 

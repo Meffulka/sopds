@@ -77,10 +77,26 @@ def detect_mime(file, original_filename):
 
     return mime
 
+def _needs_buffer(file):
+    """Parsers seek around; copy into memory only when seeking is impossible or costly.
+
+    Plain files are used in place. Compressed zip members claim to be seekable, but every
+    backward seek re-inflates from the start, so they are still buffered.
+    """
+    try:
+        if not file.seekable():
+            return True
+    except (AttributeError, ValueError):
+        return True
+    inner = getattr(file, '_fo', file)
+    return isinstance(inner, zipfile.ZipExtFile)
+
+
 def create_bookfile(file, original_filename):
     if isinstance(file, str):
         file = open(file, 'rb')
-    file = BytesIO(file.read())
+    if _needs_buffer(file):
+        file = BytesIO(file.read())
     mimetype = detect_mime(file,original_filename)
     if mimetype == Mimetype.EPUB:
         return EPub(file, original_filename)
