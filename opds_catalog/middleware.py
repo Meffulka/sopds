@@ -1,6 +1,3 @@
-import base64
-from django.http import HttpResponse
-from django.contrib import auth
 from django.utils import translation
 from django.middleware.cache import FetchFromCacheMiddleware as DjangoFetchFromCacheMiddleware
 from django.utils.deprecation import MiddlewareMixin
@@ -8,15 +5,19 @@ from django.utils.deprecation import MiddlewareMixin
 from constance import config
 
 
+from opds_catalog import basic_auth
+
+
 class BasicAuthMiddleware(object):
+    """Legacy entry point; prefer ``basic_auth.require_opds_auth``.
+
+    ``process_request`` returns None on success (``request.user`` set, no session)
+    or a 401 response.
+    """
     header = "HTTP_AUTHORIZATION"
 
     def unauthed(self):
-        response = HttpResponse("""<html><title>Auth required</title><body>
-                                <h1>Authorization Required</h1></body></html>""", content_type="text/html")
-        response['WWW-Authenticate'] = 'Basic realm="OPDS"'
-        response.status_code = 401
-        return response
+        return basic_auth.unauthorized()
 
     def process_request(self,request):
         if not config.SOPDS_AUTH:
@@ -35,23 +36,11 @@ class BasicAuthMiddleware(object):
         except KeyError:
             return self.unauthed()  
                     
-        try:
-            (auth_meth, auth_data) = authentication.split(' ',1)
-        except ValueError:
+        user = basic_auth.authenticate_basic(request) if authentication else None
+        if user is None:
             return self.unauthed()
-            
-        if 'basic' != auth_meth.lower():
-            return self.unauthed()
-        auth_data = base64.b64decode(auth_data.strip()).decode('utf-8')
-        username, password = auth_data.split(':',1)            
-
-        user = auth.authenticate(username=username, password=password)
-        if user and user.is_active:
-            request.user = user
-            auth.login(request, user)
-            return request
-
-        return self.unauthed()
+        request.user = user
+        return None
 
 
 class SOPDSLocaleMiddleware(MiddlewareMixin):

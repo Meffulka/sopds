@@ -25,7 +25,7 @@ from book_tools.format.mimetype import Mimetype
 from constance import config
 from PIL import Image
 
-from opds_catalog.middleware import BasicAuthMiddleware
+from opds_catalog.basic_auth import require_opds_auth
 from opds_catalog.auth import content_auth_required
 
 logger = logging.getLogger(__name__)
@@ -66,14 +66,11 @@ def _attachment(stream, filename, content_type, size):
 
 def Download(request, book_id, zip_flag):
     """ Загрузка файла книги """
+    denied = require_opds_auth(request)
+    if denied is not None:
+        return denied
     book = get_object_or_404(Book, id=book_id)
-
     if config.SOPDS_AUTH:
-        if not request.user.is_authenticated:
-            bau = BasicAuthMiddleware()
-            request = bau.process_request(request)
-            if not hasattr(request, 'user'):
-                return request
         if request.user.is_authenticated:
             bookshelf.objects.get_or_create(user=request.user, book=book)
 
