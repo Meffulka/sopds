@@ -4,9 +4,11 @@ ORM/file work lives in the synchronous ``telebot.services`` and runs in a worker
 thread through :func:`run_sync` (``close_old_connections`` before and after, so
 long-polling never holds a stale DB connection).
 """
+import asyncio
 import functools
 import logging
 import re
+from concurrent.futures import ThreadPoolExecutor
 
 from asgiref.sync import sync_to_async
 from django.db import close_old_connections
@@ -38,6 +40,18 @@ def _db_call(fn, *args):
 async def run_sync(fn, *args):
     """Run a blocking service call in a worker thread (not the event loop)."""
     return await sync_to_async(_db_call, thread_sensitive=False)(fn, *args)
+
+
+# File preparation (archive reads, fb2 conversion) is slow; it gets its own small pool so that
+# with CONCURRENT_UPDATES > 1 long conversions cannot occupy every default-executor thread
+# and starve searches.
+HEAVY_EXECUTOR = ThreadPoolExecutor(max_workers=2, thread_name_prefix="telebot-files")
+
+
+async def run_heavy(fn, *args):
+    """Like :func:`run_sync`, but on the dedicated conversion/upload pool."""
+    loop = asyncio.get_running_loop()
+    return await loop.run_in_executor(HEAVY_EXECUTOR, functools.partial(_db_call, fn, *args))
 
 
 def _options(context):
@@ -147,7 +161,7 @@ async def deliver(update: Update, context: ContextTypes.DEFAULT_TYPE):
             await run_sync(services.forget_file_id, ref.book_id, ref.variant)
 
     try:
-        delivery = await run_sync(services.prepare_file, ref.book_id, ref.variant, _options(context).site_url)
+        delivery = await run_heavy(services.prepare_file, ref.book_id, ref.variant, _options(context).site_url)
     except services.BookNotFound:
         await callback.message.reply_text(_("The book was not found, please repeat the search."))
         return

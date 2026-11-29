@@ -78,3 +78,8 @@ msgstr "Скачайте его с сайта: %s"
 #: telebot/handlers.py
 msgid "Something went wrong, please try again later."
 msgstr "Что-то пошло не так, попробуйте позже."
+
+#: telebot/rendering.py
+#, python-format
+msgid "Showing the first %(count)s results, please refine your query."
+msgstr "Показаны первые %(count)s, уточните запрос."

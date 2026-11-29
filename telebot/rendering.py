@@ -55,7 +55,10 @@ def _navigation(page):
 def render_page(page):
     """One result page as a single message: header, items (within the limit), navigation."""
     text = _("Found %(count)s books, page %(page)s of %(pages)s:") % dict(
-        count=page.count, page=page.number, pages=page.num_pages) + "\n\n"
+        count=page.count, page=page.number, pages=page.num_pages) + "\n"
+    if page.truncated:
+        text += _("Showing the first %(count)s results, please refine your query.") % dict(count=page.count) + "\n"
+    text += "\n"
     for item in page.items:
         chunk = _item_text(item)
         if len(text) + len(chunk) > MAX_MESSAGE:
