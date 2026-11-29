@@ -131,3 +131,30 @@ def test_inpx_placeholder_hidden_when_file_missing(make_book, tmp_path):
     book = make_book("Война и мир", annotation="NotYet", filename="1001.fb2",
                      path="lib.inpx/lib.inp/lib.zip", cat_type=opdsdb.CAT_INP)
     assert services.book_card(book.id).annotation == ""
+
+
+def test_doubles_merge_duplicate_author_rows_and_name_variants(make_book):
+    """Prod data has the same author stored as several rows ("Name" / "Name ") and with/without
+    patronymic; the old bot grouped such books, the new one must too."""
+    from opds_catalog.models import Author, bauthor
+
+    config.SOPDS_DOUBLES_HIDE = True
+    a1 = make_book("Грехи империи", authors=("Макклеллан Брайан",))
+    a2 = make_book("Грехи империи", authors=(), filename="b.fb2")
+    dup = Author.objects.create(full_name="Макклеллан Брайан ", search_full_name="МАККЛЕЛЛАН БРАЙАН ")
+    bauthor.objects.create(book=a2, author=dup)
+    p1 = make_book("Девид Макклелланд", authors=("Красова Ольга", "Петрова Юлия Игоревна"))
+    p2 = make_book("Девид Макклелланд", authors=("Петрова Юлия", "Красова Ольга"), filename="c.fb2")
+    other = make_book("Грехи империи", authors=("Другой Автор",), filename="d.fb2")
+
+    page = services.search_page("макклелл", 1, per_page=10)
+    by_title = {}
+    for item in page.items:
+        by_title.setdefault(item.title, []).append(item)
+    assert [i.doubles for i in by_title["Девид Макклелланд"]] == [2]
+    assert by_title["Девид Макклелланд"][0].id in (p1.id, p2.id)
+    sins = services.search_page("грехи", 1, per_page=10)
+    assert sorted(i.doubles for i in sins.items) == [1, 2]
+    merged = [i for i in sins.items if i.doubles == 2][0]
+    assert merged.id in (a1.id, a2.id)
+    assert other.id in [i.id for i in sins.items]
