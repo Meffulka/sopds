@@ -1,0 +1,1 @@
+{% if breadcrumbs %}<p class="crumbs">{% for b in breadcrumbs %}{% if b %}{% if not forloop.first %} › {% endif %}{{ b }}{% endif %}{% endfor %}{% for b in breadcrumbs_cat %} › {% if b.1 > 0 %}<a href="{% url "web:catalog" %}?cat={{ b.1 }}">{{ b.0 }}</a>{% else %}<a href="{% url "web:catalog" %}">{{ b.0 }}</a>{% endif %}{% endfor %}</p>{% endif %}

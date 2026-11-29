@@ -1,0 +1,20 @@
+{% load i18n %}{# Alphabet drill-down shared by books/authors/series: lang switch, prefix trail, then letter tiles (top level) or a prefix list. #}
+<h1>{{ heading }}</h1>
+{% if alphabet %}
+<nav class="seg" aria-label="{% trans "Alphabet" %}">
+  {% for key, value in lang_menu.items %}<a href="{{ request.path }}?lang={{ key }}" {% if key == lang_code %}aria-current="page"{% endif %}>{{ value }}</a>{% endfor %}
+</nav>
+{% endif %}
+{% if chars %}<p class="meta-line"><a href="{{ request.path }}?lang={{ lang_code }}">{% trans "All letters" %}</a>{% for p in trail %} → <a href="{{ request.path }}?lang={{ lang_code }}&amp;chars={{ p|urlencode }}">{{ p }}</a>{% endfor %}</p>{% endif %}
+{% if not chars %}
+<nav class="letters" aria-label="{% trans "Letters" %}">
+{% for c in items %}{% if c.cnt >= splititems %}<a href="{{ request.path }}?lang={{ lang_code }}&amp;chars={{ c.id|urlencode }}" title="{{ c.cnt }}">{{ c.id }}</a>{% else %}<a href="{{ search_url }}?searchtype=b&amp;searchterms={{ c.id|urlencode }}" title="{{ c.cnt }}">{{ c.id }}</a>{% endif %}{% endfor %}
+</nav>
+{% else %}
+<ul class="list">
+{% for c in items %}
+  <li>{% if c.cnt >= splititems %}<a href="{{ request.path }}?lang={{ lang_code }}&amp;chars={{ c.id|urlencode }}">{% else %}<a href="{{ search_url }}?searchtype=b&amp;searchterms={{ c.id|urlencode }}">{% endif %}<span class="name">{{ c.id }}</span><span class="count">{{ c.cnt }}{% if c.cnt >= splititems %} ›{% endif %}</span></a></li>
+{% endfor %}
+</ul>
+{% endif %}
+{% if not items %}<p class="note">{% trans "Nothing found." %}</p>{% endif %}

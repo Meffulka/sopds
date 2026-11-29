@@ -1,24 +1,7 @@
-{% extends "sopds_main.html" %}
-{% load static %}
+{% extends base_template|default:"sopds_main.html" %}
 {% load i18n %}
 
 {% block body %}
-{% autoescape on %}
-<table>
-{%  for chars in items %}
-<tr>
-	<td>
-	{% if chars.cnt >= splititems %}
-	   <a href="{% url "web:series" %}?lang={{lang_code}}&chars={{chars.id|urlencode|iriencode}}">{{ chars.id }}</a>
-	{% else %}
-	   <a href="{% url "web:searchseries" %}?searchtype=b&searchterms={{chars.id|urlencode|iriencode}}">{{ chars.id }}</a>
-	{% endif %}
-	<span style="font-size:80%">{% blocktrans with chars_cnt=chars.cnt %}Total: {{ chars_cnt }} series.{% endblocktrans %}</span>
-	</td>
-</tr>		
-{% endfor %}
-</table>
-{% endautoescape %}
-
-
-{% endblock %}  {# body #}
+{% url "web:searchseries" as search_url %}{% trans "Series" as heading %}
+{% include "partials/alphabet.html" %}
+{% endblock %}

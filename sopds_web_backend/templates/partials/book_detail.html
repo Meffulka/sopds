@@ -1,0 +1,35 @@
+{% load i18n %}<article class="book" aria-labelledby="book-title-{{ b.id }}">
+  <a class="zoom" href="{% url "opds_catalog:cover" b.id %}" onclick="this.nextElementSibling.showModal(); return false;"
+     aria-label="{% trans "Enlarge cover" %}">
+    <img class="big" src="{% url "opds_catalog:thumb" b.id %}" alt="{% blocktrans with t=b.title %}Cover: {{ t }}{% endblocktrans %}" width="220" height="330">
+  </a>
+  <dialog class="cover-zoom" onclick="if (event.target === this) this.close()">
+    <article>
+      <form method="dialog"><button class="btn ghost" aria-label="{% trans "Close" %}">✕</button></form>
+      <img src="{% url "opds_catalog:cover" b.id %}" alt="{% blocktrans with t=b.title %}Cover: {{ t }}{% endblocktrans %}" loading="lazy">
+    </article>
+  </dialog>
+  <div class="col">
+    <div>
+      <h1 id="book-title-{{ b.id }}">{{ b.title }}</h1>
+      {% if b.authors %}<div class="byline">{% for a in b.authors %}<a href="{% url "web:searchbooks" %}?searchtype=a&amp;searchterms={{ a.id }}">{{ a.full_name }}</a>{% if not forloop.last %}, {% endif %}{% endfor %}</div>{% endif %}
+      <div class="chips">
+        {% for s in b.series %}<a class="chip" href="{% url "web:searchbooks" %}?searchtype=s&amp;searchterms={{ s.id }}">{{ s.ser }}{% for n in b.ser_no %}{% if forloop.counter == forloop.parentloop.counter and n.ser_no %} № {{ n.ser_no }}{% endif %}{% endfor %}</a>{% endfor %}
+        {% for g in b.genres %}<a class="chip" href="{% url "web:searchbooks" %}?searchtype=g&amp;searchterms={{ g.id }}">{{ g.subsection }}</a>{% endfor %}
+      </div>
+    </div>
+    <dl class="meta">
+      <dt>{% trans "Format" %}</dt><dd>{{ b.format }} · {{ b.filesize|filesizeformat }}</dd>
+      {% if b.lang %}<dt>{% trans "Language" %}</dt><dd>{{ b.lang }}</dd>{% endif %}
+      {% if b.docdate %}<dt>{% trans "Document date" %}</dt><dd>{{ b.docdate }}</dd>{% endif %}
+      <dt>{% trans "Added" %}</dt><dd>{{ b.registerdate|date:"SHORT_DATE_FORMAT" }}</dd>
+      <dt>{% trans "File" %}</dt><dd>{{ b.shortpath }}/{{ b.filename }}</dd>
+    </dl>
+    {% if b.annotation %}<p class="annot">{{ b.annotation }}</p>{% endif %}
+    {% if b.doubles > 0 %}<p class="note"><a href="{% url "web:searchbooks" %}?searchtype=d&amp;searchterms={{ b.id }}">{% blocktrans count n=b.doubles %}{{ n }} more edition of this book{% plural %}{{ n }} more editions of this book{% endblocktrans %}</a></p>{% endif %}
+  </div>
+  <aside class="side" aria-label="{% trans "Download" %}">
+    {% include "partials/downloads.html" with full=1 %}
+    <a class="btn ghost" href="{% url "opds_catalog:view_html" b.id %}">{% trans "Read online" %}</a>
+  </aside>
+</article>

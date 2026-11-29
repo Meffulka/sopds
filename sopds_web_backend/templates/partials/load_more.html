@@ -1,0 +1,5 @@
+{% load i18n %}{# "Show more": plain next-page link without JS; with HTMX appends the next page's items in place (click or scroll into view). #}
+{% if paginator.has_next %}<{{ tag|default:"div" }} class="load-more">
+  <a class="btn" href="{{ request.path }}?{{ next_query }}" hx-get="{{ request.path }}?{{ next_query }}" hx-trigger="click, revealed"
+     hx-target="closest .load-more" hx-swap="outerHTML" hx-select="{{ select }}" hx-push-url="false">{% trans "Show more" %}</a>
+</{{ tag|default:"div" }}>{% elif paginator.has_previous %}<{{ tag|default:"div" }} class="load-more"><a class="btn ghost" href="{{ request.path }}?{{ first_query }}">{% trans "Back to the first page" %}</a></{{ tag|default:"div" }}>{% endif %}
