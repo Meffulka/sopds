@@ -12,6 +12,7 @@ from django.db.models import CharField, Count, F, Func, Max, OuterRef, Subquery,
 from opds_catalog import annotations, opdsdb
 from opds_catalog import settings as opds_settings
 from opds_catalog.models import Book, bauthor
+from opds_catalog.models import catalog_version
 from opds_catalog.search import normalize_search
 
 logger = logging.getLogger("sopds.telebot")
@@ -135,7 +136,7 @@ def _cached_rows(query):
     Only the first ``MAX_RESULTS`` rows are fetched and cached; one extra row detects truncation.
     """
     hide = bool(config.SOPDS_DOUBLES_HIDE)
-    digest = hashlib.sha1(("%s|%d" % (normalize_search(query), hide)).encode()).hexdigest()
+    digest = hashlib.sha1(("%s|%d|%s" % (normalize_search(query), hide, catalog_version())).encode()).hexdigest()
     key = "telebot:search:" + digest
     cached = cache.get(key)
     if cached is None:
