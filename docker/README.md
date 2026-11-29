@@ -1,7 +1,7 @@
 # SOPDS container image
 
 Образ: `ghcr.io/meffulka/sopds` (linux/amd64, linux/arm64). Теги: `sha-<short>` на каждый коммит
-в `main`, `X.Y.Z` / `X.Y` на git-тег `vX.Y.Z`.
+в `master`, `X.Y.Z` / `X.Y` на git-тег `vX.Y.Z`.
 
 Образ содержит только приложение (Python 3.13, gunicorn, whitenoise, fb2converter).
 PostgreSQL внутри образа **нет** — нужна внешняя БД (в compose/Helm — отдельный сервис).
@@ -37,6 +37,9 @@ PostgreSQL внутри образа **нет** — нужна внешняя Б
 Логи пишутся в stdout/stderr. Статика собирается при сборке образа и отдаётся через whitenoise.
 
 ## Локальный запуск
+
+Подробное руководство: [docs/deploy/compose.ru.md](../docs/deploy/compose.ru.md)
+(Kubernetes: [docs/deploy/kubernetes.ru.md](../docs/deploy/kubernetes.ru.md)).
 
 Из корня репозитория:
 
