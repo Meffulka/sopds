@@ -1,10 +1,12 @@
 """Synchronous bot services (ORM + files). Call from async code via ``telebot.handlers.run_sync``."""
+import hashlib
 import logging
 from dataclasses import dataclass, field
 
 from constance import config
 from django.contrib.postgres.aggregates import StringAgg
 from django.core.paginator import Paginator
+from django.core.cache import cache
 from django.db.models import CharField, Count, F, Func, Max, OuterRef, Subquery, Value
 
 from opds_catalog import opdsdb
@@ -92,14 +94,33 @@ def authors_by_book(book_ids):
     return dict((k, ", ".join(v)) for k, v in names.items())
 
 
+SEARCH_CACHE_TTL = 300  # seconds; a user pages through results within a few minutes
+
+
+def _cached_rows(query):
+    """Grouped search result as ``[(rep_id, rep_title, doubles)]``, cached per normalized query.
+
+    Grouping doubles over thousands of matches is the expensive part of a search; paging
+    re-used to run it twice per page (count + slice). New scans show up after the TTL.
+    """
+    hide = bool(config.SOPDS_DOUBLES_HIDE)
+    digest = hashlib.sha1(("%s|%d" % (normalize_search(query), hide)).encode()).hexdigest()
+    key = "telebot:search:" + digest
+    rows = cache.get(key)
+    if rows is None:
+        rows = [(r["rep_id"], r["rep_title"], r.get("doubles", 1)) for r in _rows(query)]
+        cache.set(key, rows, SEARCH_CACHE_TTL)
+    return rows
+
+
 def search_page(query, page, per_page):
     """One page of books whose title or author matches ``query``; ``page`` is clamped to range."""
-    paginator = Paginator(_rows(query), per_page)
+    paginator = Paginator(_cached_rows(query), per_page)
     current = paginator.get_page(max(1, int(page)))
     rows = list(current.object_list)
-    authors = authors_by_book([r["rep_id"] for r in rows])
-    items = [BookItem(id=r["rep_id"], title=r["rep_title"], authors=authors.get(r["rep_id"], ""),
-                      doubles=r.get("doubles", 1)) for r in rows]
+    authors = authors_by_book([rep_id for rep_id, _, _ in rows]) if rows else {}
+    items = [BookItem(id=rep_id, title=title, authors=authors.get(rep_id, ""), doubles=doubles)
+             for rep_id, title, doubles in rows]
     return SearchPage(query=query, number=current.number, num_pages=paginator.num_pages,
                       count=paginator.count, items=items)
 

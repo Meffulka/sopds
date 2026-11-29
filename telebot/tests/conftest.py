@@ -52,3 +52,13 @@ def in_thread(fn):
 def amake(make_book):
     """``make_book`` for async tests (ORM must not run on the event loop thread)."""
     return in_thread(make_book)
+
+
+@pytest.fixture(autouse=True)
+def _clear_search_cache():
+    """Search results are cached per query; tests reuse queries with different data."""
+    from django.core.cache import cache
+
+    cache.clear()
+    yield
+    cache.clear()

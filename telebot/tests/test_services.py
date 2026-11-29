@@ -158,3 +158,36 @@ def test_doubles_merge_duplicate_author_rows_and_name_variants(make_book):
     merged = [i for i in sins.items if i.doubles == 2][0]
     assert merged.id in (a1.id, a2.id)
     assert other.id in [i.id for i in sins.items]
+
+
+def _search_queries(captured):
+    return [q["sql"] for q in captured if "GROUP BY" in q["sql"] or "LIKE" in q["sql"]]
+
+
+def test_search_rows_cached_between_pages(make_book):
+    """Paging through one query must not re-run the grouped search (only the page's authors)."""
+    from django.db import connection
+    from django.test.utils import CaptureQueriesContext
+
+    config.SOPDS_DOUBLES_HIDE = True
+    for i in range(25):
+        make_book("Кэш %02d" % i, authors=("Автор %02d" % i,), filename="k%02d.fb2" % i)
+    first = services.search_page("кэш", 1, per_page=10)
+    with CaptureQueriesContext(connection) as q:  # only constance + page authors, no search
+        second = services.search_page("кэш", 2, per_page=10)
+    assert _search_queries(q.captured_queries) == []
+    assert first.count == second.count == 25 and second.num_pages == 3
+    assert not set(i.id for i in first.items) & set(i.id for i in second.items)
+    # "Ё" and case map to the same normalized key
+    with CaptureQueriesContext(connection) as q:
+        services.search_page("КЭШ", 3, per_page=10)
+    assert _search_queries(q.captured_queries) == []
+
+
+def test_search_cache_key_includes_doubles_mode(make_book):
+    make_book("Дубль", authors=("Автор",))
+    make_book("Дубль", authors=("Автор",), filename="d2.fb2")
+    config.SOPDS_DOUBLES_HIDE = True
+    assert services.search_page("дубль", 1, per_page=10).count == 1
+    config.SOPDS_DOUBLES_HIDE = False
+    assert services.search_page("дубль", 1, per_page=10).count == 2
