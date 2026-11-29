@@ -21,8 +21,8 @@ Python 3.13, PostgreSQL only, configuration through environment variables, a con
 - Scans plain directories, ZIP archives and **INPX** indexes (Flibusta/Librusec style collections);
   supported extensions are configurable (`.pdf .djvu .fb2 .epub .mobi` by default).
 - Search is **e/yo-insensitive** (`елка` finds `ёлка`) and matches substrings through `pg_trgm` GIN indexes.
-- **fb2 to epub / mobi conversion on the fly** with [fb2converter](https://github.com/rupor-github/fb2converter)
-  (`fb2c`), bundled into the image.
+- **fb2 to epub / kepub / azw3 conversion on the fly** with [fb2cng](https://github.com/rupor-github/fb2cng)
+  (`fbc`, GPL-3.0), bundled into the image. The legacy `/opds/convert/<id>/mobi/` URL now serves azw3.
 - Covers, annotations, genres, series, authors, duplicate hiding, alphabet menus.
 - Authentication (`SOPDS_AUTH`): web session or OPDS HTTP Basic, users managed in `/admin/`.
 - Telegram bot (long polling) with a per-chat rate limit for file delivery.
@@ -87,7 +87,8 @@ Environment variables (see `sopds/settings.py`, `sopds/env.py`). Booleans accept
 | `SOPDS_ROOT_LIB` | `books/` | library path; `sopds_init` stores it only if the setting was never saved |
 | `SOPDS_LANGUAGE` | `en-US` | UI language (`ru-RU` or `en-US`); same init-only rule |
 | `SOPDS_INPX_ENABLE` | `false` | use INPX indexes; same init-only rule (the compose file sets `True`) |
-| `SOPDS_FB2TOEPUB` / `SOPDS_FB2TOMOBI` | empty (image: `convert/fb2c/fb2epub`, `convert/fb2c/fb2mobi`) | converters, path relative to the app root or absolute; empty disables the format |
+| `SOPDS_FB2_CONVERTER` | empty (image: `/sopds/convert/fbc/fbc`) | `fbc` binary, path relative to the app root or absolute; empty disables conversions |
+| `SOPDS_FB2_CONVERTER_CONFIG` | empty (image: `/sopds/convert/fbc/fbc.yaml`) | optional `fbc` YAML config (image quality, screen size; see `fbc dumpconfig`) |
 | `SOPDS_TEMP_DIR` | `$TMPDIR/sopds` | scratch directory for converters |
 | `SOPDS_CONVERT_TIMEOUT` | `120` | initial converter timeout, seconds |
 | `SOPDS_INPX_FILL_ANNOTATIONS` | `false` | extract INPX annotations during the scan (slow); otherwise run `sopds_util fill_annotations` |

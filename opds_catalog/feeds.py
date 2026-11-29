@@ -52,6 +52,15 @@ def _feed_validators(request):
     return '"%s"' % hashlib.sha256(raw.encode()).hexdigest()[:32], last_modified
 
 
+
+def convert_enclosures(item):
+    """OPDS acquisition links for fb2 conversions (epub, kepub, azw3) when fbc is configured."""
+    if item['format'] != 'fb2':
+        return []
+    return [opdsEnclosure(reverse("opds_catalog:convert", kwargs={"book_id": item['id'], "convert_type": fmt}),
+                          mime_detector.fmt(fmt), "http://opds-spec.org/acquisition/open-access")
+            for fmt in book_files.CONVERT_FORMATS if book_files.converter_available(fmt)]
+
 class AuthFeed(Feed):
     request = None
 
@@ -334,10 +343,7 @@ class CatalogsFeed(AuthFeed):
             enclosure += [opdsEnclosure(reverse("opds_catalog:cover", kwargs={"book_id": item['id']}), "image/jpeg","http://opds-spec.org/image"),
                           opdsEnclosure(reverse("opds_catalog:thumb", kwargs={"book_id": item['id']}), "image/jpeg","http://opds-spec.org/thumbnail"),
                           ]
-            if book_files.converter_available('epub') and (item['format'] == 'fb2'):
-                enclosure += [opdsEnclosure(reverse("opds_catalog:convert", kwargs={"book_id": item['id'], "convert_type": "epub"}),Mimetype.EPUB, "http://opds-spec.org/acquisition/open-access")]
-            if book_files.converter_available('mobi') and (item['format'] == 'fb2'):
-                enclosure += [opdsEnclosure(reverse("opds_catalog:convert", kwargs={"book_id": item['id'], "convert_type": "mobi"}),Mimetype.MOBI, "http://opds-spec.org/acquisition/open-access")]
+            enclosure += convert_enclosures(item)
 
             return enclosure
     
@@ -537,12 +543,7 @@ class SearchBooksFeed(AuthFeed):
         enclosure += [opdsEnclosure(reverse("opds_catalog:cover", kwargs={"book_id": item['id']}), "image/jpeg", "http://opds-spec.org/image"),
                       opdsEnclosure(reverse("opds_catalog:thumb", kwargs={"book_id": item['id']}), "image/jpeg", "http://opds-spec.org/thumbnail"),
                       ]
-        if book_files.converter_available('epub') and (item['format'] == 'fb2'):
-            enclosure += [
-                opdsEnclosure(reverse("opds_catalog:convert", kwargs={"book_id": item['id'], "convert_type": "epub"}), Mimetype.EPUB, "http://opds-spec.org/acquisition/open-access")]
-        if book_files.converter_available('mobi') and (item['format'] == 'fb2'):
-            enclosure += [
-                opdsEnclosure(reverse("opds_catalog:convert", kwargs={"book_id": item['id'], "convert_type": "mobi"}), Mimetype.MOBI, "http://opds-spec.org/acquisition/open-access")]
+        enclosure += convert_enclosures(item)
 
         return enclosure
         

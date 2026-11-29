@@ -317,7 +317,7 @@ telebot. Если хук упал, workload'ы не создаются: `kubectl
 
 **Env, которые задаёт чарт:** `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, `DB_PASS`, `SECRET_KEY`, `TIME_ZONE`,
 `TMPDIR` (`/sopds/tmp`), `SOPDS_TEMP_DIR` (`/sopds/tmp/sopds`), `SOPDS_ROOT_LIB`, `PYTHONDONTWRITEBYTECODE`, плюс
-производные от `ingress.host` выше. Конвертеры (`SOPDS_FB2TOEPUB`, `SOPDS_FB2TOMOBI`) приходят из образа.
+производные от `ingress.host` выше. Конвертер (`SOPDS_FB2_CONVERTER`, `SOPDS_FB2_CONVERTER_CONFIG`; fbc из fb2cng) приходит из образа.
 Всё остальное из [таблицы README](../../README.ru.md#конфигурация) кладите в `extraEnv`. Настройки времени
 выполнения, например расписание скана, не являются values чарта: меняйте их в `/admin/` или командой
 `kubectl -n sopds exec deploy/sopds-scanner -- python manage.py sopds_util setconf SOPDS_SCAN_SHED_DAY '*'`

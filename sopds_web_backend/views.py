@@ -91,8 +91,7 @@ def sopds_processor(request):
     args['sopds_version']=settings.VERSION
     args['alphabet'] = config.SOPDS_ALPHABET_MENU
     args['splititems'] = config.SOPDS_SPLITITEMS
-    args['fb2tomobi'] = book_files.converter_available('mobi')
-    args['fb2toepub'] = book_files.converter_available('epub')
+    args['convert_formats'] = [f for f in book_files.CONVERT_FORMATS if book_files.converter_available(f)]
     args['nozip'] = settings.NOZIP_FORMATS
     args['cache_t']=0
     # fragment cache key part: never share cached HTML between users or languages

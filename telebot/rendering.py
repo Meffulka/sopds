@@ -1,6 +1,5 @@
 """Message text (Telegram HTML) and inline keyboards. Pure functions, no DB."""
 import html
-import os
 from dataclasses import dataclass
 
 from django.utils.translation import gettext as _
@@ -81,7 +80,7 @@ def _truncate_escaped(raw, budget):
     return cut + ELLIPSIS
 
 
-VARIANT_LABELS = dict(epub="EPUB", mobi="MOBI")
+VARIANT_LABELS = dict(epub="EPUB", kepub="KEPUB", azw3="AZW3")
 
 
 def variant_label(fmt, variant):
@@ -97,7 +96,9 @@ def variant_file_name(name, variant):
         return name
     if variant == "zip":
         return name + ".zip"
-    return os.path.splitext(name)[0] + "." + variant
+    from opds_catalog.services import book_files
+
+    return book_files.output_filename(name, variant)
 
 
 def render_card(card):

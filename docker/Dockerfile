@@ -4,14 +4,14 @@
 ARG PYTHON_VERSION=3.13
 
 # ---------------------------------------------------------------------------
-# fb2converter (rupor-github/fb2converter), pinned release, per-arch sha256
+# fbc (rupor-github/fb2cng, GPL-3.0), pinned release, per-arch sha256
 # ---------------------------------------------------------------------------
-FROM python:${PYTHON_VERSION}-slim AS fb2c
+FROM python:${PYTHON_VERSION}-slim AS fbc
 
 ARG TARGETARCH
-ARG FB2C_VERSION=v1.78.5
-ARG FB2C_SHA256_AMD64=98cf0f12b6a4528d7bc13f1e66eb8fbe265bd45ada6ec7efad8e8dd2a30637bc
-ARG FB2C_SHA256_ARM64=3c9b59dc1ee0e7c8a615cf1e5abedacc0d82b41c123aae30799c69d77cc86a6e
+ARG FBC_VERSION=v2.1.1
+ARG FBC_SHA256_AMD64=d366b672866a052c87f5b86604969b84da84830ef187b22fb836494762f5c6b8
+ARG FBC_SHA256_ARM64=6c2d565aee583402179a3434fd605acaefad2925b0ba57d96dc85cc3f68f44bc
 
 SHELL ["/bin/bash", "-o", "pipefail", "-c"]
 
@@ -20,26 +20,20 @@ RUN apt-get update \
     && apt-get install -y --no-install-recommends ca-certificates curl unzip \
     && rm -rf /var/lib/apt/lists/*
 
-WORKDIR /fb2c
+WORKDIR /fbc
 RUN case "${TARGETARCH}" in \
-        amd64) sha="${FB2C_SHA256_AMD64}" ;; \
-        arm64) sha="${FB2C_SHA256_ARM64}" ;; \
+        amd64) sha="${FBC_SHA256_AMD64}" ;; \
+        arm64) sha="${FBC_SHA256_ARM64}" ;; \
         *) echo "unsupported TARGETARCH: ${TARGETARCH}" >&2; exit 1 ;; \
     esac \
-    && curl -fsSL -o fb2c.zip \
-        "https://github.com/rupor-github/fb2converter/releases/download/${FB2C_VERSION}/fb2c-linux-${TARGETARCH}.zip" \
-    && echo "${sha}  fb2c.zip" | sha256sum -c - \
-    && unzip fb2c.zip && rm fb2c.zip \
-    && chmod +x fb2c kindlegen \
-    && ./fb2c export /fb2c \
-    && sed -i 's/^\([[:space:]]*\)# level = "debug"/\1level = "none"/' configuration.toml \
-    && grep -q '^[[:space:]]*level = "none"' configuration.toml \
-    && rm -f conversion.log
+    && curl -fsSL -o fbc.zip \
+        "https://github.com/rupor-github/fb2cng/releases/download/${FBC_VERSION}/fbc-linux-${TARGETARCH}.zip" \
+    && echo "${sha}  fbc.zip" | sha256sum -c - \
+    && unzip fbc.zip fbc && rm fbc.zip \
+    && chmod 0755 fbc \
+    && ./fbc --version
 
-COPY docker/scripts/fb2conv /fb2c/fb2conv
-RUN chmod +x /fb2c/fb2conv \
-    && ln -s fb2conv /fb2c/fb2epub \
-    && ln -s fb2conv /fb2c/fb2mobi
+COPY docker/fbc/fbc.yaml /fbc/fbc.yaml
 
 # ---------------------------------------------------------------------------
 # Python dependencies (uv, locked)
@@ -81,14 +75,14 @@ RUN apt-get update \
 ENV PATH="/opt/venv/bin:${PATH}" \
     PYTHONUNBUFFERED=1 \
     PYTHONDONTWRITEBYTECODE=1 \
-    SOPDS_FB2TOEPUB=convert/fb2c/fb2epub \
-    SOPDS_FB2TOMOBI=convert/fb2c/fb2mobi
+    SOPDS_FB2_CONVERTER=/sopds/convert/fbc/fbc \
+    SOPDS_FB2_CONVERTER_CONFIG=/sopds/convert/fbc/fbc.yaml
 
 COPY --from=deps /opt/venv /opt/venv
 
 WORKDIR /sopds
 COPY --chown=sopds:sopds . /sopds
-COPY --from=fb2c --chown=sopds:sopds /fb2c /sopds/convert/fb2c
+COPY --from=fbc /fbc /sopds/convert/fbc
 
 # Static files are built into the image (served by whitenoise).
 # SECRET_KEY is a throw-away value for this build step only (not persisted in ENV).

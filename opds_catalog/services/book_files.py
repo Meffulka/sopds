@@ -26,7 +26,12 @@ from opds_catalog.ziputil import open_zip
 
 CHUNK = 64 * 1024
 SPOOL_MAX = 8 * 1024 * 1024
-CONVERT_FORMATS = {"epub": "SOPDS_FB2TOEPUB", "mobi": "SOPDS_FB2TOMOBI"}
+# Public format name -> ``fbc convert --to`` target (rupor-github/fb2cng).
+CONVERT_FORMATS = {"epub": "epub3", "kepub": "kepub", "azw3": "azw3"}
+# Legacy names still accepted in URLs / bot callbacks: mobi is served as azw3.
+FORMAT_ALIASES = {"mobi": "azw3"}
+# Download file extension and MIME type per public format.
+OUTPUT_EXTENSIONS = {"epub": "epub", "kepub": "kepub.epub", "azw3": "azw3"}
 HTML_CONVERTER = os.path.join(settings.BASE_DIR, "convert", "fb2_to_html.py")
 
 
@@ -191,16 +196,36 @@ def stream_size(f):
     return size
 
 
-def converter_path(fmt):
-    """Configured converter for ``fmt`` ('' if none); relative paths are under BASE_DIR."""
-    path = getattr(settings, CONVERT_FORMATS[fmt], "") or ""
+def normalize_format(fmt):
+    """Canonical conversion format for ``fmt`` (aliases resolved) or ``None`` if unsupported."""
+    fmt = FORMAT_ALIASES.get(fmt, fmt)
+    return fmt if fmt in CONVERT_FORMATS else None
+
+
+def _abs(path):
     if path and not os.path.isabs(path):
         path = os.path.join(settings.BASE_DIR, path)
     return path
 
 
+def converter_path(fmt=None):
+    """Configured fbc binary ('' if none); relative paths are under BASE_DIR."""
+    return _abs(getattr(settings, "SOPDS_FB2_CONVERTER", "") or "")
+
+
+def converter_config():
+    """Optional fbc YAML configuration ('' if none)."""
+    return _abs(getattr(settings, "SOPDS_FB2_CONVERTER_CONFIG", "") or "")
+
+
 def converter_available(fmt):
-    return bool(getattr(settings, CONVERT_FORMATS[fmt], ""))
+    return normalize_format(fmt) is not None and bool(converter_path())
+
+
+def output_filename(name, fmt):
+    """Download name for a converted book: ``<stem>.<ext>`` (kepub -> .kepub.epub)."""
+    fmt = normalize_format(fmt)
+    return "%s.%s" % (os.path.splitext(name)[0], OUTPUT_EXTENSIONS[fmt])
 
 
 def _work_dir():
@@ -208,10 +233,13 @@ def _work_dir():
     return tempfile.TemporaryDirectory(prefix="conv-", dir=settings.SOPDS_TEMP_DIR)
 
 
-def _run(args, timeout):
-    """Run without a shell in its own process group; kill the whole group on timeout."""
+def _run(args, timeout, cwd=None):
+    """Run without a shell in its own process group; kill the whole group on timeout.
+
+    ``cwd`` keeps any stray converter files (logs, reports) inside the private work dir.
+    """
     proc = subprocess.Popen(args, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
-                            stderr=subprocess.PIPE, start_new_session=True)
+                            stderr=subprocess.PIPE, start_new_session=True, cwd=cwd)
     try:
         _, err = proc.communicate(timeout=timeout)
     except subprocess.TimeoutExpired as exc:
@@ -244,20 +272,25 @@ def _copy_out(path):
 
 
 def convert(book, fmt):
-    """Convert an fb2 book to ``fmt`` (epub/mobi); returns an anonymous temp file at 0."""
-    if fmt not in CONVERT_FORMATS:
+    """Convert an fb2 book to ``fmt`` (epub/kepub/azw3, alias mobi); returns a temp file at 0."""
+    canonical = normalize_format(fmt)
+    if canonical is None:
         raise ValueError("unsupported format %r" % fmt)
+    fmt = canonical
     if book.format != "fb2":
         raise ValueError("only fb2 books can be converted")
-    converter = converter_path(fmt)
+    converter = converter_path()
     if not converter:
         raise ConverterUnavailable(fmt)
     with _work_dir() as work:
         src = _materialize(book, work)
-        # Stem differs from the source on purpose: fb2conv-style wrappers write <stem>.<fmt>
-        # next to the destination and then `mv` it onto it, which fails for the same file.
-        dst = os.path.join(work, "converted." + fmt)
-        _run([converter, src, dst], timeout=config.SOPDS_CONVERT_TIMEOUT)
+        dst = os.path.join(work, "converted." + OUTPUT_EXTENSIONS[fmt])
+        args = [converter]
+        cfg = converter_config()
+        if cfg:
+            args += ["-c", cfg]  # global option: must precede the command
+        args += ["convert", "--to", CONVERT_FORMATS[fmt], "-o", dst, src]
+        _run(args, timeout=config.SOPDS_CONVERT_TIMEOUT, cwd=work)
         if not os.path.isfile(dst):
             raise ConversionError("converter produced no output")
         return _copy_out(dst)

@@ -15,10 +15,15 @@ from opds_catalog.sopdscan import opdsScanner
 
 from .conftest import make_inpx_library
 
-FAKE_CONVERTER = """#!/bin/sh
-# fake fb2 converter: dst = "EPUB:" + src bytes
-printf 'EPUB:' > "$2"
-cat "$1" >> "$2"
+FBC_PARSE = """#!/bin/sh
+# fbc stub: fbc [-c CFG] convert --to T -o OUT IN
+if [ "$1" = "-c" ]; then shift 2; fi
+[ "$1" = "convert" ] && [ "$2" = "--to" ] && [ "$4" = "-o" ] || exit 2
+to="$3"; out="$5"; in="$6"
+"""
+# fake fb2 converter: out = "<target>:" + src bytes
+FAKE_CONVERTER = FBC_PARSE + """printf '%s:' "$to" > "$out"
+cat "$in" >> "$out"
 """
 
 
@@ -46,11 +51,9 @@ def fake_converter(tmp_path):
     path = tmp_path / "fb2conv"
     path.write_text(FAKE_CONVERTER)
     path.chmod(path.stat().st_mode | stat.S_IEXEC)
-    django_settings.SOPDS_FB2TOEPUB = str(path)
-    django_settings.SOPDS_FB2TOMOBI = str(path)
+    django_settings.SOPDS_FB2_CONVERTER = str(path)
     yield path
-    django_settings.SOPDS_FB2TOEPUB = ""
-    django_settings.SOPDS_FB2TOMOBI = ""
+    django_settings.SOPDS_FB2_CONVERTER = ""
 
 
 @pytest.fixture(params=[True, False], ids=["title_name", "file_name"])
@@ -117,7 +120,23 @@ def test_convert_epub(client, scanned_library, data_dir, fake_converter):
     assert r["Content-Disposition"] == 'attachment; filename="%s"' % name
     assert r["Content-Type"].startswith("application/epub+zip")
     with zipfile.ZipFile(os.path.join(data_dir, "books.zip")) as src:
-        assert _body(r) == b"EPUB:" + src.read("539273.fb2")
+        assert _body(r) == b"epub3:" + src.read("539273.fb2")
+
+
+@pytest.mark.parametrize("convert_type,target,ext,mime", [
+    ("kepub", "kepub", ".kepub.epub", "application/kepub+zip"),
+    ("azw3", "azw3", ".azw3", "application/x-mobi8-ebook"),
+    ("mobi", "azw3", ".azw3", "application/x-mobi8-ebook"),  # legacy URL serves azw3
+])
+def test_convert_formats(client, scanned_library, data_dir, fake_converter, convert_type, target, ext, mime):
+    book = _book("539273.fb2")
+    r = client.get(reverse("opds:convert", kwargs={"book_id": book.id, "convert_type": convert_type}))
+    assert r.status_code == 200
+    name = os.path.splitext(_expected_name(book))[0] + ext
+    assert r["Content-Disposition"] == 'attachment; filename="%s"' % name
+    assert r["Content-Type"] == '%s; name="%s"' % (mime, name)
+    with zipfile.ZipFile(os.path.join(data_dir, "books.zip")) as src:
+        assert _body(r) == target.encode() + b":" + src.read("539273.fb2")
 
 
 def test_convert_non_fb2_is_404(client, scanned_library, fake_converter):

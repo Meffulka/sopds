@@ -135,17 +135,17 @@ def Thumbnail(request, book_id):
 
 @content_auth_required
 def ConvertFB2(request, book_id, convert_type):
-    """ Выдача файла книги после конвертации в EPUB или mobi """
+    """ Выдача файла книги после конвертации в EPUB / KEPUB / AZW3 (mobi = alias azw3) """
     book = get_object_or_404(Book, id=book_id)
 
-    if book.format != 'fb2' or convert_type not in book_files.CONVERT_FORMATS:
+    convert_type = book_files.normalize_format(convert_type)
+    if book.format != 'fb2' or convert_type is None:
         raise Http404
 
     if config.SOPDS_AUTH and request.user.is_authenticated:
         bookshelf.objects.get_or_create(user=request.user, book=book)
 
-    name, _ = os.path.splitext(book_files.file_name(book))
-    dlfilename = "%s.%s" % (name, convert_type)
+    dlfilename = book_files.output_filename(book_files.file_name(book), convert_type)
 
     try:
         stream = book_files.convert(book, convert_type)

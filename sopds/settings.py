@@ -11,7 +11,8 @@ All deployment configuration comes from environment variables (see sopds/env.py)
   TIME_ZONE             default UTC
   STATIC_ROOT           default <repo>/staticfiles
   LOG_LEVEL             default INFO
-  SOPDS_FB2TOEPUB/SOPDS_FB2TOMOBI  converter paths, default empty (format not offered)
+  SOPDS_FB2_CONVERTER   fbc (rupor-github/fb2cng) binary, default empty (no conversions offered)
+  SOPDS_FB2_CONVERTER_CONFIG  optional fbc YAML config, default empty (fbc defaults)
   SOPDS_TEMP_DIR        default $TMPDIR/sopds
   SOPDS_COVER_CACHE_DIR cover/thumbnail disk cache, default <SOPDS_TEMP_DIR>/covers
   SOPDS_CACHE_TIMEOUT / SOPDS_CACHE_MAX_ENTRIES  in-process cache, default 600 s / 2000
@@ -155,8 +156,10 @@ SOPDS_INPX_FILL_ANNOTATIONS = env_bool("SOPDS_INPX_FILL_ANNOTATIONS", False)
 
 # Deployment paths (env only, not editable in the admin). Relative converter paths are
 # resolved against BASE_DIR, so the app root is never stored in the database.
-SOPDS_FB2TOEPUB = env_str("SOPDS_FB2TOEPUB", "")
-SOPDS_FB2TOMOBI = env_str("SOPDS_FB2TOMOBI", "")
+# One converter (fbc) produces every format: epub (epub3), kepub, azw3 (mobi is an alias).
+# The former SOPDS_FB2TOEPUB / SOPDS_FB2TOMOBI (fb2c wrappers, different CLI) are no longer read.
+SOPDS_FB2_CONVERTER = env_str("SOPDS_FB2_CONVERTER", "")
+SOPDS_FB2_CONVERTER_CONFIG = env_str("SOPDS_FB2_CONVERTER_CONFIG", "")
 SOPDS_TEMP_DIR = env_str("SOPDS_TEMP_DIR", os.path.join(tempfile.gettempdir(), "sopds"))
 # Disk cache of covers/thumbnails (ephemeral; empty -> <SOPDS_TEMP_DIR>/covers).
 SOPDS_COVER_CACHE_DIR = env_str("SOPDS_COVER_CACHE_DIR", "")

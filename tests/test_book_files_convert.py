@@ -11,17 +11,17 @@ from django.conf import settings as django_settings
 from opds_catalog.models import Book
 from opds_catalog.services import book_files
 
-FAKE_CONVERTER = """#!/bin/sh
-printf 'EPUB:' > "$2"
-cat "$1" >> "$2"
+# Mimics the fbc (rupor-github/fb2cng) CLI: fbc [-c CFG] convert --to T -o OUT IN
+FBC_PARSE = """#!/bin/sh
+cfg=""
+if [ "$1" = "-c" ]; then cfg="$2"; shift 2; fi
+[ "$1" = "convert" ] && [ "$2" = "--to" ] && [ "$4" = "-o" ] && [ $# -eq 6 ] || { echo "bad args: $*" >&2; exit 2; }
+to="$3"; out="$5"; in="$6"
 """
-# fb2conv contract: converts to <dirname($2)>/<stem($1)>.epub, then mv -f onto $2 (fails if same file)
-FB2CONV_STYLE_CONVERTER = """#!/bin/sh
-out="$(dirname "$2")/$(basename "$1" .fb2).epub"
-printf 'EPUB:' > "$out"
-cat "$1" >> "$out"
-[ "$out" = "$2" ] && exit 1  # GNU mv refuses to move a file onto itself
-mv -f "$out" "$2" || exit 1
+FAKE_CONVERTER = FBC_PARSE + """printf '%s:' "$to" > "$out"
+cat "$in" >> "$out"
+"""
+ARGS_CONVERTER = FBC_PARSE + """printf '%s|%s|%s' "$to" "$cfg" "$(basename "$out")" > "$out"
 """
 SLOW_CONVERTER = """#!/bin/sh
 sleep 30
@@ -30,10 +30,9 @@ FAILING_CONVERTER = """#!/bin/sh
 echo boom >&2
 exit 3
 """
-CONCURRENT_CONVERTER = """#!/bin/sh
-sleep 0.3
-printf 'EPUB:' > "$2"
-cat "$1" >> "$2"
+CONCURRENT_CONVERTER = FBC_PARSE + """sleep 0.3
+printf '%s:' "$to" > "$out"
+cat "$in" >> "$out"
 """
 
 
@@ -61,10 +60,11 @@ def temp_dir(tmp_path):
 @pytest.fixture
 def converter(tmp_path, temp_dir):
     def _set(body, timeout=120):
-        django_settings.SOPDS_FB2TOEPUB = _script(tmp_path, "conv", body)
+        django_settings.SOPDS_FB2_CONVERTER = _script(tmp_path, "conv", body)
         config.SOPDS_CONVERT_TIMEOUT = timeout
     yield _set
-    django_settings.SOPDS_FB2TOEPUB = ""
+    django_settings.SOPDS_FB2_CONVERTER = ""
+    django_settings.SOPDS_FB2_CONVERTER_CONFIG = ""
     config.SOPDS_CONVERT_TIMEOUT = 120
 
 
@@ -76,20 +76,35 @@ def _leftovers(temp_dir):
 
 # --- convert -------------------------------------------------------------------
 
-def test_convert_success(scanned_library, data_dir, converter, temp_dir):
+@pytest.mark.parametrize("fmt,target", [("epub", "epub3"), ("kepub", "kepub"), ("azw3", "azw3"),
+                                        ("mobi", "azw3")])
+def test_convert_success(scanned_library, data_dir, converter, temp_dir, fmt, target):
     converter(FAKE_CONVERTER)
     book = Book.objects.get(filename="262001.fb2")
-    with book_files.convert(book, "epub") as f:
-        assert f.read() == b"EPUB:" + _read(os.path.join(data_dir, "262001.fb2"))
+    with book_files.convert(book, fmt) as f:
+        assert f.read() == target.encode() + b":" + _read(os.path.join(data_dir, "262001.fb2"))
     assert _leftovers(temp_dir) == []
 
 
-def test_convert_with_fb2conv_style_wrapper(scanned_library, data_dir, converter, temp_dir):
-    converter(FB2CONV_STYLE_CONVERTER)
+def test_convert_passes_config_and_output_name(scanned_library, converter, temp_dir, tmp_path):
+    converter(ARGS_CONVERTER)
     book = Book.objects.get(filename="262001.fb2")
-    with book_files.convert(book, "epub") as f:
-        assert f.read() == b"EPUB:" + _read(os.path.join(data_dir, "262001.fb2"))
-    assert _leftovers(temp_dir) == []
+    with book_files.convert(book, "kepub") as f:
+        assert f.read() == b"kepub||converted.kepub.epub"
+    cfg = tmp_path / "fbc.yaml"
+    cfg.write_text("version: 1\n")
+    django_settings.SOPDS_FB2_CONVERTER_CONFIG = str(cfg)
+    with book_files.convert(book, "mobi") as f:
+        assert f.read() == ("azw3|%s|converted.azw3" % cfg).encode()
+
+
+def test_output_filename():
+    assert book_files.output_filename("Book.fb2", "epub") == "Book.epub"
+    assert book_files.output_filename("Book.fb2", "kepub") == "Book.kepub.epub"
+    assert book_files.output_filename("Book.fb2", "azw3") == "Book.azw3"
+    assert book_files.output_filename("Book.fb2", "mobi") == "Book.azw3"
+    assert book_files.normalize_format("mobi") == "azw3"
+    assert book_files.normalize_format("pdf") is None
 
 
 def test_convert_hostile_filename(scanned_library, data_dir, converter, temp_dir, tmp_path, monkeypatch):
@@ -105,7 +120,7 @@ def test_convert_hostile_filename(scanned_library, data_dir, converter, temp_dir
     book.path = "."
     config.SOPDS_ROOT_LIB = str(lib)
     with book_files.convert(book, "epub") as f:
-        assert f.read().startswith(b"EPUB:")
+        assert f.read().startswith(b"epub3:")
     assert not marker.exists()
     assert _leftovers(temp_dir) == []
 
@@ -127,7 +142,7 @@ def test_convert_nonzero_exit(scanned_library, converter, temp_dir):
 
 
 def test_convert_not_configured(scanned_library, temp_dir):
-    django_settings.SOPDS_FB2TOEPUB = ""
+    django_settings.SOPDS_FB2_CONVERTER = ""
     book = Book.objects.get(filename="262001.fb2")
     with pytest.raises(book_files.ConverterUnavailable):
         book_files.convert(book, "epub")
@@ -144,7 +159,7 @@ def test_convert_rejects_unknown_format_and_non_fb2(scanned_library, converter):
 def test_concurrent_conversions_isolated(scanned_library, data_dir, converter, temp_dir, monkeypatch):
     converter(CONCURRENT_CONVERTER)
     book = Book.objects.get(filename="262001.fb2")
-    expected = b"EPUB:" + _read(os.path.join(data_dir, "262001.fb2"))
+    expected = b"epub3:" + _read(os.path.join(data_dir, "262001.fb2"))
     # Worker threads must not touch the DB (constance) inside the test transaction.
     keys = ("SOPDS_ROOT_LIB", "SOPDS_CONVERT_TIMEOUT",
             "SOPDS_ZIPCODEPAGE", "SOPDS_TITLE_AS_FILENAME")

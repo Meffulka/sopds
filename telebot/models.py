@@ -1,6 +1,6 @@
 from django.db import models
 
-VARIANTS = (("orig", "orig"), ("zip", "zip"), ("epub", "epub"), ("mobi", "mobi"))
+VARIANTS = (("orig", "orig"), ("zip", "zip"), ("epub", "epub"), ("kepub", "kepub"), ("azw3", "azw3"))
 
 
 class TelegramFileCache(models.Model):

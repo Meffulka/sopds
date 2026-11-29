@@ -161,7 +161,7 @@ helm --kube-context $CTX install sopds deploy/helm/sopds -n $NS \
 2. `curl -sI http://sopds.puzihome.duckdns.org/opds/` - редирект 301/308 на https; `curl -sIL` по нему - 200/401 (Basic Auth по настройкам).
 3. Веб: логин, главная, поиск «елка» и «ёлка» дают один результат.
 4. OPDS-клиент: открыть каталог, листание.
-5. Скачивание: fb2, zip, epub (конвертация fb2c пишет в `TMPDIR=/sopds/tmp`).
+5. Скачивание: fb2, zip, epub/kepub/azw3 (конвертация fbc пишет в `TMPDIR=/sopds/tmp`).
 6. Ручной скан из админки; в логе `kubectl logs deploy/sopds-scanner`.
 7. Бот: ответ на команду.
 8. `runbooks/smoke.sh` homelab-k3s.

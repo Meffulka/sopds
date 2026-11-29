@@ -27,4 +27,4 @@ tests:
           content: {name: SOPDS_TEMP_DIR, value: /sopds/tmp/sopds}
       - notContains:
           path: spec.template.spec.containers[0].env
-          content: {name: SOPDS_FB2TOEPUB, value: ""}
+          content: {name: SOPDS_FB2_CONVERTER, value: ""}

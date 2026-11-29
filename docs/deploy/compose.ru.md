@@ -170,7 +170,7 @@ docker compose up -d
 | Формы `/admin/` дают ошибку CSRF за прокси | задайте `CSRF_TRUSTED_ORIGINS=https://your.host` и `ALLOWED_HOSTS` в `x-sopds-env` |
 | `400 Bad Request` за прокси | заголовка `Host` нет в `ALLOWED_HOSTS` |
 | Поиск медленный, подстроки кириллицы ищутся долго | `lc_ctype` базы должен быть UTF-8: `docker compose exec db psql -U sopds -c "select datname, datctype from pg_database"`, а `select show_trgm('ёлка')` не должен быть пустым. См. [kubernetes.ru.md](kubernetes.ru.md#база-данных) |
-| Конвертация fb2 в epub/mobi не работает | `docker compose logs web`; таймаут конвертера `SOPDS_CONVERT_TIMEOUT` секунд; временные файлы в `SOPDS_TEMP_DIR` |
+| Конвертация fb2 в epub/kepub/azw3 не работает | `docker compose logs web`; таймаут конвертера `SOPDS_CONVERT_TIMEOUT` секунд; временные файлы в `SOPDS_TEMP_DIR` |
 | `web` в статусе `unhealthy` | healthcheck образа обращается к `http://127.0.0.1:8001/healthz`; `docker compose logs web` |
 | Порт 5432 или 8001 занят | измените `DB_HOST_PORT` или `ports:` у `web` |
 
