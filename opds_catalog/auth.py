@@ -1,10 +1,7 @@
 """Authentication guard for book content endpoints (security-hardening)."""
 from functools import wraps
 
-from constance import config
-from django.http import HttpResponse
-
-from opds_catalog.middleware import BasicAuthMiddleware
+from opds_catalog.basic_auth import require_opds_auth
 
 
 def content_auth_required(view):
@@ -16,10 +13,9 @@ def content_auth_required(view):
 
     @wraps(view)
     def wrapper(request, *args, **kwargs):
-        if config.SOPDS_AUTH and not request.user.is_authenticated:
-            result = BasicAuthMiddleware().process_request(request)
-            if isinstance(result, HttpResponse):
-                return result
+        denied = require_opds_auth(request)
+        if denied is not None:
+            return denied
         return view(request, *args, **kwargs)
 
     return wrapper
