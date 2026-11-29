@@ -5,25 +5,19 @@ File handling lives in ``opds_catalog.services.book_files``; views only do
 auth/bookshelf bookkeeping and map service errors to HTTP responses.
 """
 
-import io
 import logging
 import os
 
-from django.http import FileResponse, Http404, HttpResponse, HttpResponseServerError
+from django.http import FileResponse, Http404, HttpResponse, HttpResponseNotModified, HttpResponseServerError
 from django.shortcuts import get_object_or_404
-from functools import wraps
-
-from django.views.decorators.cache import cache_page
 
 from opds_catalog.models import Book, bookshelf
-from opds_catalog import settings
-from opds_catalog.services import book_files
+from opds_catalog.services import book_files, covers
 
-from book_tools.format import create_bookfile, mime_detector
+from book_tools.format import mime_detector
 from book_tools.format.mimetype import Mimetype
 
 from constance import config
-from PIL import Image
 
 from opds_catalog.middleware import BasicAuthMiddleware
 from opds_catalog.auth import content_auth_required
@@ -84,8 +78,7 @@ def Download(request, book_id, zip_flag):
             size = book_files.stream_size(stream)
             content_type = Mimetype.FB2_ZIP if book.format == 'fb2' else Mimetype.ZIP
             return _attachment(stream, transname + '.zip', content_type, size)
-        size = book_files.resolve(book).size
-        stream = book_files.open_stream(book)
+        stream, size = book_files.open_book(book)
         return _attachment(stream, transname, mime_detector.fmt(book.format), size)
     except book_files.BookFileNotFound:
         raise Http404
@@ -109,56 +102,38 @@ def ViewHtml(request, book_id):
     return HttpResponse(html.replace("</head>", HTML_VIEW_STYLE), content_type="text/html; charset=utf-8")
 
 
-def lazy_cache_page(view):
-    """cache_page whose timeout is read from constance per request, not at import time.
-
-    Reading constance at import hits the database while the URLconf is imported
-    (system checks, migrate on an empty database).
-    """
-    @wraps(view)
-    def wrapper(request, *args, **kwargs):
-        return cache_page(config.SOPDS_CACHE_TIME)(view)(request, *args, **kwargs)
-
-    return wrapper
+COVER_CACHE_CONTROL = "private, max-age=86400"
 
 
-# Новая версия (0.42) процедуры извлечения обложек из файлов книг fb2, epub, mobi
-@content_auth_required
-@lazy_cache_page
-def Cover(request, book_id, thumbnail=False):
-    """ Загрузка обложки """
+def _cover_response(request, book_id, variant):
     book = get_object_or_404(Book, id=book_id)
-    response = HttpResponse()
-
-    try:
-        with book_files.open_stream(book) as fo:
-            image = create_bookfile(fo, book.filename).extract_cover_memory()
-    except Exception:
-        image = None
-
-    if image:
-        response["Content-Type"] = 'image/jpeg'
-        if thumbnail:
-            thumb = Image.open(io.BytesIO(image)).convert('RGB')
-            thumb.thumbnail((settings.THUMB_SIZE, settings.THUMB_SIZE), Image.LANCZOS)
-            tfile = io.BytesIO()
-            thumb.save(tfile, 'JPEG')
-            image = tfile.getvalue()
-        response.write(image)
-
-    if not image:
-        if os.path.exists(config.SOPDS_NOCOVER_PATH):
-            response["Content-Type"] = 'image/jpeg'
+    tag = covers.etag(book, variant)
+    if tag in [t.strip() for t in request.headers.get("If-None-Match", "").split(",")]:
+        response = HttpResponseNotModified()
+    else:
+        image = covers.get(book, variant)
+        if not image:
+            if not os.path.exists(config.SOPDS_NOCOVER_PATH):
+                raise Http404
             with open(config.SOPDS_NOCOVER_PATH, "rb") as f:
-                response.write(f.read())
-        else:
-            raise Http404
-
+                image = f.read()
+        response = HttpResponse(image, content_type="image/jpeg")
+    response["ETag"] = tag
+    response["Cache-Control"] = COVER_CACHE_CONTROL
     return response
+
+
+# content_auth_required is the outermost check: anonymous clients get 401 before any
+# ETag comparison or cached bytes.
+@content_auth_required
+def Cover(request, book_id, thumbnail=False):
+    """ Загрузка обложки (disk-cached, ETag/304) """
+    return _cover_response(request, book_id, covers.THUMB if thumbnail else covers.COVER)
+
 
 @content_auth_required
 def Thumbnail(request, book_id):
-    return Cover(request, book_id, True)
+    return _cover_response(request, book_id, covers.THUMB)
 
 
 @content_auth_required

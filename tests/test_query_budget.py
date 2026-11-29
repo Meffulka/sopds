@@ -13,7 +13,7 @@ from sopds_web_backend.views import sopds_processor
 from .catalog_factory import make_books
 
 BOOK_PAGE_BUDGET = 15
-CONTEXT_BUDGET = 5
+CONTEXT_BUDGET = 6  # +1: catalog_version() on a cold cache (memoized 30 s)
 
 
 @pytest.fixture
