@@ -48,7 +48,7 @@ def test_cache_holds_only_capped_rows(make_book, hide, cap):
     services.search_page("том", 1, per_page=10)
     cached = [v for k, v in cache._cache.items() if "telebot:search:" in k]  # locmem stores pickles
     assert len(cached) == 1
-    rows, truncated = pickle.loads(cached[0])
+    rows, truncated, _grouped = pickle.loads(cached[0])
     assert len(rows) == 5 and truncated is True
     again = services.search_page("том", 1, per_page=10)  # served from cache, same answer
     assert again.truncated is True and again.count == 5
@@ -155,3 +155,67 @@ def test_inpx_annotation_uses_shared_extractor(make_book, monkeypatch):
     book = make_book("X", annotation=annotations.ANNOTATION_NOT_YET, cat_type=opdsdb.CAT_INP)
     assert services.book_card(book.id).annotation == "Shared"
     assert calls == [book.id]
+
+
+# --- fast path for broad queries ---------------------------------------------------------------------
+
+@pytest.fixture
+def fast(monkeypatch, db):
+    config.SOPDS_DOUBLES_HIDE = True
+    monkeypatch.setattr(services, "MAX_RESULTS", 3)
+    monkeypatch.setattr(services, "GROUP_THRESHOLD", 4)
+    yield
+    config.SOPDS_DOUBLES_HIDE = True
+
+
+def test_broad_query_skips_grouping(make_book, fast):
+    for i in range(8):
+        make_book("Том %02d" % i)
+    with CaptureQueriesContext(connection) as ctx:
+        page = services.search_page("том", 1, per_page=10)
+    sql = " ".join(q["sql"] for q in ctx.captured_queries).upper()
+    assert "GROUP BY" not in sql and "STRING_AGG" not in sql
+    assert page.truncated is True and page.grouped is False
+    assert page.count == 3
+    assert [i.title for i in page.items] == sorted(i.title for i in page.items)  # ordered by title
+    assert all(i.doubles == 1 for i in page.items)
+
+
+def test_fast_path_probe_is_limited_union_all(make_book, fast):
+    for i in range(8):
+        make_book("Том %02d" % i)
+    with CaptureQueriesContext(connection) as ctx:
+        services.search_page("том", 1, per_page=10)
+    probe = [q["sql"] for q in ctx.captured_queries if "UNION" in q["sql"]]
+    assert len(probe) == 1 and "UNION ALL" in probe[0] and "LIMIT 5" in probe[0]
+
+
+def test_narrow_query_still_grouped(make_book, fast):
+    make_book("Том 1", authors=("Толстой",))
+    make_book("Том 1", authors=("Толстой",), filename="b.fb2")
+    page = services.search_page("том", 1, per_page=10)
+    assert page.grouped is True and page.truncated is False
+    assert page.count == 1 and page.items[0].doubles == 2
+
+
+def test_fast_path_cached(make_book, fast):
+    for i in range(8):
+        make_book("Том %02d" % i)
+    services.search_page("том", 1, per_page=10)
+    with CaptureQueriesContext(connection) as ctx:
+        again = services.search_page("том", 1, per_page=10)
+    assert again.grouped is False and not any("UNION" in q["sql"] for q in ctx.captured_queries)
+
+
+def test_ungrouped_notice_ru_en():
+    from django.utils import translation
+
+    items = [services.BookItem(1, "T", "A")]
+    page = services.SearchPage(query="q", number=1, num_pages=1, count=1000, items=items,
+                               truncated=True, grouped=False)
+    with translation.override("en"):
+        text, _ = rendering.render_page(page)
+    assert "without merging doubles" in text and "refine" in text
+    with translation.override("ru"):
+        text, _ = rendering.render_page(page)
+    assert "без объединения дублей" in text and "слишком много совпадений" in text.lower()

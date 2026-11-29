@@ -19,6 +19,9 @@ logger = logging.getLogger("sopds.telebot")
 # Hard cap of grouped result rows kept (and cached) per query: a broad 3-letter query can match
 # 100k+ books; nobody pages through that, and the user is told to refine the query instead.
 MAX_RESULTS = 1000
+# Above this many matched books doubles are not grouped: the per-book author-key subquery over
+# 100k matches takes ~10 s, so a broad query gets a cheap ungrouped, truncated answer instead.
+GROUP_THRESHOLD = 3000
 
 
 @dataclass(frozen=True)
@@ -37,6 +40,7 @@ class SearchPage:
     count: int
     items: list = field(default_factory=list)
     truncated: bool = False
+    grouped: bool = True  # False: too many matches, doubles were not merged
 
 
 @dataclass(frozen=True)
@@ -49,15 +53,38 @@ class BookCard:
     variants: list
 
 
+def _match_subqueries(term):
+    by_title = Book.objects.filter(search_title__contains=term).values("id")
+    by_author = bauthor.objects.filter(author__search_full_name__contains=term).values("book_id")
+    return by_title, by_author
+
+
+def _probe_ids(query):
+    """At most ``GROUP_THRESHOLD + 1`` matched ids, cheaply.
+
+    UNION ALL (no dedup) lets PostgreSQL stop at the LIMIT instead of materialising every match;
+    duplicates are dropped here.
+    """
+    by_title, by_author = _match_subqueries(normalize_search(query))
+    ids = by_title.union(by_author, all=True)[:GROUP_THRESHOLD + 1]
+    return list(dict.fromkeys(row[0] for row in ids.values_list()))
+
+
 def _matching_books(query):
     term = normalize_search(query)
     # Both lookups stay in SQL: each branch is a plain trigram-index scan (title / author) and the
     # ids are merged by UNION inside "id IN (...)", so no id list ever travels through Python.
     # "title LIKE x OR id IN (subquery)" defeats the trigram index: PostgreSQL falls back to a
     # sequential scan of the whole book table (~3.5 s per query on 1.1M books).
-    by_title = Book.objects.filter(search_title__contains=term).values("id")
-    by_author = bauthor.objects.filter(author__search_full_name__contains=term).values("book_id")
+    by_title, by_author = _match_subqueries(term)
     return Book.objects.filter(id__in=by_title.union(by_author))
+
+
+def _broad_rows(ids):
+    """Ungrouped rows of the first ``MAX_RESULTS`` probed ids, ordered by title inside that set."""
+    capped = ids[:MAX_RESULTS]
+    return list(Book.objects.filter(id__in=capped).order_by("search_title", "-docdate", "id")
+                .values_list("id", "title"))
 
 
 def _author_key():
@@ -100,7 +127,7 @@ SEARCH_CACHE_TTL = 300  # seconds; a user pages through results within a few min
 
 
 def _cached_rows(query):
-    """Capped grouped search result: ``([(rep_id, rep_title, doubles)], truncated)``, cached per
+    """Capped search result: ``([(rep_id, rep_title, doubles)], truncated, grouped)``, cached per
     normalized query.
 
     Grouping doubles over thousands of matches is the expensive part of a search; paging
@@ -112,15 +139,21 @@ def _cached_rows(query):
     key = "telebot:search:" + digest
     cached = cache.get(key)
     if cached is None:
-        rows = [(r["rep_id"], r["rep_title"], r.get("doubles", 1)) for r in _rows(query)[:MAX_RESULTS + 1]]
-        cached = (rows[:MAX_RESULTS], len(rows) > MAX_RESULTS)
+        ids = _probe_ids(query) if hide else []
+        if len(ids) > GROUP_THRESHOLD:
+            rows = [(i, t, 1) for i, t in _broad_rows(ids)]
+            cached = (rows, True, False)
+        else:
+            rows = [(r["rep_id"], r["rep_title"], r.get("doubles", 1))
+                    for r in _rows(query)[:MAX_RESULTS + 1]]
+            cached = (rows[:MAX_RESULTS], len(rows) > MAX_RESULTS, True)
         cache.set(key, cached, SEARCH_CACHE_TTL)
     return cached
 
 
 def search_page(query, page, per_page):
     """One page of books whose title or author matches ``query``; ``page`` is clamped to range."""
-    all_rows, truncated = _cached_rows(query)
+    all_rows, truncated, grouped = _cached_rows(query)
     paginator = Paginator(all_rows, per_page)
     current = paginator.get_page(max(1, int(page)))
     rows = list(current.object_list)
@@ -128,7 +161,7 @@ def search_page(query, page, per_page):
     items = [BookItem(id=rep_id, title=title, authors=authors.get(rep_id, ""), doubles=doubles)
              for rep_id, title, doubles in rows]
     return SearchPage(query=query, number=current.number, num_pages=paginator.num_pages,
-                      count=paginator.count, items=items, truncated=truncated)
+                      count=paginator.count, items=items, truncated=truncated, grouped=grouped)
 
 
 def variants_for(fmt):

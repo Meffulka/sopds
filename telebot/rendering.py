@@ -56,7 +56,10 @@ def render_page(page):
     """One result page as a single message: header, items (within the limit), navigation."""
     text = _("Found %(count)s books, page %(page)s of %(pages)s:") % dict(
         count=page.count, page=page.number, pages=page.num_pages) + "\n"
-    if page.truncated:
+    if not page.grouped:
+        text += _("Too many matches: showing the first %(count)s without merging doubles, "
+                  "please refine your query.") % dict(count=page.count) + "\n"
+    elif page.truncated:
         text += _("Showing the first %(count)s results, please refine your query.") % dict(count=page.count) + "\n"
     text += "\n"
     for item in page.items:
