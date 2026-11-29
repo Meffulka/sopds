@@ -316,7 +316,7 @@ a liveness probe (`/healthz`, 20 s) and a readiness probe (`/readyz`, 10 s, chec
 
 **Env set by the chart:** `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, `DB_PASS`, `SECRET_KEY`, `TIME_ZONE`, `TMPDIR`
 (`/sopds/tmp`), `SOPDS_TEMP_DIR` (`/sopds/tmp/sopds`), `SOPDS_ROOT_LIB`, `PYTHONDONTWRITEBYTECODE`, plus the
-`ingress.host` derived ones above. Converters (`SOPDS_FB2TOEPUB`, `SOPDS_FB2TOMOBI`) come from the image.
+`ingress.host` derived ones above. The converter (`SOPDS_FB2_CONVERTER`, `SOPDS_FB2_CONVERTER_CONFIG`; fbc from fb2cng) comes from the image.
 Everything else from the [README table](../../README.md#configuration) goes into `extraEnv`. Runtime settings such
 as the scan schedule are not chart values: change them in `/admin/` or with
 `kubectl -n sopds exec deploy/sopds-scanner -- python manage.py sopds_util setconf SOPDS_SCAN_SHED_DAY '*'`

@@ -74,9 +74,10 @@ def test_card_truncates_long_annotation():
 
 
 def test_card_buttons_for_fb2_with_converters():
-    _, markup = rendering.render_card(card(variants=["orig", "zip", "epub", "mobi"]))
-    assert [b.text for b in buttons(markup)] == ["FB2", "FB2.ZIP", "EPUB", "MOBI"]
-    assert [b.callback_data for b in buttons(markup)] == [FileRef(7, v) for v in ("orig", "zip", "epub", "mobi")]
+    variants = ["orig", "zip", "epub", "kepub", "azw3"]
+    _, markup = rendering.render_card(card(variants=variants))
+    assert [b.text for b in buttons(markup)] == ["FB2", "FB2.ZIP", "EPUB", "KEPUB", "AZW3"]
+    assert [b.callback_data for b in buttons(markup)] == [FileRef(7, v) for v in variants]
 
 
 def test_card_buttons_for_epub():
@@ -88,4 +89,6 @@ def test_variant_file_names():
     assert rendering.variant_file_name("war.fb2", "orig") == "war.fb2"
     assert rendering.variant_file_name("war.fb2", "zip") == "war.fb2.zip"
     assert rendering.variant_file_name("war.fb2", "epub") == "war.epub"
-    assert rendering.variant_file_name("war.fb2", "mobi") == "war.mobi"
+    assert rendering.variant_file_name("war.fb2", "kepub") == "war.kepub.epub"
+    assert rendering.variant_file_name("war.fb2", "azw3") == "war.azw3"
+    assert rendering.variant_file_name("war.fb2", "mobi") == "war.azw3"

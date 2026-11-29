@@ -1,0 +1,19 @@
+# fbc (rupor-github/fb2cng) configuration shipped in the sopds image.
+# Only overrides are listed; everything else is fbc's built-in default
+# (see `fbc dumpconfig`). Mounted/overridable via SOPDS_FB2_CONVERTER_CONFIG.
+version: 1
+document:
+  images:
+    # Default 95 roughly doubles epub size (262001.fb2: 743 KB -> 394 KB at 75).
+    jpeg_quality_level: 75
+    # Typical 6" e-ink screen; images larger than this are scaled down.
+    screen:
+      width: 1072
+      height: 1448
+      dpi: 300
+logging:
+  # No fbc.log / report files next to the converted book; sopds logs failures (stderr).
+  file:
+    level: none
+  console:
+    level: none

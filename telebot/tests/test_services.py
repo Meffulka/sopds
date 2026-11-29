@@ -91,28 +91,32 @@ def test_book_card_unknown_id(db):
 
 
 def test_book_card_fields_and_variants(make_book):
-    django_settings.SOPDS_FB2TOEPUB = "/bin/epub"
-    django_settings.SOPDS_FB2TOMOBI = "/bin/mobi"
+    django_settings.SOPDS_FB2_CONVERTER = "/bin/fbc"
     try:
         book = make_book("Ёлка", authors=("Б", "А"), annotation="Про <ёлку> & зиму")
         card = services.book_card(book.id)
         assert card.title == "Ёлка"
         assert card.authors == "А, Б"
         assert card.annotation == "Про <ёлку> & зиму"
-        assert card.variants == ["orig", "zip", "epub", "mobi"]
+        assert card.variants == ["orig", "zip", "epub", "kepub", "azw3"]
     finally:
-        django_settings.SOPDS_FB2TOEPUB = django_settings.SOPDS_FB2TOMOBI = ""
+        django_settings.SOPDS_FB2_CONVERTER = ""
     assert services.book_card(book.id).variants == ["orig", "zip"]
 
 
 @pytest.mark.parametrize("fmt", ["epub", "mobi"])
 def test_book_card_no_zip_for_epub_mobi(make_book, fmt):
-    django_settings.SOPDS_FB2TOEPUB = "/bin/epub"
+    django_settings.SOPDS_FB2_CONVERTER = "/bin/fbc"
     try:
         book = make_book("Книга", fmt=fmt)
         assert services.book_card(book.id).variants == ["orig"]
     finally:
-        django_settings.SOPDS_FB2TOEPUB = ""
+        django_settings.SOPDS_FB2_CONVERTER = ""
+
+
+def test_normalize_variant():
+    assert services.normalize_variant("mobi") == "azw3"
+    assert services.normalize_variant("epub") == "epub"
 
 
 def test_inpx_book_card_reads_real_annotation(make_book, tmp_path):

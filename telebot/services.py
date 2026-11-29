@@ -166,18 +166,23 @@ def search_page(query, page, per_page):
 
 
 def variants_for(fmt):
-    """Download variants offered for a book format: orig, zip, epub, mobi."""
+    """Download variants offered for a book format: orig, zip, epub, kepub, azw3."""
     variants = ["orig"]
     if fmt not in opds_settings.NOZIP_FORMATS:
         variants.append("zip")
     if fmt == "fb2":
         from opds_catalog.services import book_files
 
-        if book_files.converter_available("epub"):
-            variants.append("epub")
-        if book_files.converter_available("mobi"):
-            variants.append("mobi")
+        variants += [f for f in book_files.CONVERT_FORMATS if book_files.converter_available(f)]
     return variants
+
+
+# Variants of buttons sent before fb2cng: mobi is now delivered as azw3.
+LEGACY_VARIANTS = {"mobi": "azw3"}
+
+
+def normalize_variant(variant):
+    return LEGACY_VARIANTS.get(variant, variant)
 
 
 def _inpx_annotation(book):
@@ -266,6 +271,7 @@ def prepare_file(book_id, variant, site_url=""):
 
     from telebot.rendering import variant_file_name
 
+    variant = normalize_variant(variant)
     book = get_book(book_id)
     if book is None:
         raise BookNotFound(book_id)

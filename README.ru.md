@@ -21,8 +21,8 @@ Python 3.13, только PostgreSQL, настройка через переме
 - Сканирование обычных каталогов, ZIP-архивов и **INPX**-индексов (коллекции в стиле Флибусты/Librusec);
   расширения настраиваются (по умолчанию `.pdf .djvu .fb2 .epub .mobi`).
 - Поиск **нечувствителен к е/ё** (`елка` находит `ёлка`) и ищет подстроки через GIN-индексы `pg_trgm`.
-- **Конвертация fb2 в epub / mobi на лету** через [fb2converter](https://github.com/rupor-github/fb2converter)
-  (`fb2c`), он уже входит в образ.
+- **Конвертация fb2 в epub / kepub / azw3 на лету** через [fb2cng](https://github.com/rupor-github/fb2cng)
+  (`fbc`, GPL-3.0), он уже входит в образ. Старый адрес `/opds/convert/<id>/mobi/` теперь отдаёт azw3.
 - Обложки, аннотации, жанры, серии, авторы, скрытие дубликатов, алфавитное меню.
 - Авторизация (`SOPDS_AUTH`): веб-сессия или HTTP Basic для OPDS, пользователи в `/admin/`.
 - Telegram-бот (long polling) с лимитом отправки файлов на чат.
@@ -87,7 +87,8 @@ docker compose exec scanner python manage.py sopds_util setconf SOPDS_SCAN_START
 | `SOPDS_ROOT_LIB` | `books/` | путь к библиотеке; `sopds_init` сохраняет его, только если настройка ещё не задавалась |
 | `SOPDS_LANGUAGE` | `en-US` | язык интерфейса (`ru-RU` или `en-US`); то же правило «только при init» |
 | `SOPDS_INPX_ENABLE` | `false` | использовать INPX-индексы; то же правило (в compose задано `True`) |
-| `SOPDS_FB2TOEPUB` / `SOPDS_FB2TOMOBI` | пусто (в образе: `convert/fb2c/fb2epub`, `convert/fb2c/fb2mobi`) | конвертеры, путь от корня приложения или абсолютный; пусто — формат не предлагается |
+| `SOPDS_FB2_CONVERTER` | пусто (в образе: `/sopds/convert/fbc/fbc`) | бинарник `fbc`, путь от корня приложения или абсолютный; пусто — конвертация не предлагается |
+| `SOPDS_FB2_CONVERTER_CONFIG` | пусто (в образе: `/sopds/convert/fbc/fbc.yaml`) | необязательный YAML-конфиг `fbc` (качество картинок, размер экрана; см. `fbc dumpconfig`) |
 | `SOPDS_TEMP_DIR` | `$TMPDIR/sopds` | временный каталог конвертеров |
 | `SOPDS_CONVERT_TIMEOUT` | `120` | начальный таймаут конвертера, секунды |
 | `SOPDS_INPX_FILL_ANNOTATIONS` | `false` | извлекать аннотации INPX при скане (медленно); иначе `sopds_util fill_annotations` |

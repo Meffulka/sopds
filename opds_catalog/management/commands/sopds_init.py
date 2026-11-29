@@ -4,7 +4,7 @@
 2. ``loaddata genre`` only when there are no genres
 3. superuser from SOPDS_SU_NAME / SOPDS_SU_EMAIL / SOPDS_SU_PASS only when that user is absent
 4. base runtime settings only when the key was never stored
-   (converter/temp paths are env settings: SOPDS_FB2TOEPUB, SOPDS_FB2TOMOBI, SOPDS_TEMP_DIR)
+   (converter/temp paths are env settings: SOPDS_FB2_CONVERTER, SOPDS_FB2_CONVERTER_CONFIG, SOPDS_TEMP_DIR)
 """
 import os
 

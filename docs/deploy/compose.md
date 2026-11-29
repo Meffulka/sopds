@@ -170,7 +170,7 @@ your `.env` (it holds `SECRET_KEY`).
 | Forms in `/admin/` fail with CSRF errors behind a proxy | set `CSRF_TRUSTED_ORIGINS=https://your.host` and `ALLOWED_HOSTS` in `x-sopds-env` |
 | `400 Bad Request` behind a proxy | the `Host` header is not in `ALLOWED_HOSTS` |
 | Search is slow, cyrillic substrings are not found quickly | the database `lc_ctype` must be UTF-8: `docker compose exec db psql -U sopds -c "select datname, datctype from pg_database"` and `select show_trgm('ёлка')` must not be empty. See [kubernetes.md](kubernetes.md#database) |
-| fb2 to epub/mobi fails | `docker compose logs web`; the converter timeout is `SOPDS_CONVERT_TIMEOUT` seconds; temporary files go to `SOPDS_TEMP_DIR` |
+| fb2 to epub/kepub/azw3 fails | `docker compose logs web`; the converter timeout is `SOPDS_CONVERT_TIMEOUT` seconds; temporary files go to `SOPDS_TEMP_DIR` |
 | `web` is `unhealthy` | the image health check calls `http://127.0.0.1:8001/healthz`; `docker compose logs web` |
 | Port 5432 or 8001 is already in use | change `DB_HOST_PORT`, or the `ports:` mapping of `web` |
 

@@ -15,9 +15,14 @@ from opds_catalog.sopdscan import opdsScanner
 
 from .conftest import make_inpx_library
 
-FAKE_CONVERTER = """#!/bin/sh
-printf 'EPUB:' > "$2"
-cat "$1" >> "$2"
+FBC_PARSE = """#!/bin/sh
+# fbc stub: fbc [-c CFG] convert --to T -o OUT IN
+if [ "$1" = "-c" ]; then shift 2; fi
+[ "$1" = "convert" ] && [ "$2" = "--to" ] && [ "$4" = "-o" ] || exit 2
+to="$3"; out="$5"; in="$6"
+"""
+FAKE_CONVERTER = FBC_PARSE + """printf '%s:' "$to" > "$out"
+cat "$in" >> "$out"
 """
 SLOW_CONVERTER = """#!/bin/sh
 sleep 30
@@ -26,10 +31,9 @@ FAILING_CONVERTER = """#!/bin/sh
 echo boom >&2
 exit 3
 """
-CONCURRENT_CONVERTER = """#!/bin/sh
-sleep 0.3
-printf 'EPUB:' > "$2"
-cat "$1" >> "$2"
+CONCURRENT_CONVERTER = FBC_PARSE + """sleep 0.3
+printf '%s:' "$to" > "$out"
+cat "$in" >> "$out"
 """
 
 
@@ -57,10 +61,10 @@ def temp_dir(tmp_path):
 @pytest.fixture
 def converter(tmp_path, temp_dir):
     def _set(body, timeout=120):
-        django_settings.SOPDS_FB2TOEPUB = _script(tmp_path, "conv", body)
+        django_settings.SOPDS_FB2_CONVERTER = _script(tmp_path, "conv", body)
         config.SOPDS_CONVERT_TIMEOUT = timeout
     yield _set
-    django_settings.SOPDS_FB2TOEPUB = ""
+    django_settings.SOPDS_FB2_CONVERTER = ""
     config.SOPDS_CONVERT_TIMEOUT = 120
 
 

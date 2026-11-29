@@ -62,23 +62,30 @@ async def test_send_zip(library):
         assert z.read("war.fb2") == CONTENT
 
 
-async def test_send_epub(library, tmp_path):
-    converter = tmp_path / "conv.sh"
-    converter.write_text('#!/bin/sh\ncp "$1" "$2"\n')
+@pytest.mark.parametrize("variant,target,filename", [
+    ("epub", "epub3", "war.epub"),
+    ("kepub", "kepub", "war.kepub.epub"),
+    ("azw3", "azw3", "war.azw3"),
+    ("mobi", "azw3", "war.azw3"),  # buttons sent before fb2cng
+])
+async def test_send_converted(library, tmp_path, variant, target, filename):
+    converter = tmp_path / "fbc"
+    # fbc stub: fbc convert --to T -o OUT IN -> "T:" + IN
+    converter.write_text('#!/bin/sh\n[ "$1" = convert ] || exit 2\nprintf "%s:" "$3" > "$5"\ncat "$6" >> "$5"\n')
     converter.chmod(converter.stat().st_mode | stat.S_IEXEC)
 
     @in_thread
     def set_converter(value):
-        django_settings.SOPDS_FB2TOEPUB = value
+        django_settings.SOPDS_FB2_CONVERTER = value
 
     await set_converter(str(converter))
     try:
         book = await library()
         bot = FakeBot()
-        await press(bot, book.id, "epub")
+        await press(bot, book.id, variant)
         (sent,) = bot.named("send_document")
-        assert sent["filename"] == "war.epub"
-        assert document_bytes(sent) == CONTENT
+        assert sent["filename"] == filename
+        assert document_bytes(sent) == target.encode() + b":" + CONTENT
     finally:
         await set_converter("")
 
@@ -121,7 +128,7 @@ async def test_unknown_book(db):
 async def test_unavailable_variant_rejected(library):
     book = await library()
     bot = FakeBot()
-    await press(bot, book.id, "mobi")  # no converter configured
+    await press(bot, book.id, "azw3")  # no converter configured
     assert not bot.named("send_document")
     assert bot.texts
 

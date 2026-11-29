@@ -26,6 +26,10 @@ class mime_detector:
             return Mimetype.EPUB
         elif fmt.lower() =='mobi':
             return Mimetype.MOBI
+        elif fmt.lower() == 'azw3':
+            return Mimetype.AZW3
+        elif fmt.lower() == 'kepub':
+            return Mimetype.KEPUB
         elif fmt.lower() == 'zip':
             return Mimetype.ZIP
         elif fmt.lower() =='pdf':

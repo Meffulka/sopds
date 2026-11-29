@@ -145,23 +145,24 @@ async def deliver(update: Update, context: ContextTypes.DEFAULT_TYPE):
 
     callback = update.callback_query
     ref: FileRef = callback.data
+    variant = services.normalize_variant(ref.variant)
     chat_id = update.effective_chat.id
     await callback.answer()
     if not context.bot_data["throttle"].allow(chat_id):
         await callback.message.reply_text(_("Too many files requested, please try again later."))
         return
-    logger.info("file chat=%s book=%s variant=%s", chat_id, ref.book_id, ref.variant)
+    logger.info("file chat=%s book=%s variant=%s", chat_id, ref.book_id, variant)
 
-    file_id = await run_sync(services.cached_file_id, ref.book_id, ref.variant)
+    file_id = await run_sync(services.cached_file_id, ref.book_id, variant)
     if file_id:
         try:
             await _send_document(context, chat_id, file_id)
             return
         except BadRequest:  # file_id no longer valid (e.g. another bot token): upload again
-            await run_sync(services.forget_file_id, ref.book_id, ref.variant)
+            await run_sync(services.forget_file_id, ref.book_id, variant)
 
     try:
-        delivery = await run_heavy(services.prepare_file, ref.book_id, ref.variant, _options(context).site_url)
+        delivery = await run_heavy(services.prepare_file, ref.book_id, variant, _options(context).site_url)
     except services.BookNotFound:
         await callback.message.reply_text(_("The book was not found, please repeat the search."))
         return
@@ -170,7 +171,7 @@ async def deliver(update: Update, context: ContextTypes.DEFAULT_TYPE):
         await callback.message.reply_text(_("The book file is not available in the library."))
         return
     except (services.VariantUnavailable, book_files.ConversionError, ValueError) as exc:
-        logger.warning("book %s variant %s failed: %s", ref.book_id, ref.variant, exc)
+        logger.warning("book %s variant %s failed: %s", ref.book_id, variant, exc)
         await callback.message.reply_text(_("This format is not available for the book, try another one."))
         return
 
@@ -187,7 +188,7 @@ async def deliver(update: Update, context: ContextTypes.DEFAULT_TYPE):
         delivery.stream.close()
     document = getattr(sent, "document", None)
     if document is not None:
-        await run_sync(services.remember_file_id, ref.book_id, ref.variant, document.file_id)
+        await run_sync(services.remember_file_id, ref.book_id, variant, document.file_id)
 
 
 @localized

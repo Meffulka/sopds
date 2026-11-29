@@ -94,8 +94,8 @@ jobs:
             type=semver,pattern={{version}}
             type=semver,pattern={{major}}.{{minor}}
 
-      # Smoke: build each architecture, convert a real fb2 to epub with the
-      # pinned fb2converter (arm64 runs under QEMU).
+      # Smoke: build each architecture, convert a real fb2 to epub/kepub/azw3 with the
+      # pinned fbc (fb2cng) (arm64 runs under QEMU).
       - name: Build amd64 for smoke test
         uses: docker/build-push-action@v6
         with:
@@ -112,7 +112,7 @@ jobs:
           docker run --rm --platform linux/amd64 \
             -v "${GITHUB_WORKSPACE}/opds_catalog/tests/data:/data:ro" \
             sopds:smoke-amd64 \
-            sh -ec '/sopds/convert/fb2c/fb2epub /data/262001.fb2 /tmp/out.epub && test -s /tmp/out.epub && gunicorn --version'
+            sh -ec 'cd /tmp && for t in epub3 kepub azw3; do "$SOPDS_FB2_CONVERTER" -c "$SOPDS_FB2_CONVERTER_CONFIG" convert --to $t -o /tmp/out.$t /data/262001.fb2 && test -s /tmp/out.$t; done && gunicorn --version'
 
       - name: Build arm64 for smoke test
         uses: docker/build-push-action@v6
@@ -130,7 +130,7 @@ jobs:
           docker run --rm --platform linux/arm64 \
             -v "${GITHUB_WORKSPACE}/opds_catalog/tests/data:/data:ro" \
             sopds:smoke-arm64 \
-            sh -ec '/sopds/convert/fb2c/fb2epub /data/262001.fb2 /tmp/out.epub && test -s /tmp/out.epub && gunicorn --version'
+            sh -ec 'cd /tmp && for t in epub3 kepub azw3; do "$SOPDS_FB2_CONVERTER" -c "$SOPDS_FB2_CONVERTER_CONFIG" convert --to $t -o /tmp/out.$t /data/262001.fb2 && test -s /tmp/out.$t; done && gunicorn --version'
 
       - name: Log in to GHCR
         if: github.event_name != 'pull_request'

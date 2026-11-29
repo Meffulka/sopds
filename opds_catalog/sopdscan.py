@@ -82,8 +82,7 @@ class opdsScanner:
         self.logger.info(' ***** Starting sopds-scan...')
         self.logger.debug('OPTIONS SET')
         if config.SOPDS_ROOT_LIB!=None:       self.logger.debug('root_lib = %s'%config.SOPDS_ROOT_LIB)
-        self.logger.debug('fb2toepub = %s'%settings.SOPDS_FB2TOEPUB)
-        self.logger.debug('fb2tomobi = %s'%settings.SOPDS_FB2TOMOBI)
+        self.logger.debug('fb2 converter = %s'%settings.SOPDS_FB2_CONVERTER)
         self.logger.debug('temp_dir = %s'%settings.SOPDS_TEMP_DIR)
         if config.SOPDS_FB2SAX != None:       self.logger.info('FB2SAX = %s'%config.SOPDS_FB2SAX)
 
