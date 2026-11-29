@@ -2,9 +2,10 @@
 
 [English](kubernetes.md) | **Русский**
 
-Чарт лежит в `deploy/helm/sopds` (версия чарта `0.2.0`). Он разворачивает один образ отдельными
-workload'ами и **не** содержит PostgreSQL, объект Secret и PersistentVolume: БД нужна своя, Secret вы
-создаёте сами, а чарту указываете, где библиотека.
+Чарт лежит в `deploy/helm/sopds` (версия чарта `0.3.0`). Он разворачивает один образ отдельными
+workload'ами. Объект Secret и том библиотеки чарт не создаёт: Secret вы создаёте сами, а чарту указываете,
+где библиотека. PostgreSQL либо свой (по умолчанию), либо необязательный встроенный в чарт однорепличный
+(`postgresql.enabled: true`), см. [База данных](#база-данных).
 
 | Объект (релиз `sopds`) | Вид | Примечания |
 |------------------------|-----|------------|
@@ -15,18 +16,30 @@ workload'ами и **не** содержит PostgreSQL, объект Secret и 
 | `sopds-telebot` | Deployment, **1 реплика, Recreate**, если `telebot.enabled` | `sopds_telebot start`; два poller'а на один токен дают `409 Conflict` |
 | `sopds-clearsessions` | CronJob | `python manage.py clearsessions`, `concurrencyPolicy: Forbid` |
 | `sopds` | Ingress, если `ingress.enabled` | тогда обязателен `ingress.host` |
+| `sopds-postgresql` | StatefulSet (1 реплика) + Service + PVC, если `postgresql.enabled` | встроенный PostgreSQL 18; init-хук становится `post-install,pre-upgrade` |
 
 Имена объектов строятся как `<release>-<chart>`, если имя релиза уже не содержит `sopds`.
 
 ## Требования
 
 - Kubernetes и Helm (CI проверяет чарт Helm 4.3 и kubeconform против Kubernetes 1.31).
-- PostgreSQL 16 или новее, см. [База данных](#база-данных).
+- PostgreSQL 16 или новее либо встроенный (нужен StorageClass по умолчанию или `postgresql.persistence.*`),
+  см. [База данных](#база-данных).
 - Тег образа: у `ghcr.io/meffulka/sopds` есть теги `sha-<short>` на каждый коммит в `master` и `X.Y.Z` / `X.Y`
   на релизные теги `vX.Y.Z`. `image.tag` обязателен, `latest` нет.
 - Опционально: ingress-контроллер (по умолчанию рассчитано на Traefik) и cert-manager.
 
 ## База данных
+
+PostgreSQL можно получить тремя способами. Выберите один:
+
+| Вариант | Когда выбирать | Не подходит для |
+|---------|----------------|-----------------|
+| [A. Встроенный PostgreSQL](#a-встроенный-postgresql) | нет ни PostgreSQL, ни оператора; домашняя или небольшая установка | HA, point-in-time recovery |
+| [B. Существующий / управляемый PostgreSQL](#b-существующий-или-управляемый-postgresql) | сервер или облачный сервис (RDS, Cloud SQL, Azure, ...) уже есть | |
+| [C. CloudNativePG](#c-cloudnativepg) | в кластере работает CNPG; нужны бэкапы и реплики от оператора | кластеры без оператора |
+
+Без Kubernetes используйте [Docker Compose](compose.ru.md): там PostgreSQL 18 уже с нужными настройками.
 
 Требования:
 
@@ -38,7 +51,74 @@ workload'ами и **не** содержит PostgreSQL, объект Secret и 
   названию вырождается в seq scan (около 12 с вместо около 20 мс на каталоге в 1,1 млн книг).
 - Роль приложения владеет базой и может создавать таблицы и индексы (миграции строят GIN-индексы `CONCURRENTLY`).
 
-Обычный PostgreSQL:
+### A. Встроенный PostgreSQL
+
+```yaml
+postgresql:
+  enabled: true
+  persistence:
+    size: 10Gi            # по умолчанию
+    storageClass: ""      # пусто = StorageClass по умолчанию
+    existingClaim: ""     # готовый PVC вместо volumeClaimTemplates
+database:
+  host: ""                # должен быть пустым: DB_HOST указывает на сервис встроенной БД
+```
+
+Чарт добавляет StatefulSet `<release>-postgresql` (1 реплика, образ `postgres:18.x`, тег зафиксирован в
+`postgresql.image.tag`), Service с тем же именем и PVC `data-<release>-postgresql-0`. При первом запуске образ
+создаёт базу `database.name` с владельцем `database.user` и паролем из ключа `DB_PASS` в `existingSecret`, с
+`--encoding=UTF8 --lc-collate=C --lc-ctype=C.UTF-8` (`postgresql.initdbArgs`); `pg_trgm` затем создаёт миграция.
+Под работает от uid/gid 999 (пользователь `postgres` официального образа), корневая ФС только для чтения, пробы
+`pg_isready`. Одновременно `postgresql.enabled` и `database.host` — ошибка рендера.
+
+Со встроенной БД init Job запускается хуком `post-install,pre-upgrade` (сначала должна появиться БД) и ждёт её в
+init-контейнере `wait-for-db`. При самой первой установке web и scanner стартуют до окончания миграций: web
+остаётся неготовым, scanner может несколько раз перезапуститься, пока хук не завершится.
+
+Ограничения: одна реплика, без HA и без автоматических бэкапов; данные в одном PVC. `DB_PASS` применяется только
+при инициализации: смена значения в Secret позже не меняет пароль роли (нужен ещё `ALTER ROLE`).
+Бэкапы — ваша забота, например в локальный файл:
+
+```bash
+kubectl -n sopds exec sopds-postgresql-0 -- pg_dump -Fc -U sopds sopds > sopds-$(date +%F).dump
+```
+
+или CronJob (поправьте имя релиза и claim для бэкапов):
+
+```yaml
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: sopds-pg-dump
+  namespace: sopds
+spec:
+  schedule: "30 2 * * *"
+  concurrencyPolicy: Forbid
+  jobTemplate:
+    spec:
+      template:
+        spec:
+          restartPolicy: OnFailure
+          securityContext: {runAsUser: 999, runAsGroup: 999, fsGroup: 999, runAsNonRoot: true}
+          containers:
+            - name: dump
+              image: postgres:18.7-bookworm      # та же мажорная версия, что у сервера
+              command: [sh, -c, 'pg_dump -Fc -h sopds-postgresql -U sopds sopds > /backup/sopds-$(date +%F).dump && find /backup -name "*.dump" -mtime +14 -delete']
+              env:
+                - name: PGPASSWORD
+                  valueFrom: {secretKeyRef: {name: sopds-secrets, key: DB_PASS}}
+              volumeMounts: [{name: backup, mountPath: /backup}]
+          volumes:
+            - name: backup
+              persistentVolumeClaim: {claimName: sopds-backup}
+```
+
+Мажорное обновление PostgreSQL (тег `18` -> `19`) на месте не выполняется: дамп, переустановка с пустым томом,
+восстановление.
+
+### B. Существующий или управляемый PostgreSQL
+
+Задайте `database.host` (и `port`, `name`, `user`), `postgresql.enabled: false`. Подготовьте базу:
 
 ```sql
 CREATE ROLE sopds LOGIN PASSWORD '...';
@@ -47,6 +127,18 @@ CREATE DATABASE sopds OWNER sopds TEMPLATE template0 ENCODING 'UTF8'
 \c sopds
 CREATE EXTENSION IF NOT EXISTS pg_trgm;
 ```
+
+Управляемые сервисы (сверяйтесь с документацией провайдера, предложения меняются):
+
+- `pg_trgm` указан как поддерживаемое расширение в AWS RDS / Aurora PostgreSQL, Google Cloud SQL и Azure Database
+  for PostgreSQL Flexible Server. В Azure его сначала нужно разрешить в серверном параметре `azure.extensions`.
+- ctype `C.UTF-8` может быть недоступен в некоторых управляемых сервисах. Используйте UTF-8 ctype, который сервис
+  предлагает, например `en_US.UTF-8`, и проверьте через `show_trgm` (ниже). Важно, чтобы ctype был UTF-8, а не
+  конкретное имя.
+- Роль должна владеть базой; админ-роль провайдера обычно не суперпользователь, и это нормально: `pg_trgm` —
+  trusted-расширение.
+
+### C. CloudNativePG
 
 CloudNativePG (кастомный ресурс `Database`; роль `sopds` должна быть описана в `Cluster` в
 `spec.managed.roles`; сверьте имена полей с CRD вашей версии CNPG, нужен релиз, где у `Database` есть поле
@@ -72,6 +164,10 @@ spec:
       ensure: present
 ```
 
+Это лишь пример: домашний кластер автора использует CNPG-кластер `pg-home`; любой CNPG `Cluster` подключается так же.
+
+### Проверка базы
+
 Перед первым запуском (и после каждого restore) проверьте ctype:
 
 ```sql
@@ -80,7 +176,9 @@ SELECT show_trgm('ёлка');     -- не должно быть пустым
 ```
 
 Ctype у существующей базы изменить нельзя: пересоздайте её (из дампа, если есть данные).
-`database.host` — имя сервиса или DNS-имя read-write точки, например `pg-main-rw.databases.svc`.
+Для вариантов B и C `database.host` — имя сервиса или DNS-имя read-write точки, например
+`pg-main-rw.databases.svc`. Для встроенной БД проверки выполняются через
+`kubectl -n sopds exec sopds-postgresql-0 -- psql -U sopds -d sopds -c "..."`.
 
 ## Secret
 
@@ -153,13 +251,15 @@ helm install sopds deploy/helm/sopds -n sopds --create-namespace \
 
 `helm install` сначала выполняет init-хук (миграции, жанры, администратор), затем стартуют web, scanner и
 telebot. Если хук упал, workload'ы не создаются: `kubectl -n sopds logs job/sopds-init`.
+С `postgresql.enabled` при установке порядок обратный (сначала БД и workload'ы, затем хук), см.
+[A. Встроенный PostgreSQL](#a-встроенный-postgresql).
 Администратор создаётся, только если такого пользователя нет; позднее изменённый пароль не перезаписывается.
 
 ## Справочник values
 
 `values.schema.json` строгий (почти везде `additionalProperties: false`): неизвестные ключи отклоняются.
 Обязательны: `image.repository`, `image.tag`, `existingSecret`, `database.host/port/name/user` (`host` не пустой на
-момент рендера) и источник библиотеки.
+момент рендера, если не включён `postgresql.enabled`; тогда он должен быть пустым) и источник библиотеки.
 
 | Ключ | По умолчанию | Описание |
 |------|--------------|----------|
@@ -168,7 +268,7 @@ telebot. Если хук упал, workload'ы не создаются: `kubectl
 | `image.pullPolicy` | `IfNotPresent` | `Always`, `IfNotPresent` или `Never` |
 | `imagePullSecrets` | `[]` | список `{name: ...}` |
 | `existingSecret` | `""` | **обязателен**, имя Secret (ключи выше) |
-| `database.host` | `""` | **обязателен** |
+| `database.host` | `""` | **обязателен** для внешней БД; пустой при `postgresql.enabled` |
 | `database.port` | `5432` | число или строка |
 | `database.name` / `database.user` | `sopds` / `sopds` | |
 | `timezone` | `Etc/UTC` | становится `TIME_ZONE`; влияет на расписание скана |
@@ -190,6 +290,14 @@ telebot. Если хук упал, workload'ы не создаются: `kubectl
 | `telebot.resources` | req `50m` / `128Mi`, limit `256Mi` | |
 | `init.backoffLimit` / `init.activeDeadlineSeconds` | `2` / `1800` | дедлайн должен покрывать самую долгую миграцию |
 | `init.resources` | req `100m` / `256Mi`, limit `1Gi` | |
+| `init.waitForDatabase.enabled` / `timeoutSeconds` | `true` / `300` | init-контейнер ждёт, пока БД примет логин |
+| `postgresql.enabled` | `false` | встроенный PostgreSQL (вариант A) |
+| `postgresql.image.repository` / `tag` / `pullPolicy` | `docker.io/library/postgres` / `18.7-bookworm` / `IfNotPresent` | тег зафиксирован; можно заменить на зеркало |
+| `postgresql.initdbArgs` | `--encoding=UTF8 --lc-collate=C --lc-ctype=C.UTF-8` | только при первой инициализации |
+| `postgresql.persistence.size` / `storageClass` / `existingClaim` | `10Gi` / `""` / `""` | |
+| `postgresql.resources` | req `100m` / `256Mi`, limit memory `1Gi` | |
+| `postgresql.podSecurityContext` / `containerSecurityContext` | uid/gid/fsGroup 999, корневая ФС только для чтения, drop `ALL` | |
+| `postgresql.nodeSelector` / `tolerations` / `affinity` | пусто | |
 | `clearsessions.schedule` | `17 3 * * *` | cron, во времени контроллера |
 | `clearsessions.resources` | req `50m` / `128Mi`, limit `256Mi` | |
 | `ingress.enabled` | `true` | требует `ingress.host` |

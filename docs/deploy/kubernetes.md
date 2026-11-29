@@ -2,9 +2,10 @@
 
 **English** | [Русский](kubernetes.ru.md)
 
-The chart lives in `deploy/helm/sopds` (chart version `0.2.0`). It deploys one image as separate workloads
-and does **not** include PostgreSQL, a Secret object or a PersistentVolume: bring your own database,
-create the Secret yourself and point the chart at the library.
+The chart lives in `deploy/helm/sopds` (chart version `0.3.0`). It deploys one image as separate workloads.
+It never renders a Secret object or a library volume: create the Secret yourself and point the chart at the library.
+PostgreSQL is either your own (default) or an optional single-replica instance bundled with the chart
+(`postgresql.enabled: true`), see [Database](#database).
 
 | Object (release `sopds`) | Kind | Notes |
 |--------------------------|------|-------|
@@ -15,18 +16,30 @@ create the Secret yourself and point the chart at the library.
 | `sopds-telebot` | Deployment, **1 replica, Recreate**, if `telebot.enabled` | `sopds_telebot start`; two pollers per token give `409 Conflict` |
 | `sopds-clearsessions` | CronJob | `python manage.py clearsessions`, `concurrencyPolicy: Forbid` |
 | `sopds` | Ingress, if `ingress.enabled` | `ingress.host` is required then |
+| `sopds-postgresql` | StatefulSet (1 replica) + Service + PVC, if `postgresql.enabled` | bundled PostgreSQL 18; the init hook becomes `post-install,pre-upgrade` |
 
 Object names follow `<release>-<chart>` unless the release name already contains `sopds`.
 
 ## Prerequisites
 
 - Kubernetes and Helm (CI validates the chart with Helm 4.3 and kubeconform against Kubernetes 1.31).
-- PostgreSQL 16 or newer, see [Database](#database).
+- PostgreSQL 16 or newer, or the bundled one (needs a default StorageClass or `postgresql.persistence.*`),
+  see [Database](#database).
 - An image tag: `ghcr.io/meffulka/sopds` has tags `sha-<short>` for every commit on `master` and `X.Y.Z` / `X.Y`
   for release tags `vX.Y.Z`. `image.tag` is mandatory, there is no `latest`.
 - Optional: an ingress controller (the defaults assume Traefik) and cert-manager.
 
 ## Database
+
+Three ways to provide PostgreSQL. Pick one:
+
+| Option | Choose when | Not for |
+|--------|-------------|---------|
+| [A. Bundled PostgreSQL](#a-bundled-postgresql) | you have no PostgreSQL and no operator; a home or small install | HA, point-in-time recovery |
+| [B. Existing / managed PostgreSQL](#b-existing-or-managed-postgresql) | a server or a cloud service (RDS, Cloud SQL, Azure, ...) already exists | |
+| [C. CloudNativePG](#c-cloudnativepg) | CNPG runs in the cluster; you want operator-managed backups and replicas | clusters without the operator |
+
+Without Kubernetes, use [Docker Compose](compose.md): it ships PostgreSQL 18 with the right settings.
 
 Requirements:
 
@@ -40,7 +53,73 @@ Requirements:
 - The role used by the application owns the database and can create tables and indexes (migrations build
   GIN indexes `CONCURRENTLY`).
 
-Plain PostgreSQL:
+### A. Bundled PostgreSQL
+
+```yaml
+postgresql:
+  enabled: true
+  persistence:
+    size: 10Gi            # default
+    storageClass: ""      # empty = the default StorageClass
+    existingClaim: ""     # use an existing PVC instead of volumeClaimTemplates
+database:
+  host: ""                # must stay empty: DB_HOST points to the bundled Service
+```
+
+The chart adds a StatefulSet `<release>-postgresql` (1 replica, image `postgres:18.x`, pinned in
+`postgresql.image.tag`), a Service of the same name and a PVC `data-<release>-postgresql-0`. On first start the image
+creates the database `database.name` owned by `database.user` with the password from the `DB_PASS` key of
+`existingSecret`, with `--encoding=UTF8 --lc-collate=C --lc-ctype=C.UTF-8` (`postgresql.initdbArgs`); the migration
+then creates `pg_trgm`. The pod runs as uid/gid 999 (the `postgres` user of the official image), read-only root
+filesystem, probes `pg_isready`. Setting both `postgresql.enabled` and `database.host` fails the render.
+
+With the bundled database the init Job runs as a `post-install,pre-upgrade` hook (the database must exist first) and
+waits for it in the `wait-for-db` init container. On the very first install web and scanner start before migrations
+finish: web stays unready and the scanner may restart a few times until the hook completes.
+
+Limits: one replica, no HA, no automatic backups; the data lives in one PVC. `DB_PASS` is applied only at
+initialisation: changing it in the Secret later does not change the role password (run `ALTER ROLE` as well).
+Back up yourself, for example to a local file:
+
+```bash
+kubectl -n sopds exec sopds-postgresql-0 -- pg_dump -Fc -U sopds sopds > sopds-$(date +%F).dump
+```
+
+or with a CronJob (adjust the release name and the backup claim):
+
+```yaml
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: sopds-pg-dump
+  namespace: sopds
+spec:
+  schedule: "30 2 * * *"
+  concurrencyPolicy: Forbid
+  jobTemplate:
+    spec:
+      template:
+        spec:
+          restartPolicy: OnFailure
+          securityContext: {runAsUser: 999, runAsGroup: 999, fsGroup: 999, runAsNonRoot: true}
+          containers:
+            - name: dump
+              image: postgres:18.7-bookworm      # same major as the server
+              command: [sh, -c, 'pg_dump -Fc -h sopds-postgresql -U sopds sopds > /backup/sopds-$(date +%F).dump && find /backup -name "*.dump" -mtime +14 -delete']
+              env:
+                - name: PGPASSWORD
+                  valueFrom: {secretKeyRef: {name: sopds-secrets, key: DB_PASS}}
+              volumeMounts: [{name: backup, mountPath: /backup}]
+          volumes:
+            - name: backup
+              persistentVolumeClaim: {claimName: sopds-backup}
+```
+
+A major PostgreSQL upgrade (a new `18` to `19` tag) is not in place: dump, reinstall with an empty volume, restore.
+
+### B. Existing or managed PostgreSQL
+
+Set `database.host` (and `port`, `name`, `user`) and keep `postgresql.enabled: false`. Prepare the database:
 
 ```sql
 CREATE ROLE sopds LOGIN PASSWORD '...';
@@ -49,6 +128,17 @@ CREATE DATABASE sopds OWNER sopds TEMPLATE template0 ENCODING 'UTF8'
 \c sopds
 CREATE EXTENSION IF NOT EXISTS pg_trgm;
 ```
+
+Managed services (check your provider's documentation, offerings change):
+
+- `pg_trgm` is listed as a supported extension on AWS RDS / Aurora PostgreSQL, Google Cloud SQL and Azure Database
+  for PostgreSQL Flexible Server. On Azure it must first be allow-listed in the `azure.extensions` server parameter.
+- The `C.UTF-8` ctype may not be available on some managed services. Use a UTF-8 ctype the service offers, for
+  example `en_US.UTF-8`, and verify with `show_trgm` (below). The point is a UTF-8 ctype, not the exact name.
+- The role must own the database; a provider's admin role is usually not a superuser, which is fine because
+  `pg_trgm` is a trusted extension.
+
+### C. CloudNativePG
 
 CloudNativePG (`Database` custom resource; the role `sopds` must exist in the `Cluster` under
 `spec.managed.roles`; check field names against the CRD of your CNPG version, `Database` needs a release with the
@@ -74,6 +164,10 @@ spec:
       ensure: present
 ```
 
+One example: the author's homelab runs SOPDS on a CNPG cluster (`pg-home`); any CNPG `Cluster` works the same way.
+
+### Verify the database
+
 Verify before the first start (and after every restore) that the ctype is right:
 
 ```sql
@@ -82,8 +176,9 @@ SELECT show_trgm('ёлка');     -- must not be empty
 ```
 
 The ctype cannot be changed on an existing database: recreate it (from a dump if there is data).
-`database.host` is the service name or DNS name of the read-write endpoint, for example
-`pg-main-rw.databases.svc`.
+For options B and C, `database.host` is the service name or DNS name of the read-write endpoint, for example
+`pg-main-rw.databases.svc`. For the bundled database run the checks with
+`kubectl -n sopds exec sopds-postgresql-0 -- psql -U sopds -d sopds -c "..."`.
 
 ## Secret
 
@@ -155,13 +250,15 @@ helm install sopds deploy/helm/sopds -n sopds --create-namespace \
 
 `helm install` runs the init hook first (migrations, genres, administrator), then starts web, scanner and
 telebot. If the hook fails, no workloads are created: `kubectl -n sopds logs job/sopds-init`.
+With `postgresql.enabled` the order is reversed on install (database and workloads first, then the hook), see
+[A. Bundled PostgreSQL](#a-bundled-postgresql).
 The administrator is created only if the user does not exist; later password changes are not overwritten.
 
 ## Values reference
 
 `values.schema.json` is strict (`additionalProperties: false` almost everywhere): unknown keys are rejected.
 Required: `image.repository`, `image.tag`, `existingSecret`, `database.host/port/name/user` (`host` must be non-empty at
-render time) and a library source.
+render time unless `postgresql.enabled`, then it must be empty) and a library source.
 
 | Key | Default | Description |
 |-----|---------|-------------|
@@ -170,7 +267,7 @@ render time) and a library source.
 | `image.pullPolicy` | `IfNotPresent` | `Always`, `IfNotPresent` or `Never` |
 | `imagePullSecrets` | `[]` | list of `{name: ...}` |
 | `existingSecret` | `""` | **required**, name of the Secret (keys above) |
-| `database.host` | `""` | **required** |
+| `database.host` | `""` | **required** for an external database; must be empty with `postgresql.enabled` |
 | `database.port` | `5432` | integer or string |
 | `database.name` / `database.user` | `sopds` / `sopds` | |
 | `timezone` | `Etc/UTC` | becomes `TIME_ZONE`; affects the scan schedule |
@@ -192,6 +289,14 @@ render time) and a library source.
 | `telebot.resources` | req `50m` / `128Mi`, limit `256Mi` | |
 | `init.backoffLimit` / `init.activeDeadlineSeconds` | `2` / `1800` | the deadline must cover the longest migration |
 | `init.resources` | req `100m` / `256Mi`, limit `1Gi` | |
+| `init.waitForDatabase.enabled` / `timeoutSeconds` | `true` / `300` | init container that waits until the database accepts a login |
+| `postgresql.enabled` | `false` | bundled PostgreSQL (option A) |
+| `postgresql.image.repository` / `tag` / `pullPolicy` | `docker.io/library/postgres` / `18.7-bookworm` / `IfNotPresent` | pinned tag; override for a mirror |
+| `postgresql.initdbArgs` | `--encoding=UTF8 --lc-collate=C --lc-ctype=C.UTF-8` | used only on first initialisation |
+| `postgresql.persistence.size` / `storageClass` / `existingClaim` | `10Gi` / `""` / `""` | |
+| `postgresql.resources` | req `100m` / `256Mi`, limit memory `1Gi` | |
+| `postgresql.podSecurityContext` / `containerSecurityContext` | uid/gid/fsGroup 999, read-only root, drop `ALL` | |
+| `postgresql.nodeSelector` / `tolerations` / `affinity` | empty | |
 | `clearsessions.schedule` | `17 3 * * *` | cron, in the controller time zone |
 | `clearsessions.resources` | req `50m` / `128Mi`, limit `256Mi` | |
 | `ingress.enabled` | `true` | requires `ingress.host` |

@@ -5,7 +5,8 @@ metadata:
   labels:
     {{- include "sopds.labels" (dict "ctx" . "component" "init") | nindent 4 }}
   annotations:
-    helm.sh/hook: pre-install,pre-upgrade
+    {{- /* The bundled PostgreSQL is a release resource and does not exist yet during pre-install. */}}
+    helm.sh/hook: {{ ternary "post-install,pre-upgrade" "pre-install,pre-upgrade" .Values.postgresql.enabled }}
     helm.sh/hook-weight: "0"
     helm.sh/hook-delete-policy: before-hook-creation
 spec:
@@ -17,6 +18,44 @@ spec:
         {{- include "sopds.labels" (dict "ctx" . "component" "init") | nindent 8 }}
     spec:
       restartPolicy: Never
+      {{- if .Values.init.waitForDatabase.enabled }}
+      initContainers:
+        - name: wait-for-db
+          image: {{ include "sopds.image" . }}
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          # pg_isready equivalent via psycopg (already in the app image): a real login with app credentials.
+          command:
+            - python
+            - -c
+            - |
+              import os, sys, time
+              import psycopg
+              deadline = time.monotonic() + int(os.environ["WAIT_TIMEOUT"])
+              while True:
+                  try:
+                      psycopg.connect(host=os.environ["DB_HOST"], port=os.environ["DB_PORT"],
+                                      dbname=os.environ["DB_NAME"], user=os.environ["DB_USER"],
+                                      password=os.environ["DB_PASS"], connect_timeout=5).close()
+                      print("database is ready", flush=True)
+                      sys.exit(0)
+                  except Exception as exc:
+                      if time.monotonic() > deadline:
+                          print(f"database not ready after timeout: {exc}", file=sys.stderr, flush=True)
+                          sys.exit(1)
+                      print(f"waiting for database: {exc.__class__.__name__}", flush=True)
+                      time.sleep(3)
+          env:
+            {{- include "sopds.env" . | nindent 12 }}
+            - name: WAIT_TIMEOUT
+              value: {{ .Values.init.waitForDatabase.timeoutSeconds | toString | quote }}
+          resources:
+            requests: {cpu: 10m, memory: 64Mi}
+            limits: {memory: 128Mi}
+          securityContext:
+            {{- toYaml .Values.containerSecurityContext | nindent 12 }}
+          volumeMounts:
+            {{- include "sopds.volumeMounts" . | nindent 12 }}
+      {{- end }}
       containers:
         - name: init
           image: {{ include "sopds.image" . }}
