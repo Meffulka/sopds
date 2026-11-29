@@ -22,7 +22,7 @@ logger = logging.getLogger(__name__)
 def clean_annotation(raw):
     if not raw:
         return ""
-    text = raw if isinstance(raw, str) else raw.decode("utf8")
+    text = raw if isinstance(raw, str) else raw.decode("utf8", "replace")
     return text.strip(_STRIP)
 
 
