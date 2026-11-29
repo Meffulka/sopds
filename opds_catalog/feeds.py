@@ -11,7 +11,14 @@ from opds_catalog import models
 from opds_catalog import settings
 from opds_catalog import search
 from opds_catalog.search import normalize_search
-from opds_catalog.middleware import BasicAuthMiddleware
+import hashlib
+
+from django.conf import settings as django_settings
+from django.utils import translation
+from django.utils.cache import patch_vary_headers
+from django.views.decorators.http import condition
+
+from opds_catalog.basic_auth import require_opds_auth
 from opds_catalog.services import book_files
 from opds_catalog.pagination import PageWindow
 from opds_catalog.book_rows import book_item, book_page, with_relations
@@ -22,21 +29,44 @@ from book_tools.format.mimetype import Mimetype
 from constance import config
 
 
+def _feed_validators(request):
+    """(etag, last_modified) for an OPDS feed response, computed after authentication.
+
+    Content depends on the library (last scan), the user (bookshelf, menu), the
+    language and the runtime settings, so all of them go into the ETag; the URL is
+    implicit (validators are per-resource).
+    """
+    lastscan = Counter.objects.get_lastscan()
+    user = request.user
+    user_id = user.pk if user.is_authenticated else 0
+    shelf = None
+    if user_id:
+        shelf = (bookshelf.objects.filter(user_id=user_id)
+                 .order_by("-readtime").values_list("readtime", flat=True).first())
+    stamps = [t for t in (lastscan, shelf) if t is not None]
+    last_modified = max(stamps) if stamps else None
+    settings_fp = repr(sorted((k, getattr(config, k)) for k in django_settings.CONSTANCE_CONFIG))
+    raw = "|".join(str(x) for x in (
+        lastscan and lastscan.isoformat(), shelf and shelf.isoformat(), user_id,
+        getattr(request, "LANG", ""), translation.get_language(), settings_fp))
+    return '"%s"' % hashlib.sha256(raw.encode()).hexdigest()[:32], last_modified
+
+
 class AuthFeed(Feed):
     request = None
-    def __call__(self,request,*args,**kwargs):
+
+    def __call__(self, request, *args, **kwargs):
         self.request = request
-        if config.SOPDS_AUTH:
-            if request.user.is_authenticated:
-                return super().__call__(request,*args,**kwargs)
-        
-        bau = BasicAuthMiddleware()
-        result=bau.process_request(self.request)
-        
-        if (result != None) and (not hasattr(result, 'user')):
-            return result
-        
-        return super().__call__(request,*args,**kwargs)
+        denied = require_opds_auth(request)
+        if denied is not None:
+            return denied  # never 304 before auth
+        validators = _feed_validators(request)
+        render = condition(etag_func=lambda *a, **k: validators[0],
+                           last_modified_func=lambda *a, **k: validators[1])(super().__call__)
+        response = render(request, *args, **kwargs)
+        patch_vary_headers(response, ("Authorization", "Cookie"))
+        response.setdefault("Cache-Control", "private, no-cache")
+        return response
 
 class opdsEnclosure(Enclosure):
     def __init__(self, url, mime_type, rel):
