@@ -1,1221 +1,314 @@
-
-
-
 <!DOCTYPE html>
 
-<html lang="ru">
+<html lang="en-us">
 <head>
-    <meta charset="UTF-8"/>
-    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-	<link rel="shortcut icon" type="image/icon" href="/static/images/favicon.ico"/>    
-    <title>HomeLib  / Catalogs </title>
-    <link rel="stylesheet" type="text/css" href="/static/css/sopds.css">
-    <link rel="stylesheet" type="text/css" href="/static/foundation-icons/foundation-icons.css">   
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <link rel="icon" href="/static/images/favicon.ico">
+  <title>HomeLib / Catalogs</title>
+  <link rel="stylesheet" href="/static/vendor/pico.min.css">
+  <link rel="stylesheet" href="/static/css/app.css">
+  <script src="/static/vendor/htmx.min.js" defer></script>
 </head>
-
 <body>
-<div class="row"><div class="large-12 column">
-     
-
-<div class="top-bar">
-
-    <div class="top-bar-title">
-        <span data-responsive-toggle="main_menu" data-hide-for="medium">
-          <button class="menu-icon" type="button" data-toggle></button>
-        </span>
-       <div class="title-bar-title">
-           <div class="show-for-small-only">SOPDS</div>
-           <div class="show-for-medium">SIMPLE OPDS CATALOG</div>
-      </div>    
-    </div>
+<header class="top">
+  <div class="top-row">
+    <a class="brand" href="/web/"><span class="brand-mark" aria-hidden="true">S</span>SOPDS</a>
+    <form class="search" role="search" method="get" action="/web/search/books/"
+          hx-get="/web/search/books/" hx-target="#content" hx-push-url="true" hx-sync="this:replace"
+          hx-indicator="#search-spinner"
+          hx-trigger="input[this.searchterms.value.trim().length >= 3] delay:300ms, change[this.searchterms.value.trim().length >= 3 &amp;&amp; event.target.type == 'radio'], submit">
+      <label class="search-field">
+        <span aria-hidden="true">⌕</span>
+        <span class="visually-hidden">Search query</span>
+        <input type="search" name="searchterms" value="" minlength="3" required
+               autocomplete="off" placeholder="Title, author or series">
+        <span id="search-spinner" class="spinner htmx-indicator" role="status" aria-label="Searching"></span>
+        <button type="submit" class="btn primary">Search</button>
+      </label>
+      <fieldset class="seg">
+        <legend>Search in</legend>
+        <label><input type="radio" name="scope" value="all" checked><span>All</span></label>
+        <label><input type="radio" name="scope" value="title" ><span>Title</span></label>
+        <label><input type="radio" name="scope" value="author" ><span>Author</span></label>
+        <label><input type="radio" name="scope" value="series" ><span>Series</span></label>
+      </fieldset>
+    </form>
     
-    <div class="top-bar-right">
-        
-    </div>
-
-</div>
-
-
-</div></div>
-
-<div class="row"><div class="large-12 column">
-     
-
-
-  <div class="show-for-medium medium-4 large-2 column" style="padding:0;"> <a id="HomeLink" href="https://"><img src="/static/images/Mejnkun.jpeg"></div></a>
-       <script>
-            var findlink = document.getElementById("HomeLink");
-            if (window.location.protocol != "https:") {
-                    findlink.href = "http://";
-            }
-       </script>
-  <div class="small-12 medium-8 large-10 column" style="padding:0;">
-  <form method="get" action="/web/search/books/" id="searchform" data-abide>
-  <input type="hidden" name="csrfmiddlewaretoken" value="X">
- 
-    <div class="input-group">  
-		<input class="input-group-field" type="search" name="searchterms" placeholder="" id="main_searchbox" data-validator="check_search" required>
-
-		<div class="input-group-button">
-		      <button class="button" type="submit" data-close="search-dropdown" name="submit">Search</button>	   
-		</div>   
-		
-		<div class="input-group-button">
-		      <a class="dropdown button arrow-only float-right" data-toggle="search-dropdown"></a>    
-		</div> 	
-		<input type="hidden" name="page" value="0">		
-	</div>
-			
-	<div class="dropdown-pane bottom" id="search-dropdown" data-dropdown>
-	  <div class="row">
-	  <fieldset class="large-12 columns">
-	    <legend>Choose Search Type:</legend>
-	    <input type="radio" name="searchtype" value="m" id="title" onClick="SetSearch()" checked><label for="title">Title</label>
-	    <input type="radio" name="searchtype" value="m" id="author" onClick="SetSearch()" ><label for="author">Author</label>
-	    <input type="radio" name="searchtype" value="m" id="series" onClick="SetSearch()" ><label for="series">Series</label>
-	  </fieldset>
-	  </div>
-	</div>	
-	 		    
-  </form>
-  
   </div>
+  <nav class="nav" aria-label="Sections">
+    <a href="/web/catalog/" aria-current="page">Catalogs</a>
+    <a href="/web/book/?lang=0" >Books</a>
+    <a href="/web/author/?lang=0" >Authors</a>
+    <a href="/web/series/?lang=0" >Series</a>
+    <a href="/web/genre/" >Genres</a>
+  </nav>
+</header>
 
-       <div class="show-for-medium" align="center">Life should be filled with books that are filled with life. </div>
-      
-  <script>    	
+<main id="content" class="content">
+<p class="crumbs">Catalogs › <a href="/web/catalog/">ROOT</a> › <a href="/web/catalog/?cat=3">synthetic</a></p>
 
-	function SetSearch() {
-	        var searchtype = $("input[name='searchtype']:radio:checked").attr("id");
-			document.getElementsByName('searchterms')[0].placeholder = "Выберите тип поиска рядом с кнопкой 'Найти'";
-			if (searchtype == "title") {
-			    document.getElementsByName('searchterms')[0].placeholder = "Поиск по названию книги";
-				$('#searchform').attr( "action","/web/search/books/");
-				}
-			if (searchtype == "author") {
-			    document.getElementsByName('searchterms')[0].placeholder = "Поиск по Ф.И.О. автора";
-				$('#searchform').attr( "action","/web/search/authors/");
-				}
-			if (searchtype == "series") {
-			    document.getElementsByName('searchterms')[0].placeholder = "Поиск по серии";
-				$('#searchform').attr( "action","/web/search/series/");
-			    }
-	        $('#search-dropdown').foundation('close');         
-	}	   
 
-  </script>
+<ul class="list">
 
-</div></div>
-
-<div class="row"><div class="large-12 column">
-     
-
-
-	<div id="main_menu">
-	  <ul class="dropdown menu sopdsmenu" style="font-size:100%;" data-dropdown-menu data-close-on-click-inside="false">
-	    <li  class="active" ><a href="/web/catalog/">Catalogs</a></li>
-	    <li  ><a href="#">Books</a>
-	        <ul class="menu sopdsmenu">
-	        
-	            <li><a href="/web/book/?lang=1">Cyrillic</a></li>
-	        
-	            <li><a href="/web/book/?lang=2">Latin</a></li>
-	        
-	            <li><a href="/web/book/?lang=3">Digits</a></li>
-	        
-	            <li><a href="/web/book/?lang=9">Other symbols</a></li>
-	        
-	            <li><a href="/web/book/?lang=0">Show all</a></li>
-	            
-	        </ul>
-	    </li>
-	    <li ><a href="#">Authors</a>	    
-	        <ul class="menu sopdsmenu">
-	        
-	            <li><a href="/web/author/?lang=1">Cyrillic</a></li>
-	        
-	            <li><a href="/web/author/?lang=2">Latin</a></li>
-	        
-	            <li><a href="/web/author/?lang=3">Digits</a></li>
-	        
-	            <li><a href="/web/author/?lang=9">Other symbols</a></li>
-	        
-	            <li><a href="/web/author/?lang=0">Show all</a></li>
-	          
-	        </ul>	    
-	    </li>
-	    <li ><a href="/web/genre/">Genres</a>    
-	    </li>
-	    <li ><a href="#">Series</a>
-	        <ul class="menu sopdsmenu">
-	        
-	            <li><a href="/web/series/?lang=1">Cyrillic</a></li>
-	        
-	            <li><a href="/web/series/?lang=2">Latin</a></li>
-	        
-	            <li><a href="/web/series/?lang=3">Digits</a></li>
-	        
-	            <li><a href="/web/series/?lang=9">Other symbols</a></li>
-	        
-	            <li><a href="/web/series/?lang=0">Show all</a></li>
-	          
-	        </ul>	    
-	    </li>
-	  </ul>
-	</div>
-
-
-</div></div>
-
-<div class="row"><div class="large-12 column">
-     
-
-<nav aria-label="You are here:" role="navigation">
-  <ul class="breadcrumbs">
-    
-    <li>Catalogs</li>
-    
-    
-    
-    <li>
-    
-    <a href="/web/catalog/">    
-    ROOT
-    </a>    
-    </li>
-    
-    <li>
-    <a href="/web/catalog/?cat=3">
-        
-    synthetic
-    </a>    
-    </li>
-        
-  </ul>
-</nav>
-</div></div>
-
-
-
-
-<div class="row"><div class="large-12 column">
-    
-</div></div>
-
-
-
-<div class="row"><div class="large-12 column">
-       
-
-    
-<table>
-
-<tr>
-
-
-	<td width="80px" style="padding:0rem 0rem;"><img src="/static/images/text.png" width="32px"><span class="success label">fb2</span></td>
-	<td>
-	<a href="/web/search/books/?searchtype=i&searchterms=7"> 
-	Golden 0000 
-	
-	   (Author A0000, Author B0000)
-	
-	</a>
-	</td>
-	
-
-</tr>		
-
-<tr>
-
-
-	<td width="80px" style="padding:0rem 0rem;"><img src="/static/images/text.png" width="32px"><span class="success label">fb2</span></td>
-	<td>
-	<a href="/web/search/books/?searchtype=i&searchterms=8"> 
-	Golden 0001 
-	
-	   (Author A0001, Author B0001)
-	
-	</a>
-	</td>
-	
-
-</tr>		
-
-<tr>
-
-
-	<td width="80px" style="padding:0rem 0rem;"><img src="/static/images/text.png" width="32px"><span class="success label">fb2</span></td>
-	<td>
-	<a href="/web/search/books/?searchtype=i&searchterms=9"> 
-	Golden 0002 
-	
-	   (Author A0002, Author B0002)
-	
-	</a>
-	</td>
-	
-
-</tr>		
-
-<tr>
-
-
-	<td width="80px" style="padding:0rem 0rem;"><img src="/static/images/text.png" width="32px"><span class="success label">fb2</span></td>
-	<td>
-	<a href="/web/search/books/?searchtype=i&searchterms=10"> 
-	Golden 0003 
-	
-	   (Author A0003, Author B0003)
-	
-	</a>
-	</td>
-	
-
-</tr>		
-
-<tr>
-
-
-	<td width="80px" style="padding:0rem 0rem;"><img src="/static/images/text.png" width="32px"><span class="success label">fb2</span></td>
-	<td>
-	<a href="/web/search/books/?searchtype=i&searchterms=11"> 
-	Golden 0004 
-	
-	   (Author A0004, Author B0004)
-	
-	</a>
-	</td>
-	
-
-</tr>		
-
-<tr>
-
-
-	<td width="80px" style="padding:0rem 0rem;"><img src="/static/images/text.png" width="32px"><span class="success label">fb2</span></td>
-	<td>
-	<a href="/web/search/books/?searchtype=i&searchterms=12"> 
-	Golden 0005 
-	
-	   (Author A0005, Author B0005)
-	
-	</a>
-	</td>
-	
-
-</tr>		
-
-<tr>
-
-
-	<td width="80px" style="padding:0rem 0rem;"><img src="/static/images/text.png" width="32px"><span class="success label">fb2</span></td>
-	<td>
-	<a href="/web/search/books/?searchtype=i&searchterms=13"> 
-	Golden 0006 
-	
-	   (Author A0006, Author B0006)
-	
-	</a>
-	</td>
-	
-
-</tr>		
-
-<tr>
-
-
-	<td width="80px" style="padding:0rem 0rem;"><img src="/static/images/text.png" width="32px"><span class="success label">fb2</span></td>
-	<td>
-	<a href="/web/search/books/?searchtype=i&searchterms=14"> 
-	Golden 0006 
-	
-	   (Author A0006, Author B0006)
-	
-	</a>
-	</td>
-	
-
-</tr>		
-
-<tr>
-
-
-	<td width="80px" style="padding:0rem 0rem;"><img src="/static/images/text.png" width="32px"><span class="success label">fb2</span></td>
-	<td>
-	<a href="/web/search/books/?searchtype=i&searchterms=15"> 
-	Golden 0008 
-	
-	   (Author A0008, Author B0008)
-	
-	</a>
-	</td>
-	
-
-</tr>		
-
-<tr>
-
-
-	<td width="80px" style="padding:0rem 0rem;"><img src="/static/images/text.png" width="32px"><span class="success label">fb2</span></td>
-	<td>
-	<a href="/web/search/books/?searchtype=i&searchterms=16"> 
-	Golden 0009 
-	
-	   (Author A0009, Author B0009)
-	
-	</a>
-	</td>
-	
-
-</tr>		
-
-<tr>
-
-
-	<td width="80px" style="padding:0rem 0rem;"><img src="/static/images/text.png" width="32px"><span class="success label">fb2</span></td>
-	<td>
-	<a href="/web/search/books/?searchtype=i&searchterms=17"> 
-	Golden 0010 
-	
-	   (Author A0010, Author B0010)
-	
-	</a>
-	</td>
-	
-
-</tr>		
-
-<tr>
-
-
-	<td width="80px" style="padding:0rem 0rem;"><img src="/static/images/text.png" width="32px"><span class="success label">fb2</span></td>
-	<td>
-	<a href="/web/search/books/?searchtype=i&searchterms=18"> 
-	Golden 0011 
-	
-	   (Author A0011, Author B0011)
-	
-	</a>
-	</td>
-	
-
-</tr>		
-
-<tr>
-
-
-	<td width="80px" style="padding:0rem 0rem;"><img src="/static/images/text.png" width="32px"><span class="success label">fb2</span></td>
-	<td>
-	<a href="/web/search/books/?searchtype=i&searchterms=19"> 
-	Golden 0012 
-	
-	   (Author A0012, Author B0012)
-	
-	</a>
-	</td>
-	
-
-</tr>		
-
-<tr>
-
-
-	<td width="80px" style="padding:0rem 0rem;"><img src="/static/images/text.png" width="32px"><span class="success label">fb2</span></td>
-	<td>
-	<a href="/web/search/books/?searchtype=i&searchterms=20"> 
-	Golden 0013 
-	
-	   (Author A0013, Author B0013)
-	
-	</a>
-	</td>
-	
-
-</tr>		
-
-<tr>
-
-
-	<td width="80px" style="padding:0rem 0rem;"><img src="/static/images/text.png" width="32px"><span class="success label">fb2</span></td>
-	<td>
-	<a href="/web/search/books/?searchtype=i&searchterms=21"> 
-	Golden 0013 
-	
-	   (Author A0013, Author B0013)
-	
-	</a>
-	</td>
-	
-
-</tr>		
-
-<tr>
-
-
-	<td width="80px" style="padding:0rem 0rem;"><img src="/static/images/text.png" width="32px"><span class="success label">fb2</span></td>
-	<td>
-	<a href="/web/search/books/?searchtype=i&searchterms=22"> 
-	Golden 0015 
-	
-	   (Author A0015, Author B0015)
-	
-	</a>
-	</td>
-	
-
-</tr>		
-
-<tr>
-
-
-	<td width="80px" style="padding:0rem 0rem;"><img src="/static/images/text.png" width="32px"><span class="success label">fb2</span></td>
-	<td>
-	<a href="/web/search/books/?searchtype=i&searchterms=23"> 
-	Golden 0016 
-	
-	   (Author A0016, Author B0016)
-	
-	</a>
-	</td>
-	
-
-</tr>		
-
-<tr>
-
-
-	<td width="80px" style="padding:0rem 0rem;"><img src="/static/images/text.png" width="32px"><span class="success label">fb2</span></td>
-	<td>
-	<a href="/web/search/books/?searchtype=i&searchterms=24"> 
-	Golden 0017 
-	
-	   (Author A0017, Author B0017)
-	
-	</a>
-	</td>
-	
-
-</tr>		
-
-<tr>
-
-
-	<td width="80px" style="padding:0rem 0rem;"><img src="/static/images/text.png" width="32px"><span class="success label">fb2</span></td>
-	<td>
-	<a href="/web/search/books/?searchtype=i&searchterms=25"> 
-	Golden 0018 
-	
-	   (Author A0018, Author B0018)
-	
-	</a>
-	</td>
-	
-
-</tr>		
-
-<tr>
-
-
-	<td width="80px" style="padding:0rem 0rem;"><img src="/static/images/text.png" width="32px"><span class="success label">fb2</span></td>
-	<td>
-	<a href="/web/search/books/?searchtype=i&searchterms=26"> 
-	Golden 0019 
-	
-	   (Author A0019, Author B0019)
-	
-	</a>
-	</td>
-	
-
-</tr>		
-
-<tr>
-
-
-	<td width="80px" style="padding:0rem 0rem;"><img src="/static/images/text.png" width="32px"><span class="success label">fb2</span></td>
-	<td>
-	<a href="/web/search/books/?searchtype=i&searchterms=27"> 
-	Golden 0020 
-	
-	   (Author A0020, Author B0020)
-	
-	</a>
-	</td>
-	
-
-</tr>		
-
-<tr>
-
-
-	<td width="80px" style="padding:0rem 0rem;"><img src="/static/images/text.png" width="32px"><span class="success label">fb2</span></td>
-	<td>
-	<a href="/web/search/books/?searchtype=i&searchterms=28"> 
-	Golden 0020 
-	
-	   (Author A0020, Author B0020)
-	
-	</a>
-	</td>
-	
-
-</tr>		
-
-<tr>
-
-
-	<td width="80px" style="padding:0rem 0rem;"><img src="/static/images/text.png" width="32px"><span class="success label">fb2</span></td>
-	<td>
-	<a href="/web/search/books/?searchtype=i&searchterms=29"> 
-	Golden 0022 
-	
-	   (Author A0022, Author B0022)
-	
-	</a>
-	</td>
-	
-
-</tr>		
-
-<tr>
-
-
-	<td width="80px" style="padding:0rem 0rem;"><img src="/static/images/text.png" width="32px"><span class="success label">fb2</span></td>
-	<td>
-	<a href="/web/search/books/?searchtype=i&searchterms=30"> 
-	Golden 0023 
-	
-	   (Author A0023, Author B0023)
-	
-	</a>
-	</td>
-	
-
-</tr>		
-
-<tr>
-
-
-	<td width="80px" style="padding:0rem 0rem;"><img src="/static/images/text.png" width="32px"><span class="success label">fb2</span></td>
-	<td>
-	<a href="/web/search/books/?searchtype=i&searchterms=31"> 
-	Golden 0024 
-	
-	   (Author A0024, Author B0024)
-	
-	</a>
-	</td>
-	
-
-</tr>		
-
-<tr>
-
-
-	<td width="80px" style="padding:0rem 0rem;"><img src="/static/images/text.png" width="32px"><span class="success label">fb2</span></td>
-	<td>
-	<a href="/web/search/books/?searchtype=i&searchterms=32"> 
-	Golden 0025 
-	
-	   (Author A0025, Author B0025)
-	
-	</a>
-	</td>
-	
-
-</tr>		
-
-<tr>
-
-
-	<td width="80px" style="padding:0rem 0rem;"><img src="/static/images/text.png" width="32px"><span class="success label">fb2</span></td>
-	<td>
-	<a href="/web/search/books/?searchtype=i&searchterms=33"> 
-	Golden 0026 
-	
-	   (Author A0026, Author B0026)
-	
-	</a>
-	</td>
-	
-
-</tr>		
-
-<tr>
-
-
-	<td width="80px" style="padding:0rem 0rem;"><img src="/static/images/text.png" width="32px"><span class="success label">fb2</span></td>
-	<td>
-	<a href="/web/search/books/?searchtype=i&searchterms=34"> 
-	Golden 0027 
-	
-	   (Author A0027, Author B0027)
-	
-	</a>
-	</td>
-	
-
-</tr>		
-
-<tr>
-
-
-	<td width="80px" style="padding:0rem 0rem;"><img src="/static/images/text.png" width="32px"><span class="success label">fb2</span></td>
-	<td>
-	<a href="/web/search/books/?searchtype=i&searchterms=35"> 
-	Golden 0027 
-	
-	   (Author A0027, Author B0027)
-	
-	</a>
-	</td>
-	
-
-</tr>		
-
-<tr>
-
-
-	<td width="80px" style="padding:0rem 0rem;"><img src="/static/images/text.png" width="32px"><span class="success label">fb2</span></td>
-	<td>
-	<a href="/web/search/books/?searchtype=i&searchterms=36"> 
-	Golden 0029 
-	
-	   (Author A0029, Author B0029)
-	
-	</a>
-	</td>
-	
-
-</tr>		
-
-<tr>
-
-
-	<td width="80px" style="padding:0rem 0rem;"><img src="/static/images/text.png" width="32px"><span class="success label">fb2</span></td>
-	<td>
-	<a href="/web/search/books/?searchtype=i&searchterms=37"> 
-	Golden 0030 
-	
-	   (Author A0030, Author B0030)
-	
-	</a>
-	</td>
-	
-
-</tr>		
-
-<tr>
-
-
-	<td width="80px" style="padding:0rem 0rem;"><img src="/static/images/text.png" width="32px"><span class="success label">fb2</span></td>
-	<td>
-	<a href="/web/search/books/?searchtype=i&searchterms=38"> 
-	Golden 0031 
-	
-	   (Author A0031, Author B0031)
-	
-	</a>
-	</td>
-	
-
-</tr>		
-
-<tr>
-
-
-	<td width="80px" style="padding:0rem 0rem;"><img src="/static/images/text.png" width="32px"><span class="success label">fb2</span></td>
-	<td>
-	<a href="/web/search/books/?searchtype=i&searchterms=39"> 
-	Golden 0032 
-	
-	   (Author A0032, Author B0032)
-	
-	</a>
-	</td>
-	
-
-</tr>		
-
-<tr>
-
-
-	<td width="80px" style="padding:0rem 0rem;"><img src="/static/images/text.png" width="32px"><span class="success label">fb2</span></td>
-	<td>
-	<a href="/web/search/books/?searchtype=i&searchterms=40"> 
-	Golden 0033 
-	
-	   (Author A0033, Author B0033)
-	
-	</a>
-	</td>
-	
-
-</tr>		
-
-<tr>
-
-
-	<td width="80px" style="padding:0rem 0rem;"><img src="/static/images/text.png" width="32px"><span class="success label">fb2</span></td>
-	<td>
-	<a href="/web/search/books/?searchtype=i&searchterms=41"> 
-	Golden 0034 
-	
-	   (Author A0034, Author B0034)
-	
-	</a>
-	</td>
-	
-
-</tr>		
-
-<tr>
-
-
-	<td width="80px" style="padding:0rem 0rem;"><img src="/static/images/text.png" width="32px"><span class="success label">fb2</span></td>
-	<td>
-	<a href="/web/search/books/?searchtype=i&searchterms=42"> 
-	Golden 0034 
-	
-	   (Author A0034, Author B0034)
-	
-	</a>
-	</td>
-	
-
-</tr>		
-
-<tr>
-
-
-	<td width="80px" style="padding:0rem 0rem;"><img src="/static/images/text.png" width="32px"><span class="success label">fb2</span></td>
-	<td>
-	<a href="/web/search/books/?searchtype=i&searchterms=43"> 
-	Golden 0036 
-	
-	   (Author A0036, Author B0036)
-	
-	</a>
-	</td>
-	
-
-</tr>		
-
-<tr>
-
-
-	<td width="80px" style="padding:0rem 0rem;"><img src="/static/images/text.png" width="32px"><span class="success label">fb2</span></td>
-	<td>
-	<a href="/web/search/books/?searchtype=i&searchterms=44"> 
-	Golden 0037 
-	
-	   (Author A0037, Author B0037)
-	
-	</a>
-	</td>
-	
-
-</tr>		
-
-<tr>
-
-
-	<td width="80px" style="padding:0rem 0rem;"><img src="/static/images/text.png" width="32px"><span class="success label">fb2</span></td>
-	<td>
-	<a href="/web/search/books/?searchtype=i&searchterms=45"> 
-	Golden 0038 
-	
-	   (Author A0038, Author B0038)
-	
-	</a>
-	</td>
-	
-
-</tr>		
-
-<tr>
-
-
-	<td width="80px" style="padding:0rem 0rem;"><img src="/static/images/text.png" width="32px"><span class="success label">fb2</span></td>
-	<td>
-	<a href="/web/search/books/?searchtype=i&searchterms=46"> 
-	Golden 0039 
-	
-	   (Author A0039, Author B0039)
-	
-	</a>
-	</td>
-	
-
-</tr>		
-
-<tr>
-
-
-	<td width="80px" style="padding:0rem 0rem;"><img src="/static/images/text.png" width="32px"><span class="success label">fb2</span></td>
-	<td>
-	<a href="/web/search/books/?searchtype=i&searchterms=47"> 
-	Golden 0040 
-	
-	   (Author A0040, Author B0040)
-	
-	</a>
-	</td>
-	
-
-</tr>		
-
-<tr>
-
-
-	<td width="80px" style="padding:0rem 0rem;"><img src="/static/images/text.png" width="32px"><span class="success label">fb2</span></td>
-	<td>
-	<a href="/web/search/books/?searchtype=i&searchterms=48"> 
-	Golden 0041 
-	
-	   (Author A0041, Author B0041)
-	
-	</a>
-	</td>
-	
-
-</tr>		
-
-<tr>
-
-
-	<td width="80px" style="padding:0rem 0rem;"><img src="/static/images/text.png" width="32px"><span class="success label">fb2</span></td>
-	<td>
-	<a href="/web/search/books/?searchtype=i&searchterms=49"> 
-	Golden 0041 
-	
-	   (Author A0041, Author B0041)
-	
-	</a>
-	</td>
-	
-
-</tr>		
-
-<tr>
-
-
-	<td width="80px" style="padding:0rem 0rem;"><img src="/static/images/text.png" width="32px"><span class="success label">fb2</span></td>
-	<td>
-	<a href="/web/search/books/?searchtype=i&searchterms=50"> 
-	Golden 0043 
-	
-	   (Author A0043, Author B0043)
-	
-	</a>
-	</td>
-	
-
-</tr>		
-
-<tr>
-
-
-	<td width="80px" style="padding:0rem 0rem;"><img src="/static/images/text.png" width="32px"><span class="success label">fb2</span></td>
-	<td>
-	<a href="/web/search/books/?searchtype=i&searchterms=51"> 
-	Golden 0044 
-	
-	   (Author A0044, Author B0044)
-	
-	</a>
-	</td>
-	
-
-</tr>		
-
-<tr>
-
-
-	<td width="80px" style="padding:0rem 0rem;"><img src="/static/images/text.png" width="32px"><span class="success label">fb2</span></td>
-	<td>
-	<a href="/web/search/books/?searchtype=i&searchterms=52"> 
-	Golden 0045 
-	
-	   (Author A0045, Author B0045)
-	
-	</a>
-	</td>
-	
-
-</tr>		
-
-<tr>
-
-
-	<td width="80px" style="padding:0rem 0rem;"><img src="/static/images/text.png" width="32px"><span class="success label">fb2</span></td>
-	<td>
-	<a href="/web/search/books/?searchtype=i&searchterms=53"> 
-	Golden 0046 
-	
-	   (Author A0046, Author B0046)
-	
-	</a>
-	</td>
-	
-
-</tr>		
-
-<tr>
-
-
-	<td width="80px" style="padding:0rem 0rem;"><img src="/static/images/text.png" width="32px"><span class="success label">fb2</span></td>
-	<td>
-	<a href="/web/search/books/?searchtype=i&searchterms=54"> 
-	Golden 0047 
-	
-	   (Author A0047, Author B0047)
-	
-	</a>
-	</td>
-	
-
-</tr>		
-
-<tr>
-
-
-	<td width="80px" style="padding:0rem 0rem;"><img src="/static/images/text.png" width="32px"><span class="success label">fb2</span></td>
-	<td>
-	<a href="/web/search/books/?searchtype=i&searchterms=55"> 
-	Golden 0048 
-	
-	   (Author A0048, Author B0048)
-	
-	</a>
-	</td>
-	
-
-</tr>		
-
-<tr>
-
-
-	<td width="80px" style="padding:0rem 0rem;"><img src="/static/images/text.png" width="32px"><span class="success label">fb2</span></td>
-	<td>
-	<a href="/web/search/books/?searchtype=i&searchterms=56"> 
-	Golden 0048 
-	
-	   (Author A0048, Author B0048)
-	
-	</a>
-	</td>
-	
-
-</tr>		
-
-<tr>
-
-
-	<td width="80px" style="padding:0rem 0rem;"><img src="/static/images/text.png" width="32px"><span class="success label">fb2</span></td>
-	<td>
-	<a href="/web/search/books/?searchtype=i&searchterms=57"> 
-	Golden 0050 
-	
-	   (Author A0050, Author B0050)
-	
-	</a>
-	</td>
-	
-
-</tr>		
-
-<tr>
-
-
-	<td width="80px" style="padding:0rem 0rem;"><img src="/static/images/text.png" width="32px"><span class="success label">fb2</span></td>
-	<td>
-	<a href="/web/search/books/?searchtype=i&searchterms=58"> 
-	Golden 0051 
-	
-	   (Author A0051, Author B0051)
-	
-	</a>
-	</td>
-	
-
-</tr>		
-
-<tr>
-
-
-	<td width="80px" style="padding:0rem 0rem;"><img src="/static/images/text.png" width="32px"><span class="success label">fb2</span></td>
-	<td>
-	<a href="/web/search/books/?searchtype=i&searchterms=59"> 
-	Golden 0052 
-	
-	   (Author A0052, Author B0052)
-	
-	</a>
-	</td>
-	
-
-</tr>		
-
-<tr>
-
-
-	<td width="80px" style="padding:0rem 0rem;"><img src="/static/images/text.png" width="32px"><span class="success label">fb2</span></td>
-	<td>
-	<a href="/web/search/books/?searchtype=i&searchterms=60"> 
-	Golden 0053 
-	
-	   (Author A0053, Author B0053)
-	
-	</a>
-	</td>
-	
-
-</tr>		
-
-<tr>
-
-
-	<td width="80px" style="padding:0rem 0rem;"><img src="/static/images/text.png" width="32px"><span class="success label">fb2</span></td>
-	<td>
-	<a href="/web/search/books/?searchtype=i&searchterms=61"> 
-	Golden 0054 
-	
-	   (Author A0054, Author B0054)
-	
-	</a>
-	</td>
-	
-
-</tr>		
-
-<tr>
-
-
-	<td width="80px" style="padding:0rem 0rem;"><img src="/static/images/text.png" width="32px"><span class="success label">fb2</span></td>
-	<td>
-	<a href="/web/search/books/?searchtype=i&searchterms=62"> 
-	Golden 0055 
-	
-	   (Author A0055, Author B0055)
-	
-	</a>
-	</td>
-	
-
-</tr>		
-
-<tr>
-
-
-	<td width="80px" style="padding:0rem 0rem;"><img src="/static/images/text.png" width="32px"><span class="success label">fb2</span></td>
-	<td>
-	<a href="/web/search/books/?searchtype=i&searchterms=63"> 
-	Golden 0055 
-	
-	   (Author A0055, Author B0055)
-	
-	</a>
-	</td>
-	
-
-</tr>		
-
-<tr>
-
-
-	<td width="80px" style="padding:0rem 0rem;"><img src="/static/images/text.png" width="32px"><span class="success label">fb2</span></td>
-	<td>
-	<a href="/web/search/books/?searchtype=i&searchterms=64"> 
-	Golden 0057 
-	
-	   (Author A0057, Author B0057)
-	
-	</a>
-	</td>
-	
-
-</tr>		
-
-<tr>
-
-
-	<td width="80px" style="padding:0rem 0rem;"><img src="/static/images/text.png" width="32px"><span class="success label">fb2</span></td>
-	<td>
-	<a href="/web/search/books/?searchtype=i&searchterms=65"> 
-	Golden 0058 
-	
-	   (Author A0058, Author B0058)
-	
-	</a>
-	</td>
-	
-
-</tr>		
-
-<tr>
-
-
-	<td width="80px" style="padding:0rem 0rem;"><img src="/static/images/text.png" width="32px"><span class="success label">fb2</span></td>
-	<td>
-	<a href="/web/search/books/?searchtype=i&searchterms=66"> 
-	Golden 0059 
-	
-	   (Author A0059, Author B0059)
-	
-	</a>
-	</td>
-	
-
-</tr>		
-
-</table>
-
-
-<ul class="pagination" role="navigation" aria-label="Pagination">
-  <li class="pagination-previous disabled">
-      
-         Previous page
-      
-  </li>
   
+  <li><a href="/web/search/books/?searchtype=i&amp;searchterms=7"><span class="name"><img src="/static/images/text.png" alt="" width="28" height="28"><span>Golden 0000 <span class="count">(Author A0000, Author B0000)</span></span></span><span class="chip">fb2</span></a></li>
   
-     
-        <li class="current">1</li>
-        
-        
+
   
-     
-        <li><a href="/web/catalog/?cat=3&page=2" aria-label="Page 2">2</a></li>
-        
-        
+  <li><a href="/web/search/books/?searchtype=i&amp;searchterms=8"><span class="name"><img src="/static/images/text.png" alt="" width="28" height="28"><span>Golden 0001 <span class="count">(Author A0001, Author B0001)</span></span></span><span class="chip">fb2</span></a></li>
   
+
   
-  <li class="pagination-next" >
-      <a href="/web/catalog/?cat=3&page=2" aria-label="Next page">
-         Next page
-      </a>
-  </li>
+  <li><a href="/web/search/books/?searchtype=i&amp;searchterms=9"><span class="name"><img src="/static/images/text.png" alt="" width="28" height="28"><span>Golden 0002 <span class="count">(Author A0002, Author B0002)</span></span></span><span class="chip">fb2</span></a></li>
+  
+
+  
+  <li><a href="/web/search/books/?searchtype=i&amp;searchterms=10"><span class="name"><img src="/static/images/text.png" alt="" width="28" height="28"><span>Golden 0003 <span class="count">(Author A0003, Author B0003)</span></span></span><span class="chip">fb2</span></a></li>
+  
+
+  
+  <li><a href="/web/search/books/?searchtype=i&amp;searchterms=11"><span class="name"><img src="/static/images/text.png" alt="" width="28" height="28"><span>Golden 0004 <span class="count">(Author A0004, Author B0004)</span></span></span><span class="chip">fb2</span></a></li>
+  
+
+  
+  <li><a href="/web/search/books/?searchtype=i&amp;searchterms=12"><span class="name"><img src="/static/images/text.png" alt="" width="28" height="28"><span>Golden 0005 <span class="count">(Author A0005, Author B0005)</span></span></span><span class="chip">fb2</span></a></li>
+  
+
+  
+  <li><a href="/web/search/books/?searchtype=i&amp;searchterms=13"><span class="name"><img src="/static/images/text.png" alt="" width="28" height="28"><span>Golden 0006 <span class="count">(Author A0006, Author B0006)</span></span></span><span class="chip">fb2</span></a></li>
+  
+
+  
+  <li><a href="/web/search/books/?searchtype=i&amp;searchterms=14"><span class="name"><img src="/static/images/text.png" alt="" width="28" height="28"><span>Golden 0006 <span class="count">(Author A0006, Author B0006)</span></span></span><span class="chip">fb2</span></a></li>
+  
+
+  
+  <li><a href="/web/search/books/?searchtype=i&amp;searchterms=15"><span class="name"><img src="/static/images/text.png" alt="" width="28" height="28"><span>Golden 0008 <span class="count">(Author A0008, Author B0008)</span></span></span><span class="chip">fb2</span></a></li>
+  
+
+  
+  <li><a href="/web/search/books/?searchtype=i&amp;searchterms=16"><span class="name"><img src="/static/images/text.png" alt="" width="28" height="28"><span>Golden 0009 <span class="count">(Author A0009, Author B0009)</span></span></span><span class="chip">fb2</span></a></li>
+  
+
+  
+  <li><a href="/web/search/books/?searchtype=i&amp;searchterms=17"><span class="name"><img src="/static/images/text.png" alt="" width="28" height="28"><span>Golden 0010 <span class="count">(Author A0010, Author B0010)</span></span></span><span class="chip">fb2</span></a></li>
+  
+
+  
+  <li><a href="/web/search/books/?searchtype=i&amp;searchterms=18"><span class="name"><img src="/static/images/text.png" alt="" width="28" height="28"><span>Golden 0011 <span class="count">(Author A0011, Author B0011)</span></span></span><span class="chip">fb2</span></a></li>
+  
+
+  
+  <li><a href="/web/search/books/?searchtype=i&amp;searchterms=19"><span class="name"><img src="/static/images/text.png" alt="" width="28" height="28"><span>Golden 0012 <span class="count">(Author A0012, Author B0012)</span></span></span><span class="chip">fb2</span></a></li>
+  
+
+  
+  <li><a href="/web/search/books/?searchtype=i&amp;searchterms=20"><span class="name"><img src="/static/images/text.png" alt="" width="28" height="28"><span>Golden 0013 <span class="count">(Author A0013, Author B0013)</span></span></span><span class="chip">fb2</span></a></li>
+  
+
+  
+  <li><a href="/web/search/books/?searchtype=i&amp;searchterms=21"><span class="name"><img src="/static/images/text.png" alt="" width="28" height="28"><span>Golden 0013 <span class="count">(Author A0013, Author B0013)</span></span></span><span class="chip">fb2</span></a></li>
+  
+
+  
+  <li><a href="/web/search/books/?searchtype=i&amp;searchterms=22"><span class="name"><img src="/static/images/text.png" alt="" width="28" height="28"><span>Golden 0015 <span class="count">(Author A0015, Author B0015)</span></span></span><span class="chip">fb2</span></a></li>
+  
+
+  
+  <li><a href="/web/search/books/?searchtype=i&amp;searchterms=23"><span class="name"><img src="/static/images/text.png" alt="" width="28" height="28"><span>Golden 0016 <span class="count">(Author A0016, Author B0016)</span></span></span><span class="chip">fb2</span></a></li>
+  
+
+  
+  <li><a href="/web/search/books/?searchtype=i&amp;searchterms=24"><span class="name"><img src="/static/images/text.png" alt="" width="28" height="28"><span>Golden 0017 <span class="count">(Author A0017, Author B0017)</span></span></span><span class="chip">fb2</span></a></li>
+  
+
+  
+  <li><a href="/web/search/books/?searchtype=i&amp;searchterms=25"><span class="name"><img src="/static/images/text.png" alt="" width="28" height="28"><span>Golden 0018 <span class="count">(Author A0018, Author B0018)</span></span></span><span class="chip">fb2</span></a></li>
+  
+
+  
+  <li><a href="/web/search/books/?searchtype=i&amp;searchterms=26"><span class="name"><img src="/static/images/text.png" alt="" width="28" height="28"><span>Golden 0019 <span class="count">(Author A0019, Author B0019)</span></span></span><span class="chip">fb2</span></a></li>
+  
+
+  
+  <li><a href="/web/search/books/?searchtype=i&amp;searchterms=27"><span class="name"><img src="/static/images/text.png" alt="" width="28" height="28"><span>Golden 0020 <span class="count">(Author A0020, Author B0020)</span></span></span><span class="chip">fb2</span></a></li>
+  
+
+  
+  <li><a href="/web/search/books/?searchtype=i&amp;searchterms=28"><span class="name"><img src="/static/images/text.png" alt="" width="28" height="28"><span>Golden 0020 <span class="count">(Author A0020, Author B0020)</span></span></span><span class="chip">fb2</span></a></li>
+  
+
+  
+  <li><a href="/web/search/books/?searchtype=i&amp;searchterms=29"><span class="name"><img src="/static/images/text.png" alt="" width="28" height="28"><span>Golden 0022 <span class="count">(Author A0022, Author B0022)</span></span></span><span class="chip">fb2</span></a></li>
+  
+
+  
+  <li><a href="/web/search/books/?searchtype=i&amp;searchterms=30"><span class="name"><img src="/static/images/text.png" alt="" width="28" height="28"><span>Golden 0023 <span class="count">(Author A0023, Author B0023)</span></span></span><span class="chip">fb2</span></a></li>
+  
+
+  
+  <li><a href="/web/search/books/?searchtype=i&amp;searchterms=31"><span class="name"><img src="/static/images/text.png" alt="" width="28" height="28"><span>Golden 0024 <span class="count">(Author A0024, Author B0024)</span></span></span><span class="chip">fb2</span></a></li>
+  
+
+  
+  <li><a href="/web/search/books/?searchtype=i&amp;searchterms=32"><span class="name"><img src="/static/images/text.png" alt="" width="28" height="28"><span>Golden 0025 <span class="count">(Author A0025, Author B0025)</span></span></span><span class="chip">fb2</span></a></li>
+  
+
+  
+  <li><a href="/web/search/books/?searchtype=i&amp;searchterms=33"><span class="name"><img src="/static/images/text.png" alt="" width="28" height="28"><span>Golden 0026 <span class="count">(Author A0026, Author B0026)</span></span></span><span class="chip">fb2</span></a></li>
+  
+
+  
+  <li><a href="/web/search/books/?searchtype=i&amp;searchterms=34"><span class="name"><img src="/static/images/text.png" alt="" width="28" height="28"><span>Golden 0027 <span class="count">(Author A0027, Author B0027)</span></span></span><span class="chip">fb2</span></a></li>
+  
+
+  
+  <li><a href="/web/search/books/?searchtype=i&amp;searchterms=35"><span class="name"><img src="/static/images/text.png" alt="" width="28" height="28"><span>Golden 0027 <span class="count">(Author A0027, Author B0027)</span></span></span><span class="chip">fb2</span></a></li>
+  
+
+  
+  <li><a href="/web/search/books/?searchtype=i&amp;searchterms=36"><span class="name"><img src="/static/images/text.png" alt="" width="28" height="28"><span>Golden 0029 <span class="count">(Author A0029, Author B0029)</span></span></span><span class="chip">fb2</span></a></li>
+  
+
+  
+  <li><a href="/web/search/books/?searchtype=i&amp;searchterms=37"><span class="name"><img src="/static/images/text.png" alt="" width="28" height="28"><span>Golden 0030 <span class="count">(Author A0030, Author B0030)</span></span></span><span class="chip">fb2</span></a></li>
+  
+
+  
+  <li><a href="/web/search/books/?searchtype=i&amp;searchterms=38"><span class="name"><img src="/static/images/text.png" alt="" width="28" height="28"><span>Golden 0031 <span class="count">(Author A0031, Author B0031)</span></span></span><span class="chip">fb2</span></a></li>
+  
+
+  
+  <li><a href="/web/search/books/?searchtype=i&amp;searchterms=39"><span class="name"><img src="/static/images/text.png" alt="" width="28" height="28"><span>Golden 0032 <span class="count">(Author A0032, Author B0032)</span></span></span><span class="chip">fb2</span></a></li>
+  
+
+  
+  <li><a href="/web/search/books/?searchtype=i&amp;searchterms=40"><span class="name"><img src="/static/images/text.png" alt="" width="28" height="28"><span>Golden 0033 <span class="count">(Author A0033, Author B0033)</span></span></span><span class="chip">fb2</span></a></li>
+  
+
+  
+  <li><a href="/web/search/books/?searchtype=i&amp;searchterms=41"><span class="name"><img src="/static/images/text.png" alt="" width="28" height="28"><span>Golden 0034 <span class="count">(Author A0034, Author B0034)</span></span></span><span class="chip">fb2</span></a></li>
+  
+
+  
+  <li><a href="/web/search/books/?searchtype=i&amp;searchterms=42"><span class="name"><img src="/static/images/text.png" alt="" width="28" height="28"><span>Golden 0034 <span class="count">(Author A0034, Author B0034)</span></span></span><span class="chip">fb2</span></a></li>
+  
+
+  
+  <li><a href="/web/search/books/?searchtype=i&amp;searchterms=43"><span class="name"><img src="/static/images/text.png" alt="" width="28" height="28"><span>Golden 0036 <span class="count">(Author A0036, Author B0036)</span></span></span><span class="chip">fb2</span></a></li>
+  
+
+  
+  <li><a href="/web/search/books/?searchtype=i&amp;searchterms=44"><span class="name"><img src="/static/images/text.png" alt="" width="28" height="28"><span>Golden 0037 <span class="count">(Author A0037, Author B0037)</span></span></span><span class="chip">fb2</span></a></li>
+  
+
+  
+  <li><a href="/web/search/books/?searchtype=i&amp;searchterms=45"><span class="name"><img src="/static/images/text.png" alt="" width="28" height="28"><span>Golden 0038 <span class="count">(Author A0038, Author B0038)</span></span></span><span class="chip">fb2</span></a></li>
+  
+
+  
+  <li><a href="/web/search/books/?searchtype=i&amp;searchterms=46"><span class="name"><img src="/static/images/text.png" alt="" width="28" height="28"><span>Golden 0039 <span class="count">(Author A0039, Author B0039)</span></span></span><span class="chip">fb2</span></a></li>
+  
+
+  
+  <li><a href="/web/search/books/?searchtype=i&amp;searchterms=47"><span class="name"><img src="/static/images/text.png" alt="" width="28" height="28"><span>Golden 0040 <span class="count">(Author A0040, Author B0040)</span></span></span><span class="chip">fb2</span></a></li>
+  
+
+  
+  <li><a href="/web/search/books/?searchtype=i&amp;searchterms=48"><span class="name"><img src="/static/images/text.png" alt="" width="28" height="28"><span>Golden 0041 <span class="count">(Author A0041, Author B0041)</span></span></span><span class="chip">fb2</span></a></li>
+  
+
+  
+  <li><a href="/web/search/books/?searchtype=i&amp;searchterms=49"><span class="name"><img src="/static/images/text.png" alt="" width="28" height="28"><span>Golden 0041 <span class="count">(Author A0041, Author B0041)</span></span></span><span class="chip">fb2</span></a></li>
+  
+
+  
+  <li><a href="/web/search/books/?searchtype=i&amp;searchterms=50"><span class="name"><img src="/static/images/text.png" alt="" width="28" height="28"><span>Golden 0043 <span class="count">(Author A0043, Author B0043)</span></span></span><span class="chip">fb2</span></a></li>
+  
+
+  
+  <li><a href="/web/search/books/?searchtype=i&amp;searchterms=51"><span class="name"><img src="/static/images/text.png" alt="" width="28" height="28"><span>Golden 0044 <span class="count">(Author A0044, Author B0044)</span></span></span><span class="chip">fb2</span></a></li>
+  
+
+  
+  <li><a href="/web/search/books/?searchtype=i&amp;searchterms=52"><span class="name"><img src="/static/images/text.png" alt="" width="28" height="28"><span>Golden 0045 <span class="count">(Author A0045, Author B0045)</span></span></span><span class="chip">fb2</span></a></li>
+  
+
+  
+  <li><a href="/web/search/books/?searchtype=i&amp;searchterms=53"><span class="name"><img src="/static/images/text.png" alt="" width="28" height="28"><span>Golden 0046 <span class="count">(Author A0046, Author B0046)</span></span></span><span class="chip">fb2</span></a></li>
+  
+
+  
+  <li><a href="/web/search/books/?searchtype=i&amp;searchterms=54"><span class="name"><img src="/static/images/text.png" alt="" width="28" height="28"><span>Golden 0047 <span class="count">(Author A0047, Author B0047)</span></span></span><span class="chip">fb2</span></a></li>
+  
+
+  
+  <li><a href="/web/search/books/?searchtype=i&amp;searchterms=55"><span class="name"><img src="/static/images/text.png" alt="" width="28" height="28"><span>Golden 0048 <span class="count">(Author A0048, Author B0048)</span></span></span><span class="chip">fb2</span></a></li>
+  
+
+  
+  <li><a href="/web/search/books/?searchtype=i&amp;searchterms=56"><span class="name"><img src="/static/images/text.png" alt="" width="28" height="28"><span>Golden 0048 <span class="count">(Author A0048, Author B0048)</span></span></span><span class="chip">fb2</span></a></li>
+  
+
+  
+  <li><a href="/web/search/books/?searchtype=i&amp;searchterms=57"><span class="name"><img src="/static/images/text.png" alt="" width="28" height="28"><span>Golden 0050 <span class="count">(Author A0050, Author B0050)</span></span></span><span class="chip">fb2</span></a></li>
+  
+
+  
+  <li><a href="/web/search/books/?searchtype=i&amp;searchterms=58"><span class="name"><img src="/static/images/text.png" alt="" width="28" height="28"><span>Golden 0051 <span class="count">(Author A0051, Author B0051)</span></span></span><span class="chip">fb2</span></a></li>
+  
+
+  
+  <li><a href="/web/search/books/?searchtype=i&amp;searchterms=59"><span class="name"><img src="/static/images/text.png" alt="" width="28" height="28"><span>Golden 0052 <span class="count">(Author A0052, Author B0052)</span></span></span><span class="chip">fb2</span></a></li>
+  
+
+  
+  <li><a href="/web/search/books/?searchtype=i&amp;searchterms=60"><span class="name"><img src="/static/images/text.png" alt="" width="28" height="28"><span>Golden 0053 <span class="count">(Author A0053, Author B0053)</span></span></span><span class="chip">fb2</span></a></li>
+  
+
+  
+  <li><a href="/web/search/books/?searchtype=i&amp;searchterms=61"><span class="name"><img src="/static/images/text.png" alt="" width="28" height="28"><span>Golden 0054 <span class="count">(Author A0054, Author B0054)</span></span></span><span class="chip">fb2</span></a></li>
+  
+
+  
+  <li><a href="/web/search/books/?searchtype=i&amp;searchterms=62"><span class="name"><img src="/static/images/text.png" alt="" width="28" height="28"><span>Golden 0055 <span class="count">(Author A0055, Author B0055)</span></span></span><span class="chip">fb2</span></a></li>
+  
+
+  
+  <li><a href="/web/search/books/?searchtype=i&amp;searchterms=63"><span class="name"><img src="/static/images/text.png" alt="" width="28" height="28"><span>Golden 0055 <span class="count">(Author A0055, Author B0055)</span></span></span><span class="chip">fb2</span></a></li>
+  
+
+  
+  <li><a href="/web/search/books/?searchtype=i&amp;searchterms=64"><span class="name"><img src="/static/images/text.png" alt="" width="28" height="28"><span>Golden 0057 <span class="count">(Author A0057, Author B0057)</span></span></span><span class="chip">fb2</span></a></li>
+  
+
+  
+  <li><a href="/web/search/books/?searchtype=i&amp;searchterms=65"><span class="name"><img src="/static/images/text.png" alt="" width="28" height="28"><span>Golden 0058 <span class="count">(Author A0058, Author B0058)</span></span></span><span class="chip">fb2</span></a></li>
+  
+
+  
+  <li><a href="/web/search/books/?searchtype=i&amp;searchterms=66"><span class="name"><img src="/static/images/text.png" alt="" width="28" height="28"><span>Golden 0059 <span class="count">(Author A0059, Author B0059)</span></span></span><span class="chip">fb2</span></a></li>
+  
+
+
+<li class="load-more">
+  <a class="btn" href="/web/catalog/?cat=3&amp;page=2" hx-get="/web/catalog/?cat=3&amp;page=2" hx-trigger="click, revealed"
+     hx-target="closest .load-more" hx-swap="outerHTML" hx-select=".list > li" hx-push-url="false">Show more</a>
+</li>
+
 </ul>
 
-
+</main>
+<nav class="tabbar" aria-label="Sections">
+  <a href="/web/catalog/" aria-current="page"><span class="ico" aria-hidden="true">▤</span>Catalog</a>
+  <a href="/web/search/books/" ><span class="ico" aria-hidden="true">⌕</span>Search</a>
+  <a href="/web/author/?lang=0" ><span class="ico" aria-hidden="true">А</span>Authors</a>
+  <a href="/web/series/?lang=0" ><span class="ico" aria-hidden="true">≡</span>Series</a>
   
-
-</div></div>
+  <a href="/web/genre/" ><span class="ico" aria-hidden="true">♫</span>Genres</a>
   
+</nav>
 
-
-<div class="row"><div class="large-12 column">
-      
-
-
-<div class="row expanded callout secondary" style="margin:0; padding-top:0">
-<div class="large-4 columns" style="margin-top:1rem;">
-<h5><a href="/web/search/books/?searchtype=u">BOOKSHELF</a></h5>
-
-Bookshelf is available only SimpleOPDS Catalog mode with activated user authorization.
-
-</div>
-<div class="large-4 columns" style="margin-top:1rem;">
 <footer/>

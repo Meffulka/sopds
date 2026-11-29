@@ -1,496 +1,197 @@
-
-
-
 <!DOCTYPE html>
 
-<html lang="ru">
+<html lang="en-us">
 <head>
-    <meta charset="UTF-8"/>
-    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-	<link rel="shortcut icon" type="image/icon" href="/static/images/favicon.ico"/>    
-    <title>HomeLib  / Authors </title>
-    <link rel="stylesheet" type="text/css" href="/static/css/sopds.css">
-    <link rel="stylesheet" type="text/css" href="/static/foundation-icons/foundation-icons.css">   
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <link rel="icon" href="/static/images/favicon.ico">
+  <title>HomeLib / Authors</title>
+  <link rel="stylesheet" href="/static/vendor/pico.min.css">
+  <link rel="stylesheet" href="/static/css/app.css">
+  <script src="/static/vendor/htmx.min.js" defer></script>
 </head>
-
 <body>
-<div class="row"><div class="large-12 column">
-     
-
-<div class="top-bar">
-
-    <div class="top-bar-title">
-        <span data-responsive-toggle="main_menu" data-hide-for="medium">
-          <button class="menu-icon" type="button" data-toggle></button>
-        </span>
-       <div class="title-bar-title">
-           <div class="show-for-small-only">SOPDS</div>
-           <div class="show-for-medium">SIMPLE OPDS CATALOG</div>
-      </div>    
-    </div>
+<header class="top">
+  <div class="top-row">
+    <a class="brand" href="/web/"><span class="brand-mark" aria-hidden="true">S</span>SOPDS</a>
+    <form class="search" role="search" method="get" action="/web/search/books/"
+          hx-get="/web/search/books/" hx-target="#content" hx-push-url="true" hx-sync="this:replace"
+          hx-indicator="#search-spinner"
+          hx-trigger="input[this.searchterms.value.trim().length >= 3] delay:300ms, change[this.searchterms.value.trim().length >= 3 &amp;&amp; event.target.type == 'radio'], submit">
+      <label class="search-field">
+        <span aria-hidden="true">⌕</span>
+        <span class="visually-hidden">Search query</span>
+        <input type="search" name="searchterms" value="Author" minlength="3" required
+               autocomplete="off" placeholder="Title, author or series">
+        <span id="search-spinner" class="spinner htmx-indicator" role="status" aria-label="Searching"></span>
+        <button type="submit" class="btn primary">Search</button>
+      </label>
+      <fieldset class="seg">
+        <legend>Search in</legend>
+        <label><input type="radio" name="scope" value="all" ><span>All</span></label>
+        <label><input type="radio" name="scope" value="title" ><span>Title</span></label>
+        <label><input type="radio" name="scope" value="author" checked><span>Author</span></label>
+        <label><input type="radio" name="scope" value="series" ><span>Series</span></label>
+      </fieldset>
+    </form>
     
-    <div class="top-bar-right">
-        
-    </div>
-
-</div>
-
-
-</div></div>
-
-<div class="row"><div class="large-12 column">
-     
-
-
-  <div class="show-for-medium medium-4 large-2 column" style="padding:0;"> <a id="HomeLink" href="https://"><img src="/static/images/Mejnkun.jpeg"></div></a>
-       <script>
-            var findlink = document.getElementById("HomeLink");
-            if (window.location.protocol != "https:") {
-                    findlink.href = "http://";
-            }
-       </script>
-  <div class="small-12 medium-8 large-10 column" style="padding:0;">
-  <form method="get" action="/web/search/books/" id="searchform" data-abide>
-  <input type="hidden" name="csrfmiddlewaretoken" value="X">
- 
-    <div class="input-group">  
-		<input class="input-group-field" type="search" name="searchterms" placeholder="" id="main_searchbox" data-validator="check_search" required>
-
-		<div class="input-group-button">
-		      <button class="button" type="submit" data-close="search-dropdown" name="submit">Search</button>	   
-		</div>   
-		
-		<div class="input-group-button">
-		      <a class="dropdown button arrow-only float-right" data-toggle="search-dropdown"></a>    
-		</div> 	
-		<input type="hidden" name="page" value="0">		
-	</div>
-			
-	<div class="dropdown-pane bottom" id="search-dropdown" data-dropdown>
-	  <div class="row">
-	  <fieldset class="large-12 columns">
-	    <legend>Choose Search Type:</legend>
-	    <input type="radio" name="searchtype" value="m" id="title" onClick="SetSearch()" ><label for="title">Title</label>
-	    <input type="radio" name="searchtype" value="m" id="author" onClick="SetSearch()" checked><label for="author">Author</label>
-	    <input type="radio" name="searchtype" value="m" id="series" onClick="SetSearch()" ><label for="series">Series</label>
-	  </fieldset>
-	  </div>
-	</div>	
-	 		    
-  </form>
-  
   </div>
+  <nav class="nav" aria-label="Sections">
+    <a href="/web/catalog/" >Catalogs</a>
+    <a href="/web/book/?lang=0" >Books</a>
+    <a href="/web/author/?lang=0" >Authors</a>
+    <a href="/web/series/?lang=0" >Series</a>
+    <a href="/web/genre/" >Genres</a>
+  </nav>
+</header>
 
-       <div class="show-for-medium" align="center">Life should be filled with books that are filled with life. </div>
-      
-  <script>    	
-
-	function SetSearch() {
-	        var searchtype = $("input[name='searchtype']:radio:checked").attr("id");
-			document.getElementsByName('searchterms')[0].placeholder = "Выберите тип поиска рядом с кнопкой 'Найти'";
-			if (searchtype == "title") {
-			    document.getElementsByName('searchterms')[0].placeholder = "Поиск по названию книги";
-				$('#searchform').attr( "action","/web/search/books/");
-				}
-			if (searchtype == "author") {
-			    document.getElementsByName('searchterms')[0].placeholder = "Поиск по Ф.И.О. автора";
-				$('#searchform').attr( "action","/web/search/authors/");
-				}
-			if (searchtype == "series") {
-			    document.getElementsByName('searchterms')[0].placeholder = "Поиск по серии";
-				$('#searchform').attr( "action","/web/search/series/");
-			    }
-	        $('#search-dropdown').foundation('close');         
-	}	   
-
-  </script>
-
-</div></div>
-
-<div class="row"><div class="large-12 column">
-     
-
-
-	<div id="main_menu">
-	  <ul class="dropdown menu sopdsmenu" style="font-size:100%;" data-dropdown-menu data-close-on-click-inside="false">
-	    <li ><a href="/web/catalog/">Catalogs</a></li>
-	    <li  ><a href="#">Books</a>
-	        <ul class="menu sopdsmenu">
-	        
-	            <li><a href="/web/book/?lang=1">Cyrillic</a></li>
-	        
-	            <li><a href="/web/book/?lang=2">Latin</a></li>
-	        
-	            <li><a href="/web/book/?lang=3">Digits</a></li>
-	        
-	            <li><a href="/web/book/?lang=9">Other symbols</a></li>
-	        
-	            <li><a href="/web/book/?lang=0">Show all</a></li>
-	            
-	        </ul>
-	    </li>
-	    <li ><a href="#">Authors</a>	    
-	        <ul class="menu sopdsmenu">
-	        
-	            <li><a href="/web/author/?lang=1">Cyrillic</a></li>
-	        
-	            <li><a href="/web/author/?lang=2">Latin</a></li>
-	        
-	            <li><a href="/web/author/?lang=3">Digits</a></li>
-	        
-	            <li><a href="/web/author/?lang=9">Other symbols</a></li>
-	        
-	            <li><a href="/web/author/?lang=0">Show all</a></li>
-	          
-	        </ul>	    
-	    </li>
-	    <li ><a href="/web/genre/">Genres</a>    
-	    </li>
-	    <li ><a href="#">Series</a>
-	        <ul class="menu sopdsmenu">
-	        
-	            <li><a href="/web/series/?lang=1">Cyrillic</a></li>
-	        
-	            <li><a href="/web/series/?lang=2">Latin</a></li>
-	        
-	            <li><a href="/web/series/?lang=3">Digits</a></li>
-	        
-	            <li><a href="/web/series/?lang=9">Other symbols</a></li>
-	        
-	            <li><a href="/web/series/?lang=0">Show all</a></li>
-	          
-	        </ul>	    
-	    </li>
-	  </ul>
-	</div>
-
-
-</div></div>
-
-<div class="row"><div class="large-12 column">
-     
-
-<nav aria-label="You are here:" role="navigation">
-  <ul class="breadcrumbs">
-    
-    <li>Authors</li>
-    
-    <li>Search</li>
-    
-    <li>Author</li>
-    
-    
-        
-  </ul>
-</nav>
-</div></div>
+<main id="content" class="content">
+<p class="crumbs">Authors › Search › Author</p>
 
 
 
+<p class="meta-line">Found 122 authors</p>
+<ul class="list">
 
-<div class="row"><div class="large-12 column">
-    
-</div></div>
+  <li><a href="/web/search/books/?searchtype=a&amp;searchterms=127"><span class="name">Author A0069</span><span class="count">1 book</span></a></li>
 
+  <li><a href="/web/search/books/?searchtype=a&amp;searchterms=8"><span class="name">Author B0000</span><span class="count">1 book</span></a></li>
 
+  <li><a href="/web/search/books/?searchtype=a&amp;searchterms=10"><span class="name">Author B0001</span><span class="count">1 book</span></a></li>
 
-<div class="row"><div class="large-12 column">
-       
+  <li><a href="/web/search/books/?searchtype=a&amp;searchterms=12"><span class="name">Author B0002</span><span class="count">1 book</span></a></li>
 
-    
-<table>
+  <li><a href="/web/search/books/?searchtype=a&amp;searchterms=14"><span class="name">Author B0003</span><span class="count">1 book</span></a></li>
 
-	<tr><td>
-		<a href="/web/search/books/?searchtype=a&searchterms=127"><b>Author A0069</b></a> <span style="font-size:80%;">Total: 1 books.</span>
-	</td></tr>		
+  <li><a href="/web/search/books/?searchtype=a&amp;searchterms=16"><span class="name">Author B0004</span><span class="count">1 book</span></a></li>
 
-	<tr><td>
-		<a href="/web/search/books/?searchtype=a&searchterms=8"><b>Author B0000</b></a> <span style="font-size:80%;">Total: 1 books.</span>
-	</td></tr>		
+  <li><a href="/web/search/books/?searchtype=a&amp;searchterms=18"><span class="name">Author B0005</span><span class="count">1 book</span></a></li>
 
-	<tr><td>
-		<a href="/web/search/books/?searchtype=a&searchterms=10"><b>Author B0001</b></a> <span style="font-size:80%;">Total: 1 books.</span>
-	</td></tr>		
+  <li><a href="/web/search/books/?searchtype=a&amp;searchterms=20"><span class="name">Author B0006</span><span class="count">2 books</span></a></li>
 
-	<tr><td>
-		<a href="/web/search/books/?searchtype=a&searchterms=12"><b>Author B0002</b></a> <span style="font-size:80%;">Total: 1 books.</span>
-	</td></tr>		
+  <li><a href="/web/search/books/?searchtype=a&amp;searchterms=22"><span class="name">Author B0008</span><span class="count">1 book</span></a></li>
 
-	<tr><td>
-		<a href="/web/search/books/?searchtype=a&searchterms=14"><b>Author B0003</b></a> <span style="font-size:80%;">Total: 1 books.</span>
-	</td></tr>		
+  <li><a href="/web/search/books/?searchtype=a&amp;searchterms=24"><span class="name">Author B0009</span><span class="count">1 book</span></a></li>
 
-	<tr><td>
-		<a href="/web/search/books/?searchtype=a&searchterms=16"><b>Author B0004</b></a> <span style="font-size:80%;">Total: 1 books.</span>
-	</td></tr>		
+  <li><a href="/web/search/books/?searchtype=a&amp;searchterms=26"><span class="name">Author B0010</span><span class="count">1 book</span></a></li>
 
-	<tr><td>
-		<a href="/web/search/books/?searchtype=a&searchterms=18"><b>Author B0005</b></a> <span style="font-size:80%;">Total: 1 books.</span>
-	</td></tr>		
+  <li><a href="/web/search/books/?searchtype=a&amp;searchterms=28"><span class="name">Author B0011</span><span class="count">1 book</span></a></li>
 
-	<tr><td>
-		<a href="/web/search/books/?searchtype=a&searchterms=20"><b>Author B0006</b></a> <span style="font-size:80%;">Total: 2 books.</span>
-	</td></tr>		
+  <li><a href="/web/search/books/?searchtype=a&amp;searchterms=30"><span class="name">Author B0012</span><span class="count">1 book</span></a></li>
 
-	<tr><td>
-		<a href="/web/search/books/?searchtype=a&searchterms=22"><b>Author B0008</b></a> <span style="font-size:80%;">Total: 1 books.</span>
-	</td></tr>		
+  <li><a href="/web/search/books/?searchtype=a&amp;searchterms=32"><span class="name">Author B0013</span><span class="count">2 books</span></a></li>
 
-	<tr><td>
-		<a href="/web/search/books/?searchtype=a&searchterms=24"><b>Author B0009</b></a> <span style="font-size:80%;">Total: 1 books.</span>
-	</td></tr>		
+  <li><a href="/web/search/books/?searchtype=a&amp;searchterms=34"><span class="name">Author B0015</span><span class="count">1 book</span></a></li>
 
-	<tr><td>
-		<a href="/web/search/books/?searchtype=a&searchterms=26"><b>Author B0010</b></a> <span style="font-size:80%;">Total: 1 books.</span>
-	</td></tr>		
+  <li><a href="/web/search/books/?searchtype=a&amp;searchterms=36"><span class="name">Author B0016</span><span class="count">1 book</span></a></li>
 
-	<tr><td>
-		<a href="/web/search/books/?searchtype=a&searchterms=28"><b>Author B0011</b></a> <span style="font-size:80%;">Total: 1 books.</span>
-	</td></tr>		
+  <li><a href="/web/search/books/?searchtype=a&amp;searchterms=38"><span class="name">Author B0017</span><span class="count">1 book</span></a></li>
 
-	<tr><td>
-		<a href="/web/search/books/?searchtype=a&searchterms=30"><b>Author B0012</b></a> <span style="font-size:80%;">Total: 1 books.</span>
-	</td></tr>		
+  <li><a href="/web/search/books/?searchtype=a&amp;searchterms=40"><span class="name">Author B0018</span><span class="count">1 book</span></a></li>
 
-	<tr><td>
-		<a href="/web/search/books/?searchtype=a&searchterms=32"><b>Author B0013</b></a> <span style="font-size:80%;">Total: 2 books.</span>
-	</td></tr>		
+  <li><a href="/web/search/books/?searchtype=a&amp;searchterms=42"><span class="name">Author B0019</span><span class="count">1 book</span></a></li>
 
-	<tr><td>
-		<a href="/web/search/books/?searchtype=a&searchterms=34"><b>Author B0015</b></a> <span style="font-size:80%;">Total: 1 books.</span>
-	</td></tr>		
+  <li><a href="/web/search/books/?searchtype=a&amp;searchterms=44"><span class="name">Author B0020</span><span class="count">2 books</span></a></li>
 
-	<tr><td>
-		<a href="/web/search/books/?searchtype=a&searchterms=36"><b>Author B0016</b></a> <span style="font-size:80%;">Total: 1 books.</span>
-	</td></tr>		
+  <li><a href="/web/search/books/?searchtype=a&amp;searchterms=46"><span class="name">Author B0022</span><span class="count">1 book</span></a></li>
 
-	<tr><td>
-		<a href="/web/search/books/?searchtype=a&searchterms=38"><b>Author B0017</b></a> <span style="font-size:80%;">Total: 1 books.</span>
-	</td></tr>		
+  <li><a href="/web/search/books/?searchtype=a&amp;searchterms=48"><span class="name">Author B0023</span><span class="count">1 book</span></a></li>
 
-	<tr><td>
-		<a href="/web/search/books/?searchtype=a&searchterms=40"><b>Author B0018</b></a> <span style="font-size:80%;">Total: 1 books.</span>
-	</td></tr>		
+  <li><a href="/web/search/books/?searchtype=a&amp;searchterms=50"><span class="name">Author B0024</span><span class="count">1 book</span></a></li>
 
-	<tr><td>
-		<a href="/web/search/books/?searchtype=a&searchterms=42"><b>Author B0019</b></a> <span style="font-size:80%;">Total: 1 books.</span>
-	</td></tr>		
+  <li><a href="/web/search/books/?searchtype=a&amp;searchterms=52"><span class="name">Author B0025</span><span class="count">1 book</span></a></li>
 
-	<tr><td>
-		<a href="/web/search/books/?searchtype=a&searchterms=44"><b>Author B0020</b></a> <span style="font-size:80%;">Total: 2 books.</span>
-	</td></tr>		
+  <li><a href="/web/search/books/?searchtype=a&amp;searchterms=54"><span class="name">Author B0026</span><span class="count">1 book</span></a></li>
 
-	<tr><td>
-		<a href="/web/search/books/?searchtype=a&searchterms=46"><b>Author B0022</b></a> <span style="font-size:80%;">Total: 1 books.</span>
-	</td></tr>		
+  <li><a href="/web/search/books/?searchtype=a&amp;searchterms=56"><span class="name">Author B0027</span><span class="count">2 books</span></a></li>
 
-	<tr><td>
-		<a href="/web/search/books/?searchtype=a&searchterms=48"><b>Author B0023</b></a> <span style="font-size:80%;">Total: 1 books.</span>
-	</td></tr>		
+  <li><a href="/web/search/books/?searchtype=a&amp;searchterms=58"><span class="name">Author B0029</span><span class="count">1 book</span></a></li>
 
-	<tr><td>
-		<a href="/web/search/books/?searchtype=a&searchterms=50"><b>Author B0024</b></a> <span style="font-size:80%;">Total: 1 books.</span>
-	</td></tr>		
+  <li><a href="/web/search/books/?searchtype=a&amp;searchterms=60"><span class="name">Author B0030</span><span class="count">1 book</span></a></li>
 
-	<tr><td>
-		<a href="/web/search/books/?searchtype=a&searchterms=52"><b>Author B0025</b></a> <span style="font-size:80%;">Total: 1 books.</span>
-	</td></tr>		
+  <li><a href="/web/search/books/?searchtype=a&amp;searchterms=62"><span class="name">Author B0031</span><span class="count">1 book</span></a></li>
 
-	<tr><td>
-		<a href="/web/search/books/?searchtype=a&searchterms=54"><b>Author B0026</b></a> <span style="font-size:80%;">Total: 1 books.</span>
-	</td></tr>		
+  <li><a href="/web/search/books/?searchtype=a&amp;searchterms=64"><span class="name">Author B0032</span><span class="count">1 book</span></a></li>
 
-	<tr><td>
-		<a href="/web/search/books/?searchtype=a&searchterms=56"><b>Author B0027</b></a> <span style="font-size:80%;">Total: 2 books.</span>
-	</td></tr>		
+  <li><a href="/web/search/books/?searchtype=a&amp;searchterms=66"><span class="name">Author B0033</span><span class="count">1 book</span></a></li>
 
-	<tr><td>
-		<a href="/web/search/books/?searchtype=a&searchterms=58"><b>Author B0029</b></a> <span style="font-size:80%;">Total: 1 books.</span>
-	</td></tr>		
+  <li><a href="/web/search/books/?searchtype=a&amp;searchterms=68"><span class="name">Author B0034</span><span class="count">2 books</span></a></li>
 
-	<tr><td>
-		<a href="/web/search/books/?searchtype=a&searchterms=60"><b>Author B0030</b></a> <span style="font-size:80%;">Total: 1 books.</span>
-	</td></tr>		
+  <li><a href="/web/search/books/?searchtype=a&amp;searchterms=70"><span class="name">Author B0036</span><span class="count">1 book</span></a></li>
 
-	<tr><td>
-		<a href="/web/search/books/?searchtype=a&searchterms=62"><b>Author B0031</b></a> <span style="font-size:80%;">Total: 1 books.</span>
-	</td></tr>		
+  <li><a href="/web/search/books/?searchtype=a&amp;searchterms=72"><span class="name">Author B0037</span><span class="count">1 book</span></a></li>
 
-	<tr><td>
-		<a href="/web/search/books/?searchtype=a&searchterms=64"><b>Author B0032</b></a> <span style="font-size:80%;">Total: 1 books.</span>
-	</td></tr>		
+  <li><a href="/web/search/books/?searchtype=a&amp;searchterms=74"><span class="name">Author B0038</span><span class="count">1 book</span></a></li>
 
-	<tr><td>
-		<a href="/web/search/books/?searchtype=a&searchterms=66"><b>Author B0033</b></a> <span style="font-size:80%;">Total: 1 books.</span>
-	</td></tr>		
+  <li><a href="/web/search/books/?searchtype=a&amp;searchterms=76"><span class="name">Author B0039</span><span class="count">1 book</span></a></li>
 
-	<tr><td>
-		<a href="/web/search/books/?searchtype=a&searchterms=68"><b>Author B0034</b></a> <span style="font-size:80%;">Total: 2 books.</span>
-	</td></tr>		
+  <li><a href="/web/search/books/?searchtype=a&amp;searchterms=78"><span class="name">Author B0040</span><span class="count">1 book</span></a></li>
 
-	<tr><td>
-		<a href="/web/search/books/?searchtype=a&searchterms=70"><b>Author B0036</b></a> <span style="font-size:80%;">Total: 1 books.</span>
-	</td></tr>		
+  <li><a href="/web/search/books/?searchtype=a&amp;searchterms=80"><span class="name">Author B0041</span><span class="count">2 books</span></a></li>
 
-	<tr><td>
-		<a href="/web/search/books/?searchtype=a&searchterms=72"><b>Author B0037</b></a> <span style="font-size:80%;">Total: 1 books.</span>
-	</td></tr>		
+  <li><a href="/web/search/books/?searchtype=a&amp;searchterms=82"><span class="name">Author B0043</span><span class="count">1 book</span></a></li>
 
-	<tr><td>
-		<a href="/web/search/books/?searchtype=a&searchterms=74"><b>Author B0038</b></a> <span style="font-size:80%;">Total: 1 books.</span>
-	</td></tr>		
+  <li><a href="/web/search/books/?searchtype=a&amp;searchterms=84"><span class="name">Author B0044</span><span class="count">1 book</span></a></li>
 
-	<tr><td>
-		<a href="/web/search/books/?searchtype=a&searchterms=76"><b>Author B0039</b></a> <span style="font-size:80%;">Total: 1 books.</span>
-	</td></tr>		
+  <li><a href="/web/search/books/?searchtype=a&amp;searchterms=86"><span class="name">Author B0045</span><span class="count">1 book</span></a></li>
 
-	<tr><td>
-		<a href="/web/search/books/?searchtype=a&searchterms=78"><b>Author B0040</b></a> <span style="font-size:80%;">Total: 1 books.</span>
-	</td></tr>		
+  <li><a href="/web/search/books/?searchtype=a&amp;searchterms=88"><span class="name">Author B0046</span><span class="count">1 book</span></a></li>
 
-	<tr><td>
-		<a href="/web/search/books/?searchtype=a&searchterms=80"><b>Author B0041</b></a> <span style="font-size:80%;">Total: 2 books.</span>
-	</td></tr>		
+  <li><a href="/web/search/books/?searchtype=a&amp;searchterms=90"><span class="name">Author B0047</span><span class="count">1 book</span></a></li>
 
-	<tr><td>
-		<a href="/web/search/books/?searchtype=a&searchterms=82"><b>Author B0043</b></a> <span style="font-size:80%;">Total: 1 books.</span>
-	</td></tr>		
+  <li><a href="/web/search/books/?searchtype=a&amp;searchterms=92"><span class="name">Author B0048</span><span class="count">2 books</span></a></li>
 
-	<tr><td>
-		<a href="/web/search/books/?searchtype=a&searchterms=84"><b>Author B0044</b></a> <span style="font-size:80%;">Total: 1 books.</span>
-	</td></tr>		
+  <li><a href="/web/search/books/?searchtype=a&amp;searchterms=94"><span class="name">Author B0050</span><span class="count">1 book</span></a></li>
 
-	<tr><td>
-		<a href="/web/search/books/?searchtype=a&searchterms=86"><b>Author B0045</b></a> <span style="font-size:80%;">Total: 1 books.</span>
-	</td></tr>		
+  <li><a href="/web/search/books/?searchtype=a&amp;searchterms=96"><span class="name">Author B0051</span><span class="count">1 book</span></a></li>
 
-	<tr><td>
-		<a href="/web/search/books/?searchtype=a&searchterms=88"><b>Author B0046</b></a> <span style="font-size:80%;">Total: 1 books.</span>
-	</td></tr>		
-
-	<tr><td>
-		<a href="/web/search/books/?searchtype=a&searchterms=90"><b>Author B0047</b></a> <span style="font-size:80%;">Total: 1 books.</span>
-	</td></tr>		
-
-	<tr><td>
-		<a href="/web/search/books/?searchtype=a&searchterms=92"><b>Author B0048</b></a> <span style="font-size:80%;">Total: 2 books.</span>
-	</td></tr>		
-
-	<tr><td>
-		<a href="/web/search/books/?searchtype=a&searchterms=94"><b>Author B0050</b></a> <span style="font-size:80%;">Total: 1 books.</span>
-	</td></tr>		
-
-	<tr><td>
-		<a href="/web/search/books/?searchtype=a&searchterms=96"><b>Author B0051</b></a> <span style="font-size:80%;">Total: 1 books.</span>
-	</td></tr>		
-
-	<tr><td>
-		<a href="/web/search/books/?searchtype=a&searchterms=98"><b>Author B0052</b></a> <span style="font-size:80%;">Total: 1 books.</span>
-	</td></tr>		
-
-	<tr><td>
-		<a href="/web/search/books/?searchtype=a&searchterms=100"><b>Author B0053</b></a> <span style="font-size:80%;">Total: 1 books.</span>
-	</td></tr>		
-
-	<tr><td>
-		<a href="/web/search/books/?searchtype=a&searchterms=102"><b>Author B0054</b></a> <span style="font-size:80%;">Total: 1 books.</span>
-	</td></tr>		
-
-	<tr><td>
-		<a href="/web/search/books/?searchtype=a&searchterms=104"><b>Author B0055</b></a> <span style="font-size:80%;">Total: 2 books.</span>
-	</td></tr>		
-
-	<tr><td>
-		<a href="/web/search/books/?searchtype=a&searchterms=106"><b>Author B0057</b></a> <span style="font-size:80%;">Total: 1 books.</span>
-	</td></tr>		
-
-	<tr><td>
-		<a href="/web/search/books/?searchtype=a&searchterms=108"><b>Author B0058</b></a> <span style="font-size:80%;">Total: 1 books.</span>
-	</td></tr>		
-
-	<tr><td>
-		<a href="/web/search/books/?searchtype=a&searchterms=110"><b>Author B0059</b></a> <span style="font-size:80%;">Total: 1 books.</span>
-	</td></tr>		
-
-	<tr><td>
-		<a href="/web/search/books/?searchtype=a&searchterms=112"><b>Author B0060</b></a> <span style="font-size:80%;">Total: 1 books.</span>
-	</td></tr>		
-
-	<tr><td>
-		<a href="/web/search/books/?searchtype=a&searchterms=114"><b>Author B0061</b></a> <span style="font-size:80%;">Total: 1 books.</span>
-	</td></tr>		
-
-	<tr><td>
-		<a href="/web/search/books/?searchtype=a&searchterms=116"><b>Author B0062</b></a> <span style="font-size:80%;">Total: 2 books.</span>
-	</td></tr>		
-
-	<tr><td>
-		<a href="/web/search/books/?searchtype=a&searchterms=118"><b>Author B0064</b></a> <span style="font-size:80%;">Total: 1 books.</span>
-	</td></tr>		
-
-	<tr><td>
-		<a href="/web/search/books/?searchtype=a&searchterms=120"><b>Author B0065</b></a> <span style="font-size:80%;">Total: 1 books.</span>
-	</td></tr>		
-
-	<tr><td>
-		<a href="/web/search/books/?searchtype=a&searchterms=122"><b>Author B0066</b></a> <span style="font-size:80%;">Total: 1 books.</span>
-	</td></tr>		
-
-	<tr><td>
-		<a href="/web/search/books/?searchtype=a&searchterms=124"><b>Author B0067</b></a> <span style="font-size:80%;">Total: 1 books.</span>
-	</td></tr>		
-
-</table>
-
-
-<ul class="pagination" role="navigation" aria-label="Pagination">
-  <li class="pagination-previous ">
-      <a href="/web/search/authors/?searchtype=m&searchterms=Author&page=1" aria-label="Previous page"> 
-         Previous page
-      </a>
-  </li>
-  
-  
-     
-        <li><a href="/web/search/authors/?searchtype=m&searchterms=Author&page=1" aria-label="Page 1">1</a></li>
-        
-        
-  
-     
-        <li class="current">2</li>
-        
-        
-  
-     
-        <li><a href="/web/search/authors/?searchtype=m&searchterms=Author&page=3" aria-label="Page 3">3</a></li>
-        
-        
-  
-  
-  <li class="pagination-next" >
-      <a href="/web/search/authors/?searchtype=m&searchterms=Author&page=3" aria-label="Next page">
-         Next page
-      </a>
-  </li>
+  <li><a href="/web/search/books/?searchtype=a&amp;searchterms=98"><span class="name">Author B0052</span><span class="count">1 book</span></a></li>
+
+  <li><a href="/web/search/books/?searchtype=a&amp;searchterms=100"><span class="name">Author B0053</span><span class="count">1 book</span></a></li>
+
+  <li><a href="/web/search/books/?searchtype=a&amp;searchterms=102"><span class="name">Author B0054</span><span class="count">1 book</span></a></li>
+
+  <li><a href="/web/search/books/?searchtype=a&amp;searchterms=104"><span class="name">Author B0055</span><span class="count">2 books</span></a></li>
+
+  <li><a href="/web/search/books/?searchtype=a&amp;searchterms=106"><span class="name">Author B0057</span><span class="count">1 book</span></a></li>
+
+  <li><a href="/web/search/books/?searchtype=a&amp;searchterms=108"><span class="name">Author B0058</span><span class="count">1 book</span></a></li>
+
+  <li><a href="/web/search/books/?searchtype=a&amp;searchterms=110"><span class="name">Author B0059</span><span class="count">1 book</span></a></li>
+
+  <li><a href="/web/search/books/?searchtype=a&amp;searchterms=112"><span class="name">Author B0060</span><span class="count">1 book</span></a></li>
+
+  <li><a href="/web/search/books/?searchtype=a&amp;searchterms=114"><span class="name">Author B0061</span><span class="count">1 book</span></a></li>
+
+  <li><a href="/web/search/books/?searchtype=a&amp;searchterms=116"><span class="name">Author B0062</span><span class="count">2 books</span></a></li>
+
+  <li><a href="/web/search/books/?searchtype=a&amp;searchterms=118"><span class="name">Author B0064</span><span class="count">1 book</span></a></li>
+
+  <li><a href="/web/search/books/?searchtype=a&amp;searchterms=120"><span class="name">Author B0065</span><span class="count">1 book</span></a></li>
+
+  <li><a href="/web/search/books/?searchtype=a&amp;searchterms=122"><span class="name">Author B0066</span><span class="count">1 book</span></a></li>
+
+  <li><a href="/web/search/books/?searchtype=a&amp;searchterms=124"><span class="name">Author B0067</span><span class="count">1 book</span></a></li>
+
+
+<li class="load-more">
+  <a class="btn" href="/web/search/authors/?searchtype=m&amp;searchterms=Author&amp;page=3" hx-get="/web/search/authors/?searchtype=m&amp;searchterms=Author&amp;page=3" hx-trigger="click, revealed"
+     hx-target="closest .load-more" hx-swap="outerHTML" hx-select=".list > li" hx-push-url="false">Show more</a>
+</li>
+
 </ul>
 
 
+</main>
+<nav class="tabbar" aria-label="Sections">
+  <a href="/web/catalog/" ><span class="ico" aria-hidden="true">▤</span>Catalog</a>
+  <a href="/web/search/books/" aria-current="page"><span class="ico" aria-hidden="true">⌕</span>Search</a>
+  <a href="/web/author/?lang=0" ><span class="ico" aria-hidden="true">А</span>Authors</a>
+  <a href="/web/series/?lang=0" ><span class="ico" aria-hidden="true">≡</span>Series</a>
   
-
-</div></div>
+  <a href="/web/genre/" ><span class="ico" aria-hidden="true">♫</span>Genres</a>
   
+</nav>
 
-
-<div class="row"><div class="large-12 column">
-      
-
-
-<div class="row expanded callout secondary" style="margin:0; padding-top:0">
-<div class="large-4 columns" style="margin-top:1rem;">
-<h5><a href="/web/search/books/?searchtype=u">BOOKSHELF</a></h5>
-
-Bookshelf is available only SimpleOPDS Catalog mode with activated user authorization.
-
-</div>
-<div class="large-4 columns" style="margin-top:1rem;">
 <footer/>

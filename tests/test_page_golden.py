@@ -20,7 +20,7 @@ GOLDEN_DIR = os.path.join(os.path.dirname(__file__), "golden")
 _VOLATILE = [
     (re.compile(r"<updated>[^<]*</updated>"), "<updated/>"),
     (re.compile(r"csrfmiddlewaretoken\" value=\"[^\"]*\""), "csrfmiddlewaretoken\" value=\"X\""),
-    (re.compile(r"<h5>[^<]*STATISTICS.*", re.S), "<footer/>"),  # random book + scan date
+    (re.compile(r'<footer class="site-footer">.*', re.S), "<footer/>"),  # random book + scan date
 ]
 
 

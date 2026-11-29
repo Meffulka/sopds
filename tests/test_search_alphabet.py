@@ -61,4 +61,4 @@ def test_web_alphabet(client, yo_catalog, kind):
 
 def test_web_alphabet_normalizes_lowercase_input(client, yo_catalog):
     text = client.get("/web/book/", dict(lang="0", chars="ё")).content.decode()
-    assert "ЕЛ</a>" in text
+    assert '<span class="name">ЕЛ</span>' in text
