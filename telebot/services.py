@@ -5,7 +5,7 @@ from dataclasses import dataclass, field
 from constance import config
 from django.contrib.postgres.aggregates import StringAgg
 from django.core.paginator import Paginator
-from django.db.models import CharField, Count, F, Func, Max, OuterRef, Q, Subquery, Value
+from django.db.models import CharField, Count, F, Func, Max, OuterRef, Subquery, Value
 
 from opds_catalog import opdsdb
 from opds_catalog import settings as opds_settings
@@ -47,9 +47,13 @@ class BookCard:
 
 def _matching_books(query):
     term = normalize_search(query)
-    by_author = bauthor.objects.filter(author__search_full_name__contains=term).values("book_id")
-    # id__in subquery instead of a join: one row per book, no DISTINCT over the whole result.
-    return Book.objects.filter(Q(search_title__contains=term) | Q(id__in=by_author))
+    # Two index-backed lookups (trigram on title, trigram on author) merged in Python.
+    # "title LIKE x OR id IN (subquery)" defeats the trigram index: PostgreSQL falls back to a
+    # sequential scan of the whole book table (~3.5 s per query on 1.1M books).
+    ids = set(Book.objects.filter(search_title__contains=term).values_list("id", flat=True))
+    ids.update(bauthor.objects.filter(author__search_full_name__contains=term)
+               .values_list("book_id", flat=True))
+    return Book.objects.filter(id__in=ids)
 
 
 def _author_key():
