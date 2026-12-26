@@ -18,7 +18,7 @@ Python 3.13, PostgreSQL only, configuration through environment variables, a con
 
 The web UI is server-rendered (Django templates, [Pico CSS](https://picocss.com), [htmx](https://htmx.org)):
 live search, light and dark themes following the system setting, a bottom tab bar on phones.
-Screenshots use the small test library from `tests/data`.
+Screenshots use the small test library from `opds_catalog/tests/data`.
 
 | Search (desktop, light) | Book page (desktop, dark) |
 |---|---|
