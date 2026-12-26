@@ -29,7 +29,17 @@
     {% if b.doubles > 0 %}<p class="note"><a href="{% url "web:searchbooks" %}?searchtype=d&amp;searchterms={{ b.id }}">{% blocktrans count n=b.doubles %}{{ n }} more edition of this book{% plural %}{{ n }} more editions of this book{% endblocktrans %}</a></p>{% endif %}
   </div>
   <aside class="side" aria-label="{% trans "Download" %}">
-    {% include "partials/downloads.html" with full=1 %}
-    <a class="btn ghost" href="{% url "opds_catalog:view_html" b.id %}">{% trans "Read online" %}</a>
+    {% include "partials/downloads.html" with full=1 part="primary" %}
+    <div class="formats-inline">
+      {% include "partials/downloads.html" with full=1 part="secondary" %}
+      <a class="btn ghost" href="{% url "opds_catalog:view_html" b.id %}">{% trans "Read online" %}</a>
+    </div>
+    <details class="more-formats">
+      <summary class="btn">{% trans "More formats" %}</summary>
+      <div class="more-formats-list">
+        {% include "partials/downloads.html" with full=1 part="secondary" %}
+        <a class="btn ghost" href="{% url "opds_catalog:view_html" b.id %}">{% trans "Read online" %}</a>
+      </div>
+    </details>
   </aside>
 </article>

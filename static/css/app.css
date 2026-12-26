@@ -143,6 +143,19 @@ dl.meta dt { color: var(--ink-2); font-weight: 400; margin: 0; }
 dl.meta dd { margin: 0; overflow-wrap: anywhere; }
 .annot { font-size: .9rem; background: var(--bg-2); border-radius: var(--radius); padding: 12px; margin: 0; }
 .dl-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+/* book page downloads: full list on desktop, primary + "More formats" menu on phones */
+.formats-inline { display: contents; }
+.more-formats { display: none; position: relative; }
+.more-formats > summary { list-style: none; width: 100%; margin: 0; white-space: nowrap; color: var(--ink); justify-content: center; gap: 6px; }
+.more-formats > summary::-webkit-details-marker { display: none; }
+.more-formats > summary::after { content: "▾"; background: none; width: auto; height: auto; margin: 0; float: none; transform: none; color: var(--ink-2); }
+.book .side details.more-formats[open] > summary,
+.book .side details.more-formats > summary:focus { color: var(--ink); border-color: var(--accent); }
+.book .side .more-formats { height: 100%; margin: 0; }
+.book .side .more-formats > summary { height: 100%; display: flex; align-items: center; }
+.more-formats[open] > summary::after { content: "▴"; transform: none; }
+.more-formats-list { position: absolute; right: 0; bottom: calc(100% + 8px); min-width: 100%; display: flex; flex-direction: column; gap: 8px; padding: 8px; background: var(--bg); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: 0 8px 24px rgba(0,0,0,.25); z-index: 20; }
+.more-formats-list .btn { width: 100%; }
 .note { font-size: .85rem; color: var(--ink-2); border: 1px dashed var(--line); border-radius: 8px; padding: 8px 10px; margin: 0; }
 dialog.cover-zoom article { padding: 8px; max-width: 92vw; }
 dialog.cover-zoom img { max-height: 80vh; width: auto; display: block; margin: 0 auto; }
@@ -193,6 +206,7 @@ dialog.cover-zoom img { max-height: 80vh; width: auto; display: block; margin: 0
 }
 @media (max-width: 767.98px) {
   .top-row .user-links .wide { display: none; }
-  .book .side { grid-column: 1 / -1; position: sticky; bottom: 57px; background: var(--bg); padding: 10px 0; border-top: 1px solid var(--line); display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-  .book .side .ghost { grid-column: 1 / -1; }
+  .book .side { grid-column: 1 / -1; position: sticky; bottom: 57px; background: var(--bg); padding: 10px 0; border-top: 1px solid var(--line); display: grid; grid-template-columns: 1fr 1fr; gap: 8px; z-index: 5; }
+  .book .side .formats-inline { display: none; }
+  .book .side .more-formats { display: block; }
 }
