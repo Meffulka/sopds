@@ -86,6 +86,23 @@ def test_book_detail(client, library):
     assert "<dialog" in body and "<dl" in body and book.title in body
 
 
+def test_book_detail_compact_mobile_downloads(client, library, settings):
+    """Phone download bar: one primary button; other formats + read online in a <details> menu."""
+    import re
+
+    settings.SOPDS_FB2_CONVERTER = "/usr/bin/true"
+    book = Book.objects.filter(format="fb2").first()
+    body = client.get("/web/search/books/", {"searchtype": "i", "searchterms": book.id}).content.decode()
+    side = re.search(r'<aside class="side".*?</aside>', body, re.S).group(0)
+    menu = re.search(r'<details class="more-formats".*?</details>', side, re.S).group(0)
+    assert side.count("btn primary") == 1 and "btn primary" not in menu
+    assert "<summary" in menu
+    for fmt in ("epub", "kepub", "azw3"):
+        assert "/convert/%d/%s/" % (book.id, fmt) in menu
+    assert "/download/%d/0/" % book.id in menu  # plain fb2 is a secondary format
+    assert "view_html" in menu or "/read/" in menu or "Read online" in menu or "Читать" in menu
+
+
 def test_title_is_not_injected_into_script(client, no_auth):
     make_books(1, prefix="x');alert(1)//")
     body = client.get("/web/search/books/", {"searchtype": "m", "searchterms": "alert"}).content.decode()

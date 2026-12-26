@@ -402,3 +402,6 @@ msgstr "Учетная запись не активна!"
 #: views.py:557
 msgid "User does not exist or the password is incorrect!"
 msgstr "Пользователь не существует или введен неправильный пароль!"
+
+msgid "More formats"
+msgstr "Другие форматы"
