@@ -16,4 +16,4 @@ db.sqlite3*
 docker-compose*.yml
 docker/README.md
 docker/LICENSE
-sopds_screenshot.png
+docs/screenshots/

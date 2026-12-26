@@ -14,7 +14,19 @@ SOPDS (Simple OPDS) — self-hosted каталог электронных кни
 [ichbinkirgiz/sopds](https://github.com/ichbinkirgiz/sopds), доработанный под контейнеры: Django 5.2,
 Python 3.13, только PostgreSQL, настройка через переменные окружения, образ контейнера и Helm-чарт.
 
-![Screenshot](sopds_screenshot.png)
+## Скриншоты
+
+Веб-интерфейс рендерится на сервере (шаблоны Django, [Pico CSS](https://picocss.com), [htmx](https://htmx.org)):
+поиск по мере ввода, светлая и тёмная тема по системной настройке, нижние вкладки на телефоне.
+На скриншотах — маленькая тестовая библиотека из `tests/data`.
+
+| Поиск (десктоп, светлая тема) | Карточка книги (десктоп, тёмная тема) |
+|---|---|
+| ![Результаты поиска, десктоп, светлая тема](docs/screenshots/desktop-light-search.png) | ![Карточка книги, десктоп, тёмная тема](docs/screenshots/desktop-dark-book.png) |
+
+| Поиск (телефон) | Карточка книги (телефон, тёмная) | Авторы (телефон) |
+|---|---|---|
+| <img src="docs/screenshots/mobile-light-search.png" alt="Результаты поиска на телефоне" width="260"> | <img src="docs/screenshots/mobile-dark-book.png" alt="Карточка книги на телефоне, тёмная тема" width="260"> | <img src="docs/screenshots/mobile-light-authors.png" alt="Авторы по алфавиту на телефоне" width="260"> |
 
 ## Возможности
 
