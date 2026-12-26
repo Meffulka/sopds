@@ -14,7 +14,19 @@ This repository is a fork of [mitshel/sopds](https://github.com/mitshel/sopds) v
 [ichbinkirgiz/sopds](https://github.com/ichbinkirgiz/sopds), modernised for containers: Django 5.2,
 Python 3.13, PostgreSQL only, configuration through environment variables, a container image and a Helm chart.
 
-![Screenshot](sopds_screenshot.png)
+## Screenshots
+
+The web UI is server-rendered (Django templates, [Pico CSS](https://picocss.com), [htmx](https://htmx.org)):
+live search, light and dark themes following the system setting, a bottom tab bar on phones.
+Screenshots use the small test library from `tests/data`.
+
+| Search (desktop, light) | Book page (desktop, dark) |
+|---|---|
+| ![Search results, desktop, light theme](docs/screenshots/desktop-light-search.png) | ![Book page, desktop, dark theme](docs/screenshots/desktop-dark-book.png) |
+
+| Search (phone) | Book page (phone, dark) | Authors (phone) |
+|---|---|---|
+| <img src="docs/screenshots/mobile-light-search.png" alt="Search results on a phone" width="260"> | <img src="docs/screenshots/mobile-dark-book.png" alt="Book page on a phone, dark theme" width="260"> | <img src="docs/screenshots/mobile-light-authors.png" alt="Authors alphabet on a phone" width="260"> |
 
 ## Features
 
